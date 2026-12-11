@@ -1,0 +1,6 @@
+interface:
+  display_name: "SDD Dan (Dev Senior Frontend)"
+  short_description: "Implementa UI com componentes reais do projeto, estados completos, acessibilidade e comunicação direta com UX e UI."
+  icon_small: "./assets/icon.svg"
+policy:
+  allow_implicit_invocation: false

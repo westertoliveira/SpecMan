@@ -1,0 +1,13 @@
+node_modules/
+npm-debug.log*
+.DS_Store
+*.tgz
+.env
+.env.local
+
+# instalação local do Spec-Man (gerada por `specman install`)
+.sdd-flow/
+.agents/
+
+# artefatos gerados pela instalacao do Spec-Man
+_sdd/

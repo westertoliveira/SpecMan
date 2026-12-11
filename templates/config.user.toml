@@ -1,0 +1,9 @@
+# sdd-flow — Preferências pessoais (não versionado no Git)
+# Sobrescreve chaves de .sdd-flow/config.toml apenas nesta máquina.
+
+# [gates]
+# execution_level = "task"
+# auto_compact_prompt = true
+
+# [user]
+# name = "Seu Nome"

@@ -1,0 +1,6 @@
+interface:
+  display_name: "SDD Continuous Integration"
+  short_description: "Escreve ou atualiza a esteira de CI adaptada à stack e executa lint, build, testes automáticos e checagem de segurança."
+  icon_small: "./assets/icon.svg"
+policy:
+  allow_implicit_invocation: false

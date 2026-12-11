@@ -1,0 +1,19 @@
+{
+  "name": "specman-panel",
+  "displayName": "Spec-Man",
+  "description": "Painel local para acompanhar demandas e tarefas do Spec-Man",
+  "version": "0.3.1",
+  "publisher": "specman",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "main": "./src/extension.cjs",
+  "activationEvents": ["onView:specman.panel", "onCommand:specman.openChat", "onCommand:specman.refresh"],
+  "contributes": {
+    "configuration": { "title": "Spec-Man", "properties": { "specman.codexPath": { "type": "string", "default": "", "description": "Caminho absoluto para o executável Codex. Deixe vazio para usar o PATH do editor." } } },
+    "viewsContainers": { "activitybar": [{ "id": "specman", "title": "Spec-Man", "icon": "media/mark.svg" }] },
+    "views": { "specman": [{ "id": "specman.panel", "name": "Spec-Man", "type": "webview" }] },
+    "commands": [{ "command": "specman.refresh", "title": "Spec-Man: Atualizar painel" }, { "command": "specman.openChat", "title": "Spec-Man: Abrir chat" }],
+    "menus": { "view/title": [{ "command": "specman.refresh", "when": "view == specman.panel", "group": "navigation" }] }
+  },
+  "scripts": { "test": "node --test test/*.test.cjs" }
+}

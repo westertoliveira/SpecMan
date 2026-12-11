@@ -1,0 +1,23 @@
+{
+  "version": "{{VERSION}}",
+  "project": "",
+  "user_name": "",
+  "chat_language": "pt-br",
+  "doc_language": "pt-br",
+  "output_folder": "_sdd",
+  "gate_mode": "task",
+  "git_strategy": "story",
+  "tracker": {
+    "provider": "auto",
+    "board_id": "",
+    "project_key": ""
+  },
+  "mcps": [],
+  "active_demand": null,
+  "paused_demands": [],
+  "project_excavated": false,
+  "engines": [],
+  "agents": [],
+  "checkpoints": {},
+  "created_files": []
+}

@@ -1,0 +1,6 @@
+interface:
+  display_name: "SDD Linus (Coordenador)"
+  short_description: "Analisa dependências do Planner, agrupa tarefas sem conflito em Ondas e coordena múltiplos devs e especialistas em paralelo."
+  icon_small: "./assets/icon.svg"
+policy:
+  allow_implicit_invocation: false

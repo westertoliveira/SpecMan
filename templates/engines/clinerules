@@ -1,0 +1,6 @@
+<!-- spec-man -->
+# spec-man Rules (Cline)
+
+Ao receber `/specman` ou `spec-man`, leia `.agents/skills/specman/SKILL.md` e execute o fluxo orquestrado respeitando os gates humanos.
+
+{{SDD_FLOW_POLICY}}

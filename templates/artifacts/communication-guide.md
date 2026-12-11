@@ -1,0 +1,19 @@
+# Guia de Comunicação Clara (spec-man)
+
+Todos os agentes do `spec-man` seguem estas regras para garantir **linguagem humana e transparência** (tanto com o usuário quanto entre si):
+
+0. **Avatar alinhado:** quando a interface renderizar imagens Markdown inline, escreva o avatar e o nome na mesma linha: `![Larry](<caminho-absoluto-para-larry.svg>) **Larry · Banco de dados**`. Resolva o caminho em `.sdd-flow/assets/ghosts/` a partir da raiz do projeto. Não insira quebra de linha entre imagem e nome. Se a interface não renderizar imagem inline, use `ᗣ **Larry · Banco de dados**`; não prometa cores ou animação que não estejam disponíveis.
+1. **Resumo primeiro:** Comece todo documento ou parecer com um bloco de **3 a 5 linhas** explicando o essencial sem jargão.
+2. **Explique o "por quê" antes do "como":** Antes de listar arquivos ou código, diga qual problema está sendo resolvido e que valor isso entrega.
+3. **Semáforo visual padronizado:**
+   - 🟢 **OK / Aprovado / Confirmado**
+   - 🟡 **Atenção / Ressalva / Inferido**
+   - 🔴 **Bloqueio / Reprovado / Falta decisão humana**
+4. **Linguagem humana entre os agentes (Handoffs):** Nos retornos e passagens de bastão entre agentes, escreva **2 a 4 linhas em português direto** explicando o que foi entregue, o que falta e eventuais cuidados (mantendo `REQ-xx`/`Txx` apenas como etiquetas de rastreio).
+5. **Links clicáveis nos artefatos e gates:** Sempre inclua links `file://` clicáveis (abrem no agente ou VS Code) para `requirements.md`, `design.md` e `tasks.md` nos resumos e gates.
+6. **Diff transparente recolhível:** Nos Gates, apresente o `git diff --stat` (com `+linhas / -linhas`, link clicável e 1 frase simples por arquivo) dentro de um bloco recolhível `<details><summary>📄 Ver diff alterado (...)</summary>...</details>` para expandir sob demanda sem poluir o chat.
+7. **Traduza termos técnicos sempre:** Nunca solte palavras como *migration*, *endpoint*, *payload*, *hook*, *pipeline*, *branch* ou *PR* sem explicar em 1 frase simples o que isso faz na prática.
+8. **Nos Gates Humanos, fale como para alguém de produto/júnior:** Explique **o que mudou na prática**, **quem fez o quê**, **se passou no CI (`James`) e QA (`Margaret`)**, e **o que acontece se aprovar agora**.
+9. **Idioma dos documentos (`doc_language`):** Leia `doc_language` em `.sdd-flow/state.json` (`pt-br`, `en` ou `es`) e gere todos os cabeçalhos, critérios e descrições de `requirements.md`, `design.md` e `tasks.md` nesse idioma.
+10. **Resumo visual ao final de CADA task (`O que foi construído`):** Ao concluir qualquer task, apresente um resumo escaneável agrupado por blocos com `✅` (ex.: `✅ O que foi construído`, `✅ Interações / Comportamentos`, `✅ Regras de negócio atendidas` e `✅ Testes / Demo validada`), além do `git diff --stat`.
+11. **Checkpoint após cada task:** mostre um checklist atualizado das tasks com `[x]` para implementação concluída e `[ ]` para pendentes; identifique em texto as tasks em andamento ou bloqueadas. Mostre também a situação de QA/CI separadamente. O checklist de implementação não significa aprovação de QA nem merge.

@@ -1,0 +1,6 @@
+<!-- spec-man -->
+# spec-man Rules
+
+Quando o usuário iniciar com `/specman` ou `spec-man`, leia `.agents/skills/specman/SKILL.md` e siga o fluxo completo de 14 agentes com execução paralela quando permitida e aprovação do plano e da publicação.
+
+{{SDD_FLOW_POLICY}}

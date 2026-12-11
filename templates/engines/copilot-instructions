@@ -1,0 +1,6 @@
+<!-- spec-man -->
+# spec-man Instructions (GitHub Copilot)
+
+Quando o usuário pedir `/specman` ou `spec-man`, siga `.agents/skills/specman/SKILL.md` e respeite todos os gates humanos configurados.
+
+{{SDD_FLOW_POLICY}}

@@ -1,0 +1,6 @@
+<!-- spec-man -->
+# spec-man Rules (Amazon Q Developer)
+
+Ao iniciar uma demanda com `spec-man`, leia `.agents/skills/specman/SKILL.md` e conduza o fluxo multiagente respeitando os gates humanos.
+
+{{SDD_FLOW_POLICY}}

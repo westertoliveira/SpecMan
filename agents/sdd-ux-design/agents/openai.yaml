@@ -1,0 +1,6 @@
+interface:
+  display_name: "SDD UX Designer"
+  short_description: "Desenha fluxos, jornadas, estados de tela, micro-interações e acessibilidade para tarefas de frontend."
+  icon_small: "./assets/icon.svg"
+policy:
+  allow_implicit_invocation: false

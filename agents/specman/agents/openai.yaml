@@ -1,0 +1,6 @@
+interface:
+  display_name: "Spec-Man (Mark)"
+  short_description: "Orquestra o spec-man (requirements, design, tasks + subtasks) com gates task ou autopilot."
+  icon_small: "./assets/icon.svg"
+policy:
+  allow_implicit_invocation: true

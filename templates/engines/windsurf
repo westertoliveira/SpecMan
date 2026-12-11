@@ -1,0 +1,6 @@
+<!-- spec-man -->
+# spec-man Rules (Windsurf)
+
+Quando o usuário iniciar com `/specman` ou `spec-man`, leia `.agents/skills/specman/SKILL.md` e siga o fluxo completo de 14 agentes com execução paralela em ondas e gates humanos.
+
+{{SDD_FLOW_POLICY}}

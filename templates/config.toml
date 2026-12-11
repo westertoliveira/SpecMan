@@ -1,0 +1,56 @@
+# Spec-Man — Configuração do Projeto
+# Gerenciado pelo instalador. Para overrides pessoais, edite .sdd-flow/config.user.toml
+
+[project]
+name = "{{PROJECT_NAME}}"
+output_folder = "{{OUTPUT_FOLDER}}"
+
+[user]
+name = "{{USER_NAME}}"
+chat_language = "{{CHAT_LANGUAGE}}"
+doc_language = "{{DOC_LANGUAGE}}"
+
+[gates]
+requirements_design = false   # Revisão intermediária opcional de requisitos e design
+tasks = true                  # Aprovação obrigatória do plano antes da implementação
+parallel_dispatch = false     # Opcional: se true, Linus pede confirmação antes de cada onda paralela
+design = false                # Opcional: gate extra após Steve/Dieter (quando autopilot = false)
+db_migration = true           # Trava de segurança: pausa se Larry sinalizar mudança crítica de schema
+execution_level = "{{GATE_MODE}}"   # task (padrão) | autopilot (alterável a qualquer momento)
+pr_merge = true               # Autorização obrigatória antes de push ou abertura de PR
+max_auto_fix_retries = 2      # Após 2 falhas, para e escala para o dono ou Arquiteto (Martin)
+auto_compact_prompt = true    # Gera handoff.md compacto e oferece /compact ou /clear nos gates
+delegation_mode = "subagents" # Use subagentes somente quando disponíveis e permitidos; senão, inline
+
+[execution]
+max_parallel_devs = 3         # Máximo de agentes implementadores simultâneos por onda
+parallel_strategy = "auto"    # auto | worktree | disjoint_files
+qa_ci_scope = "wave"          # task | wave | history (wave economiza tokens mantendo cobertura integrada)
+
+[ci]
+jenkins_local = true          # Detecta Jenkinsfile / Jenkins local e executa a esteira antes do PR
+jenkins_url = ""              # Opcional: ex. "http://localhost:8080"
+jenkins_job = ""              # Opcional: nome do job local no Jenkins
+jenkins_file = "Jenkinsfile"  # Caminho do Jenkinsfile no repositório
+auto_create_pr = true         # Após Jenkins/CI PASS + QA + Reviewer + Gate humano, abre PR no GitHub via gh/MCP
+
+[git]
+branch_strategy = "{{GIT_STRATEGY}}"   # story | epic | current
+branch_prefix = "feat/"
+atomic_commits = true         # 1 commit limpo (Conventional Commits) por tarefa concluída
+require_clean_tree = true
+
+[scribber]
+provider = "{{TRACKER_PROVIDER}}"      # auto | jira | trello | github | linear | local
+sync_local_board = true
+sync_mode = "checkpoints"             # checkpoints (backlog, início história/épico, fim de onda, QA, PR) | task
+
+[engines]
+installed = [
+{{ENGINES_LIST}}
+]
+
+[agents]
+installed = [
+{{AGENTS_LIST}}
+]

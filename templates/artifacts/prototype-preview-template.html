@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Protótipo Editável — {{DEMAND_ID}} / {{STORY_ID}}</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --border: #e2e8f0;
+      --radius: 10px;
+      --font-sans: system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font-sans); background: #0f172a; color: var(--text); }
+    .sdd-toolbar {
+      position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 12px;
+      align-items: center; justify-content: space-between; padding: 10px 16px;
+      background: #1e293b; color: #f8fafc; border-bottom: 1px solid #334155; font-size: 13px;
+    }
+    .sdd-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sdd-btn {
+      border: 1px solid #475569; background: #0f172a; color: #e2e8f0;
+      padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 12px;
+    }
+    .sdd-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+    .sdd-stage { display: flex; justify-content: center; padding: 20px; min-height: calc(100vh - 52px); }
+    .sdd-frame {
+      width: 1280px; max-width: 100%; background: var(--bg); border-radius: 12px;
+      overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.35); transition: width .2s ease;
+    }
+    .sdd-frame[data-viewport="tablet"] { width: 768px; }
+    .sdd-frame[data-viewport="mobile"] { width: 375px; }
+    .sdd-state { display: none; padding: 24px; }
+    .sdd-state.active { display: block; }
+  </style>
+</head>
+<body>
+  <div class="sdd-toolbar">
+    <strong>Protótipo {{STORY_ID}} — {{TITLE}} (Somente Preview)</strong>
+    <div class="sdd-group">
+      <span>Estado:</span>
+      <button class="sdd-btn active" onclick="setState('success', this)">🟢 Sucesso</button>
+      <button class="sdd-btn" onclick="setState('loading', this)">⏳ Carregando</button>
+      <button class="sdd-btn" onclick="setState('empty', this)">📭 Vazio</button>
+      <button class="sdd-btn" onclick="setState('error', this)">🔴 Erro</button>
+    </div>
+    <div class="sdd-group">
+      <span>Tela:</span>
+      <button class="sdd-btn active" onclick="setViewport('desktop', this)">Desktop (1280)</button>
+      <button class="sdd-btn" onclick="setViewport('tablet', this)">Tablet (768)</button>
+      <button class="sdd-btn" onclick="setViewport('mobile', this)">Mobile (375)</button>
+    </div>
+  </div>
+
+  <div class="sdd-stage">
+    <div id="frame" class="sdd-frame" data-viewport="desktop">
+      <section id="state-success" class="sdd-state active">
+        <!-- Dieter: preencher com os componentes e tokens reais do projeto -->
+      </section>
+      <section id="state-loading" class="sdd-state">
+        <p>Carregando...</p>
+      </section>
+      <section id="state-empty" class="sdd-state">
+        <p>Nenhum item encontrado.</p>
+      </section>
+      <section id="state-error" class="sdd-state">
+        <p>Não foi possível carregar agora. Tente novamente.</p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    function setState(name, btn) {
+      document.querySelectorAll('.sdd-state').forEach((el) => el.classList.remove('active'));
+      document.getElementById('state-' + name)?.classList.add('active');
+      btn.parentElement.querySelectorAll('.sdd-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function setViewport(vp, btn) {
+      document.getElementById('frame').setAttribute('data-viewport', vp);
+      btn.parentElement.querySelectorAll('.sdd-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  </script>
+</body>
+</html>

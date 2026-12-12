@@ -1,5 +1,5 @@
-# sdd-flow — Preferências pessoais (não versionado no Git)
-# Sobrescreve chaves de .sdd-flow/config.toml apenas nesta máquina.
+# Spec-Man — Preferências pessoais (não versionado no Git)
+# Sobrescreve chaves de .specman/config.toml apenas nesta máquina.
 
 # [gates]
 # execution_level = "task"

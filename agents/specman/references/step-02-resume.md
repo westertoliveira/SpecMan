@@ -1,6 +1,6 @@
 # Retomada da demanda
 
-Leia o estado, o plano, o backlog, o handoff e as evidências em `_sdd/specs/<active_demand>/` (ou `_sdd/demands/<active_demand>/` em demandas legadas). Compare os registros e informe divergências; a presença de um arquivo não comprova aprovação ou conclusão.
+Leia o estado, o plano, o backlog, o handoff e as evidências em `_sdd/specs/<active_demand>/` (ou `_sdd/specs/<active_demand>/` em demandas legadas). Compare os registros e informe divergências; a presença de um arquivo não comprova aprovação ou conclusão.
 
 - Se faltarem requisitos, design ou tasks, prepare os artefatos ausentes.
 - Se o plano não estiver aprovado, apresente-o para aprovação antes de implementar.

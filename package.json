@@ -1,6 +1,6 @@
 {
   "name": "spec-man",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Multi-agent Specification-Driven Development (SDD) workflow for any AI coding harness and any tech stack",
   "bin": {
     "specman": "bin/specman.js",

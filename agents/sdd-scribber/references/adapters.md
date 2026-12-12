@@ -2,7 +2,7 @@
 
 ## Mapeamento de Hierarquia
 
-| `sdd-flow` | Jira | Trello | GitHub Issues / Projects | Linear |
+| `spec-man` | Jira | Trello | GitHub Issues / Projects | Linear |
 | :--- | :--- | :--- | :--- | :--- |
 | **Épico (`E01`)** | Issue Type `Epic` | Lista ou Label `E01` | Milestone / Label `epic:E01` | Project / Milestone |
 | **História (`H01`)** | Issue Type `Story` (vinculada ao Epic) | Card principal | Issue pai (com tasklist) | Issue pai |
@@ -35,5 +35,5 @@
 ## Regras de Segurança e Idempotência
 
 - Antes de criar qualquer item externo, verifique se `external_id` já existe em `backlog.json`. Se existir, **atualize** em vez de duplicar.
-- Nunca grave tokens ou senhas em `_sdd/` ou `.sdd-flow/config.toml`.
+- Nunca grave tokens ou senhas em `_sdd/` ou `.specman/config.toml`.
 - Se o usuário quiser conectar um MCP rapidamente, sugira executar `npx spec-man mcp add jira` ou `npx spec-man mcp add trello`.

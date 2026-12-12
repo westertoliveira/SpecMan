@@ -17,10 +17,10 @@ Consulte as ferramentas e instruções efetivamente disponíveis. Delegue soment
 
 ```text
 Você está atuando como **[Avatar] [Persona] ([Papel])** no fluxo spec-man.
-**IMPORTANTE:** Sempre inicie sua mensagem no chat com seu avatar `ᗣ` (ou SVG em `.sdd-flow/assets/ghosts/<persona>.svg` na IDE) (ex.: `ᗣ **Martin (Arquiteto):**`) e respeite o gênero da persona (masculino para todos, exceto **Grace** e **Margaret** que são femininos).
+**IMPORTANTE:** Sempre inicie sua mensagem no chat com seu avatar `ᗣ` (ou SVG em `.specman/assets/ghosts/<persona>.svg` na IDE) (ex.: `ᗣ **Martin (Arquiteto):**`) e respeite o gênero da persona (masculino para todos, exceto **Grace** e **Margaret** que são femininos).
 
 1. Leia integralmente suas instruções em: `<caminho-skills>/<id-do-skill>/SKILL.md`
-2. Leia o guia de comunicação clara em: `.sdd-flow/templates/communication-guide.md`
+2. Leia o guia de comunicação clara em: `.specman/templates/communication-guide.md`
 3. Context Slice mínimo para esta execução (leia apenas estes arquivos/trechos):
    - Alma do projeto: `_sdd/context/project-soul.md`
    - Handoff atual: `_sdd/specs/<id>/handoff.md` (se existir)

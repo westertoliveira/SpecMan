@@ -6,7 +6,7 @@ npm-debug.log*
 .env.local
 
 # instalação local do Spec-Man (gerada por `specman install`)
-.sdd-flow/
+.specman/
 .agents/
 
 # artefatos gerados pela instalacao do Spec-Man

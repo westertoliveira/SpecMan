@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdtempSync, mkdirSync, existsSync, readFileSync, writeFileSync, rmSync, readdirSync } from 'fs';
+import { mkdtempSync, mkdirSync, existsSync, readFileSync, writeFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -27,24 +27,32 @@ function runCli(cwd, args) {
   });
 }
 
-console.log('\n=== Testes E2E do CLI sdd-flow ===\n');
+console.log('\n=== Testes E2E do CLI Spec-Man ===\n');
 
-const tmpProject = mkdtempSync(join(tmpdir(), 'sdd-flow-e2e-'));
+const tmpProject = mkdtempSync(join(tmpdir(), 'specman-e2e-'));
 
 try {
-  // 1. --version e --help
+  // 1. --version, --help, squad e demo
   const ver = runCli(tmpProject, ['--version']).trim();
   check(/^\d+\.\d+\.\d+$/.test(ver), `--version retornou versão válida (${ver})`);
   const help = runCli(tmpProject, ['--help']);
-  check(help.includes('npx spec-man <comando>') && help.includes('gate [modo]'), '--help exibiu comandos esperados');
+  check(help.includes('npx spec-man <comando>') && help.includes('gate [modo]') && help.includes('squad') && help.includes('demo'), '--help exibiu comandos esperados');
   check(help.includes('SPEC-MAN') && help.includes('Mark') && help.includes('Guido'), 'painel apresenta Spec-Man e os agentes');
+
+  const squadOut = runCli(tmpProject, ['squad']);
+  check(squadOut.includes('SPEC-MAN') && squadOut.includes('Mark') && squadOut.includes('DB Specialist'), 'comando squad exibiu galeria completa dos agentes');
+
+  const demoOut = runCli(tmpProject, ['demo', '--fast']);
+  check(demoOut.includes('FASE 1/6') && demoOut.includes('FASE 6/6') && demoOut.includes('PR #42'), 'comando demo --fast simulou todas as 6 fases até o PR');
 
   // 2. install --yes com múltiplos harnesses
   const installOut = runCli(tmpProject, ['install', '--yes', '--engines=claude-code,antigravity,codex,opencode,gemini-cli']);
-  check(installOut.includes('SPEC-MAN') && installOut.includes('/specman'), 'instalação apresenta painel e nova invocação');
-  check(existsSync(join(tmpProject, '.sdd-flow', 'state.json')), 'state.json criado');
-  check(existsSync(join(tmpProject, '.sdd-flow', 'config.toml')), 'config.toml criado');
-  check(existsSync(join(tmpProject, '.sdd-flow', '_config', 'files-manifest.json')), 'files-manifest.json SHA-256 criado');
+  check(installOut.includes('SPEC-MAN') && installOut.includes('/specman') && installOut.includes('Resumo da Instalação · Spec-Man'), 'instalação apresenta painel, marca Spec-Man e invocação');
+  check(existsSync(join(tmpProject, '.specman', 'state.json')), 'state.json criado em .specman/');
+  check(existsSync(join(tmpProject, '.specman', 'config.toml')), 'config.toml criado em .specman/');
+  check(existsSync(join(tmpProject, '.specman', '_config', 'files-manifest.json')), 'files-manifest.json SHA-256 criado');
+  check(existsSync(join(tmpProject, '.specman', 'assets', 'ghosts', 'specman.svg')), 'specman.svg instalado em .specman/assets/ghosts/');
+  check(readFileSync(join(tmpProject, '.specman', 'assets', 'ghosts', 'mark.svg'), 'utf8').includes('width="18" height="18"'), 'avatares SVG instalados no tamanho compacto 18×18');
   check(existsSync(join(tmpProject, 'CLAUDE.md')), 'CLAUDE.md criado');
   check(existsSync(join(tmpProject, 'AGENTS.md')), 'AGENTS.md criado');
   check(readFileSync(join(tmpProject, 'AGENTS.md'), 'utf8').includes('.agents/skills/specman/SKILL.md'), 'instrução compartilhada aponta para a skill Spec-Man');
@@ -56,9 +64,9 @@ try {
   check(existsSync(join(tmpProject, '.agents', 'skills', 'sdd-db-specialist', 'SKILL.md')), 'DB Specialist (Larry) instalado');
   check(existsSync(join(tmpProject, '.agents', 'skills', 'sdd-dev-senior-backend', 'SKILL.md')), 'Dev Senior Backend (Bob) instalado');
   check(existsSync(join(tmpProject, '.agents', 'skills', 'sdd-dev-senior-frontend', 'SKILL.md')), 'Dev Senior Frontend (Dan) instalado');
-  check(existsSync(join(tmpProject, '_sdd', 'context')), 'Estrutura _sdd/ criada');
+  check(existsSync(join(tmpProject, '_sdd', 'specs')), 'Estrutura _sdd/specs/ criada');
 
-  const cfgInit = readFileSync(join(tmpProject, '.sdd-flow', 'config.toml'), 'utf8');
+  const cfgInit = readFileSync(join(tmpProject, '.specman', 'config.toml'), 'utf8');
   check(/parallel_dispatch = false/.test(cfgInit) && /max_parallel_devs = 3/.test(cfgInit), 'config.toml contém gates de paralelismo e max_parallel_devs');
 
   // Verificar lockstep pós-transporte
@@ -69,25 +77,21 @@ try {
 
   // 3. gate task (padrão) / autopilot (e aliases)
   runCli(tmpProject, ['gate', 'task']);
-  let state = JSON.parse(readFileSync(join(tmpProject, '.sdd-flow', 'state.json'), 'utf8'));
-  let cfg = readFileSync(join(tmpProject, '.sdd-flow', 'config.toml'), 'utf8');
+  let state = JSON.parse(readFileSync(join(tmpProject, '.specman', 'state.json'), 'utf8'));
+  let cfg = readFileSync(join(tmpProject, '.specman', 'config.toml'), 'utf8');
   check(state.gate_mode === 'task' && /execution_level = "task"/.test(cfg), 'gate task atualizou state.json e config.toml');
 
   runCli(tmpProject, ['gate', 'autopilot']);
-  state = JSON.parse(readFileSync(join(tmpProject, '.sdd-flow', 'state.json'), 'utf8'));
+  state = JSON.parse(readFileSync(join(tmpProject, '.specman', 'state.json'), 'utf8'));
   check(state.gate_mode === 'autopilot', 'gate autopilot atualizado com sucesso');
 
   runCli(tmpProject, ['gate', 'piloto-automatico']);
-  state = JSON.parse(readFileSync(join(tmpProject, '.sdd-flow', 'state.json'), 'utf8'));
+  state = JSON.parse(readFileSync(join(tmpProject, '.specman', 'state.json'), 'utf8'));
   check(state.gate_mode === 'autopilot', 'alias "piloto-automatico" normalizado para "autopilot"');
 
-  runCli(tmpProject, ['gate', 'epic']);
-  state = JSON.parse(readFileSync(join(tmpProject, '.sdd-flow', 'state.json'), 'utf8'));
-  check(state.gate_mode === 'autopilot', 'alias legado "epic" normalizado para "autopilot"');
-
-  check(existsSync(join(tmpProject, '.sdd-flow', 'templates', 'requirements-template.md')), 'requirements-template.md instalado');
-  check(existsSync(join(tmpProject, '.sdd-flow', 'templates', 'design-template.md')), 'design-template.md instalado');
-  check(existsSync(join(tmpProject, '.sdd-flow', 'templates', 'tasks-template.md')), 'tasks-template.md instalado');
+  check(existsSync(join(tmpProject, '.specman', 'templates', 'requirements-template.md')), 'requirements-template.md instalado');
+  check(existsSync(join(tmpProject, '.specman', 'templates', 'design-template.md')), 'design-template.md instalado');
+  check(existsSync(join(tmpProject, '.specman', 'templates', 'tasks-template.md')), 'tasks-template.md instalado');
 
   // 4. status, validate e doctor
   const statusOut = runCli(tmpProject, ['status']);
@@ -110,76 +114,94 @@ try {
   check(Boolean(claudeMcp.mcpServers?.jira && claudeMcp.mcpServers?.figma && claudeMcp.mcpServers?.stitch && claudeMcp.mcpServers?.pencil && claudeMcp.mcpServers?.intellij), 'mcp add gravou .mcp.json (Claude Code) com stitch e alias pendev→pencil');
   check(Boolean(agyMcp.mcpServers?.trello), 'mcp add gravou .agents/mcp_config.json (Antigravity)');
   check(Boolean(opencodeMcp.mcp?.jira), 'mcp add gravou opencode.json (OpenCode)');
-  check(existsSync(join(tmpProject, '.sdd-flow', 'mcp.env.example')), 'mcp.env.example gerado sem tokens hardcoded');
+  check(existsSync(join(tmpProject, '.specman', 'mcp.env.example')), 'mcp.env.example gerado sem tokens hardcoded');
 
   // 6. add-engine
   runCli(tmpProject, ['add-engine', 'cursor']);
   check(existsSync(join(tmpProject, '.cursorrules')), 'add-engine cursor criou .cursorrules');
 
-  // 7. update preservando arquivo modificado pelo usuário
+  // 7. update preservando arquivo modificado pelo usuário e atualizando SVGs intactos
   const customSkillPath = join(tmpProject, '.agents', 'skills', 'sdd-qa', 'SKILL.md');
   writeFileSync(customSkillPath, readFileSync(customSkillPath, 'utf8') + '\n<!-- custom-user-note -->\n', 'utf8');
+  const ghostPath = join(tmpProject, '.specman', 'assets', 'ghosts', 'mark.svg');
+  rmSync(ghostPath, { force: true });
   runCli(tmpProject, ['update', '--yes']);
   const afterUpdate = readFileSync(customSkillPath, 'utf8');
   check(afterUpdate.includes('<!-- custom-user-note -->'), 'update preservou skill customizado pelo usuário via manifest SHA-256');
-  check(existsSync(join(tmpProject, '.sdd-flow', 'state.json')) && existsSync(join(tmpProject, '.sdd-flow', 'config.toml')) && existsSync(join(tmpProject, '.sdd-flow', 'assets', 'ghosts', 'mark.svg')), 'update preservou estado, configuração e avatares');
-  check(JSON.parse(readFileSync(join(tmpProject, '.sdd-flow', 'state.json'), 'utf8')).gate_mode === 'autopilot', 'update preservou ritmo configurado');
+  check(existsSync(ghostPath) && readFileSync(ghostPath, 'utf8').includes('width="18" height="18"'), 'update restaurou/atualizou avatar SVG 18×18');
+  check(existsSync(join(tmpProject, '.specman', 'state.json')) && existsSync(join(tmpProject, '.specman', 'config.toml')), 'update preservou estado e configuração');
+  check(JSON.parse(readFileSync(join(tmpProject, '.specman', 'state.json'), 'utf8')).gate_mode === 'autopilot', 'update preservou ritmo configurado');
 
-  // 8. uninstall preservando modificado e limpando .sdd-flow/
+  // 8. uninstall preservando modificado e limpando .specman/
   runCli(tmpProject, ['uninstall', '--yes']);
-  check(!existsSync(join(tmpProject, '.sdd-flow')), 'uninstall removeu .sdd-flow/');
+  check(!existsSync(join(tmpProject, '.specman')), 'uninstall removeu .specman/');
   check(existsSync(customSkillPath), 'uninstall preservou arquivo customizado pelo usuário');
   check(!existsSync(join(tmpProject, 'GEMINI.md')), 'uninstall removeu entry file intacto (GEMINI.md)');
 } finally {
   rmSync(tmpProject, { recursive: true, force: true });
 }
 
-// 9. Migração v1 -> v2 + validação cruzada requirements.md <-> tasks.md
-const tmpV1 = mkdtempSync(join(tmpdir(), 'spec-man-v1-'));
+// 9. Status detalhado (Arquiteto + árvore Épico→História→Task→Subtask + entregas + git diff + filtro por agente) & validate granularidade
+const tmpDemand = mkdtempSync(join(tmpdir(), 'specman-demand-'));
 try {
-  runCli(tmpV1, ['install', '--yes']);
-  const statePath = join(tmpV1, '.sdd-flow', 'state.json');
-  const v1State = JSON.parse(readFileSync(statePath, 'utf8'));
-  v1State.version = '1.0.4';
-  v1State.gate_mode = 'history';
-  v1State.active_demand = 'D001-login';
-  writeFileSync(statePath, JSON.stringify(v1State, null, 2), 'utf8');
+  execFileSync('git', ['init'], { cwd: tmpDemand, stdio: 'ignore' });
+  execFileSync('git', ['config', 'user.email', 'dev@example.com'], { cwd: tmpDemand, stdio: 'ignore' });
+  execFileSync('git', ['config', 'user.name', 'Dev'], { cwd: tmpDemand, stdio: 'ignore' });
+  mkdirSync(join(tmpDemand, 'src', 'products'), { recursive: true });
+  writeFileSync(join(tmpDemand, 'src', 'products', 'service.ts'), 'export const list = () => [];\n', 'utf8');
+  execFileSync('git', ['add', '.'], { cwd: tmpDemand, stdio: 'ignore' });
+  execFileSync('git', ['commit', '-m', 'init'], { cwd: tmpDemand, stdio: 'ignore' });
 
-  const cfgPath = join(tmpV1, '.sdd-flow', 'config.toml');
-  writeFileSync(cfgPath, readFileSync(cfgPath, 'utf8').replace(/execution_level = "[^"]*"/, 'execution_level = "history"'), 'utf8');
+  writeFileSync(join(tmpDemand, 'src', 'products', 'service.ts'), 'export const list = () => [];\nexport const getById = (id: string) => id;\n', 'utf8');
+  runCli(tmpDemand, ['install', '--yes']);
 
-  const demandDir = join(tmpV1, '_sdd', 'demands', 'D001-login');
-  mkdirSync(demandDir, { recursive: true });
+  const statePath = join(tmpDemand, '.specman', 'state.json');
+  const st = JSON.parse(readFileSync(statePath, 'utf8'));
+  st.active_demand = 'D001-produtos';
+  writeFileSync(statePath, JSON.stringify(st, null, 2), 'utf8');
+
+  const specDir = join(tmpDemand, '_sdd', 'specs', 'D001-produtos');
+  mkdirSync(specDir, { recursive: true });
   writeFileSync(
-    join(demandDir, 'spec.md'),
-    '# Spec D001\n\n### REQ-01 — Login\n- [ ] **AC-01.1:** Quando enviar credenciais válidas, retornar token.\n',
+    join(specDir, 'requirements.md'),
+    '# Requirements D001\n\n### REQ-01 — CRUD Produtos\n- [ ] **AC-01.1:** Operações CRUD funcionais.\n',
     'utf8'
   );
   writeFileSync(
-    join(demandDir, 'backlog.json'),
+    join(specDir, 'tasks.md'),
+    '# Tasks D001\n\n- [x] **T01** CRUD de Produtos (`REQ-01`, `AC-01.1`)\n  - [x] `ST01.1` getAll\n  - [ ] `ST01.2` getById\n',
+    'utf8'
+  );
+  writeFileSync(
+    join(specDir, 'backlog.json'),
     JSON.stringify({
-      demand_id: 'D001-login',
-      title: 'Login',
+      demand_id: 'D001-produtos',
+      title: 'CRUD Produtos',
       epics: [{
         id: 'E01',
-        title: 'Auth',
-        description: 'Autenticação',
+        title: 'Catálogo',
+        description: 'Gestão de produtos',
         acceptance_criteria: ['AC-01.1'],
         stories: [{
           id: 'H01',
-          title: 'Login API',
-          description: 'Endpoint de login',
+          title: 'CRUD de Produtos',
+          description: 'Operações básicas de produto',
           acceptance_criteria: ['AC-01.1'],
           tasks: [{
             id: 'T01',
-            title: 'Implementar login',
-            description: 'Endpoint POST /login',
+            title: 'CRUD de Produtos',
+            description: 'Serviço CRUD vertical de produtos',
             acceptance_criteria: ['AC-01.1'],
+            specialty: 'backend',
+            assigned_agents: ['Bob'],
             spec_refs: ['REQ-01', 'AC-01.1'],
-            files_scope: ['src/auth/'],
-            subtasks: [{ id: 'ST01.1', title: 'Criar rota e service', status: 'pending' }],
-            status: 'pending',
+            files_scope: ['src/products/service.ts'],
+            status: 'done',
             depends_on: [],
+            subtasks: [
+              { id: 'ST01.1', title: 'getAll', done: true },
+              { id: 'ST01.2', title: 'getById', done: false },
+            ],
           }],
         }],
       }],
@@ -187,26 +209,18 @@ try {
     'utf8'
   );
 
-  const legacySkillDir = join(tmpV1, '.agents', 'skills', 'sdd-flow');
-  mkdirSync(legacySkillDir, { recursive: true });
-  writeFileSync(join(legacySkillDir, 'SKILL.md'), '# legacy\n', 'utf8');
-  writeFileSync(join(tmpV1, '.sdd-flow', 'templates', 'spec-template.md'), '# legacy\n', 'utf8');
+  const fullStatus = runCli(tmpDemand, ['status']);
+  check(fullStatus.includes('Report do Arquiteto (Martin)'), 'status padrão exibiu Report do Arquiteto (Martin)');
+  check(fullStatus.includes('Épico E01') && fullStatus.includes('História H01') && fullStatus.includes('ST01.1 getAll'), 'status exibiu árvore completa Épico → História → Task → Subtask');
+  check(fullStatus.includes('O que foi entregue') && fullStatus.includes('src/products/service.ts'), 'status exibiu entregas e arquivos alterados com diff');
 
-  runCli(tmpV1, ['update', '--yes']);
-  const migratedState = JSON.parse(readFileSync(statePath, 'utf8'));
-  const specDir = join(tmpV1, '_sdd', 'specs', 'D001-login');
-  const backups = readdirSync(join(tmpV1, '.sdd-flow', 'backups'));
-  check(!existsSync(legacySkillDir), 'update removeu pasta de skill legada (.agents/skills/sdd-flow)');
-  check(!existsSync(join(tmpV1, '.sdd-flow', 'templates', 'spec-template.md')), 'update removeu template legado (spec-template.md)');
-  check(migratedState.gate_mode === 'autopilot', 'migração v1→v2 normalizou gate_mode "history" para "autopilot"');
-  check(backups.some((b) => b.startsWith('v1-')), 'migração v1→v2 criou backup em .sdd-flow/backups/');
-  check(existsSync(join(specDir, 'requirements.md')) && existsSync(join(specDir, 'design.md')), 'migração v1→v2 gerou requirements.md e design.md');
-  check(readFileSync(join(specDir, 'tasks.md'), 'utf8').includes('ST01.1'), 'migração v1→v2 gerou tasks.md preservando subtasks');
+  const bobStatus = runCli(tmpDemand, ['status', 'bob']);
+  check(bobStatus.includes('Report de Bob (Backend)') && bobStatus.includes('ST01.1 getAll'), 'status bob exibiu report específico do agente com subtasks');
 
-  const valMigrated = runCli(tmpV1, ['validate', '--diff']);
-  check(valMigrated.includes('Validação concluída'), 'validate --diff aprovou demanda migrada com cobertura REQ/AC');
+  const valOut = runCli(tmpDemand, ['validate', '--diff']);
+  check(valOut.includes('Validação concluída'), 'validate --diff aprovou demanda em _sdd/specs/');
 } finally {
-  rmSync(tmpV1, { recursive: true, force: true });
+  rmSync(tmpDemand, { recursive: true, force: true });
 }
 
 console.log('\n' + '='.repeat(60));

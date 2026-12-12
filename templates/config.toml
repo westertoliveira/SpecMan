@@ -1,5 +1,5 @@
 # Spec-Man — Configuração do Projeto
-# Gerenciado pelo instalador. Para overrides pessoais, edite .sdd-flow/config.user.toml
+# Gerenciado pelo instalador. Para overrides pessoais, edite .specman/config.user.toml
 
 [project]
 name = "{{PROJECT_NAME}}"

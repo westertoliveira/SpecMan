@@ -4,7 +4,7 @@ import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import chalk from 'chalk';
-import { clearTerminalForLogo, renderLogo, animateHandoff } from '../lib/utils/banner.js';
+import { clearTerminalForLogo, renderLogo, animateSplash } from '../lib/utils/banner.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(join(__dirname, '../package.json'), 'utf8'));
@@ -21,6 +21,16 @@ const commands = {
   mcp:          () => import('../lib/commands/mcp.js'),
   'add-engine': () => import('../lib/commands/add-engine.js'),
   uninstall:    () => import('../lib/commands/uninstall.js'),
+  demo:         () => import('../lib/commands/demo.js'),
+  squad:        async () => ({
+    default: async () => {
+      clearTerminalForLogo();
+      console.log(renderLogo(chalk));
+      console.log('');
+      await animateSplash(chalk);
+      console.log('');
+    },
+  }),
 };
 
 if (!command || command === '--help' || command === '-h') {
@@ -42,6 +52,8 @@ if (!command || command === '--help' || command === '-h') {
     mcp [list|add]                Conecta MCPs (Jira, Trello, Figma, Stitch, IntelliJ, Playwright...)
     update [--clean]              Atualiza agentes/templates, migra v1→v2 e limpa arquivos obsoletos
     add-engine                    Adiciona suporte a mais harnesses (Claude, Codex, Gemini, etc.)
+    squad                         Exibe a splashscreen animada e a galeria neon dos 14 agentes
+    demo [--fast]                 Simula uma demanda completa (spec → ondas → CI/QA/Review → PR)
     uninstall                     Remove o spec-man do projeto com segurança
 
   Comandos principais no chat da IA (após instalar):
@@ -60,7 +72,7 @@ if (!command || command === '--help' || command === '-h') {
     /specman sync                   Atualiza Alma e Steering (product, tech, structure e módulos)
     /specman help                   Explica todos os 14 agentes e personas em linguagem simples
   `);
-  await animateHandoff(chalk);
+  await animateSplash(chalk);
   process.exit(0);
 }
 

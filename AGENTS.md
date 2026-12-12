@@ -22,6 +22,6 @@ Quando o usuário digitar `/specman` ou `spec-man`:
 
 1. Descubra o projeto e prepare requirements.md, design.md e tasks.md; apresente o plano para aprovação antes de implementar. Pergunte apenas o necessário. Revisões intermediárias são opcionais ou seguem as regras mais restritivas do projeto.
 2. O ritmo atual é `task`: `task` pausa após cada tarefa; `autopilot` continua até precisar de autorização para publicar.
-3. Respeite as permissões do hospedeiro e os limites de escrita do projeto. Planejamento e descoberta escrevem apenas em `.sdd-flow/` e `_sdd/`; implementação depende de plano aprovado.
+3. Respeite as permissões do hospedeiro e os limites de escrita do projeto. Planejamento e descoberta escrevem apenas em `.specman/` e `_sdd/`; implementação depende de plano aprovado.
 4. Estratégia Git: `story`. Push e abertura de PR exigem autorização. O squad nunca aprova seu próprio PR nem faz merge em main ou develop. A decisão de merge cabe às pessoas responsáveis.
 5. Delegue e execute em paralelo apenas quando o hospedeiro e as instruções aplicáveis permitirem; caso contrário, trabalhe sequencialmente. Registre limitações e verificações não executadas.

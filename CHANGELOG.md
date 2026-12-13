@@ -1,0 +1,25 @@
+# Changelog
+
+## [2.6.0] — 2026-12-13 (Prova e Evidência)
+### Adicionado
+- **Evidência obrigatória (`evidence.md`):** novo template `templates/artifacts/evidence-template.md`, schema `schemas/evidence.schema.json` e validador determinístico `lib/validator/evidence-checks.js`. `specman validate --phase business` falha se não houver `evidence.md`, entrevista/fonte externa ou critério de matar/pivotar. `specman-market` passa a ser obrigatório antes do PO fechar `business-case.md`.
+- **Gate humano não forjável:** `gate approve business|cto|design|policy` exige terminal interativo real e confirmação digitada (`APROVAR <GATE>`), falhando em CI/pipe/subshell. Registra `git_user`, `artifact_sha256`, `prev_hash` e `entry_hash` em `gates-log.jsonl`. Qualquer edição no artefato aprovado invalida o gate automaticamente no `validate`.
+- **Trava corporativa protegida:** `validate --diff` bloqueia alterações em `.specman/config.toml`, `action.yml`, `schemas/**`, `.github/workflows/**` e `CODEOWNERS` sem gate `policy` aprovado.
+- **Handoff `factory → control` rastreável:** aprovação de `business` + `cto` gera `handoff-factory.md`; todo `REQ-xx` de MVP exige `Origem:` rastreável e é consolidado em `specman trace`.
+- **Exemplo real & Evals dourados:** adicionado `examples/orders-mvp/` (agnóstico de stack) e suíte `tests/evals/evals.test.mjs`, além de teste de migração `v2.2.0 → v2.6.0` preservando customizações.
+- **Documentação & Licença:** criados `docs/CONTROL.md` e `docs/FACTORY.md` (quickstarts de 5 min); corrigida `LICENSE` para detecção MIT padrão no GitHub; exemplo da Action fixado em `@v2.6.0`.
+
+## [2.5.0] — 2026-12-13
+- Renomeado `specman-coordinator` → `specman-techlead` com migração automática.
+- Adicionados especialistas sob demanda `specman-security`, `specman-debugger` e `specman-market`.
+- Reposicionado UX/UI após `requirements.md` e antes de `design.md`/`Planner`, com protótipo HTML multi-tela e suporte MCP a Penpot, Pen.dev/OpenPencil, FigCraft (ArtCraft), Stitch e Figma.
+- Adicionados comandos `specman trace` e `specman hooks`.
+
+## [2.4.1] — 2026-12-13
+- Refinada a camada `factory` como idealização interativa (`PO → gate business → CTO → gate cto`) com handoff direto para o fluxo normal do SpecMan.
+
+## [2.4.0] — 2026-12-12
+- Namespace unificado `specman-*` com migrador automático de `sdd-*`, modo dual `control ↔ factory`, `mode`, `factory`, `resume`, `connect`, `modules` e splash exclusiva da SpecFactory.
+
+## [2.3.0] — 2026-12-12
+- Schemas formais (`state`, `backlog`, `gates-log`, `config`), parser TOML nativo, `validate --diff` bloqueante, GitHub Action (`action.yml`), `--dry-run`, merge delimitado, backup/rollback, `--json` e CI multi-OS.

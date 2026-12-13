@@ -8,7 +8,7 @@
 - `/specman` — iniciar ou retomar o fluxo de desenvolvimento guiado por specs
 - `/specman gate task | autopilot` — ajustar o ritmo dos gates humanos a qualquer momento
 - `/specman sync` — sincronizar mapa do projeto após entregas
-- `/specman help` — listar e explicar os 14 agentes e personas
+- `/specman help` — listar e explicar todos os agentes e modos
 
 ## Comportamento ao ativar
 

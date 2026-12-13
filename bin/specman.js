@@ -12,6 +12,7 @@ import {
   animateFactorySplash,
 } from '../lib/utils/banner.js';
 import { detectResumableDemand } from '../lib/commands/resume.js';
+import { shouldShowIntro } from '../lib/commands/intro.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(join(__dirname, '../package.json'), 'utf8'));
@@ -30,6 +31,7 @@ const commands = {
   modules:      () => import('../lib/commands/modules.js'),
   trace:        () => import('../lib/commands/trace.js'),
   hooks:        () => import('../lib/commands/hooks.js'),
+  intro:        () => import('../lib/commands/intro.js'),
   validate:     () => import('../lib/commands/validate.js'),
   doctor:       () => import('../lib/commands/doctor.js'),
   mcp:          () => import('../lib/commands/mcp.js'),
@@ -54,8 +56,10 @@ const commands = {
 
 if (!command || command === '--help' || command === '-h') {
   const noAnim = args.includes('--no-anim');
-  const resumable = detectResumableDemand(resolve(process.cwd()));
+  const cwd = resolve(process.cwd());
+  const resumable = detectResumableDemand(cwd);
   const isFactoryActive = resumable.installed && resumable.mode === 'factory';
+  const showIntro = !noAnim && shouldShowIntro(cwd);
 
   clearTerminalForLogo();
   console.log((isFactoryActive ? renderFactoryLogo(chalk) : renderLogo(chalk)) + `
@@ -75,6 +79,7 @@ if (!command || command === '--help' || command === '-h') {
     modules [--json]              Lista módulos escavados progressivamente (_sdd/steering/modules/) e alertas de atualização
     trace [--strict] [--json]     Gera matriz auditável REQ → AC → Task → Commit → Gate (traceability.json/.md)
     hooks [install|uninstall|status] Instala/remove git hook pre-push local rodando validate --diff
+    intro [on|off|status]         Exibe a intro animada (esteira vs idealização) ou ativa/desativa ao iniciar
     status [agente] [--json]      Mostra progresso (tasks/subtasks), retomada ou report de um agente
     <agente> status               Atalho: report direto do agente (ex: specman arquiteto status)
     gate [modo] [--json]          Altera gate (task|autopilot) ou registra aprovação (gate approve <gate>)
@@ -84,7 +89,7 @@ if (!command || command === '--help' || command === '-h') {
     update [--dry-run] [--clean]  Atualiza agentes, migra sdd-* → specman-* e schema preservando customizações
     add-engine                    Adiciona suporte a mais harnesses (Claude, Codex, Gemini, etc.)
     squad [--factory]             Exibe a splashscreen animada e a galeria neon (SpecMan ou SpecFactory)
-    demo [--fast]                 Simula uma demanda completa (spec → ondas → CI/QA/Review → PR)
+    demo [--factory] [--fast]     Simula uma demanda (Control ou Factory → SpecMan → PR)
     uninstall [--dry-run] [--json] Remove o spec-man preservando conteúdo pré-existente e customizações
 
   Comandos principais no chat da IA (após instalar):
@@ -109,7 +114,7 @@ if (!command || command === '--help' || command === '-h') {
     console.log(chalk.gray('    Rode "npx spec-man resume" ou abra "/specman" no chat para continuar automaticamente.\n'));
   }
 
-  if (!noAnim) {
+  if (showIntro) {
     if (isFactoryActive) await animateFactorySplash(chalk);
     else await animateSplash(chalk);
   }

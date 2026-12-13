@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "2.5.0"
+  version: "2.6.0"
   framework: spec-man
   role: orchestrator
 ---
@@ -63,13 +63,13 @@ Antes de seguir o pipeline, verifique se a mensagem do usuário traz um comando 
 14. **`mode control` | `mode factory`** *(alternância bidirecional)*
    - **`mode control`:** sempre permitido; alterna para o modo SpecMan de controle rigoroso (atualize `.specman/state.json` `mode = "control"` e `.specman/config.toml` `[mode].active = "control"`).
    - **`mode factory`:** verifique `[mode].allow_factory_mode` em `.specman/config.toml`; se `false`, recuse respeitando a trava do repositório. Se permitido, alterne para **SpecFactory** (`mode = "factory"`).
-15. **`factory <ideia>`** *(Camada Superior de Idealização — Market [opcional] + PO + CTO → Handoff para SpecMan)*
+15. **`factory <ideia>`** *(Camada Superior de Idealização — Market + PO + CTO → Handoff para SpecMan)*
    - Verifique `allow_factory_mode` e, em repositório com código já existente, confirme se está em pasta isolada ou explicitamente autorizado (`allow_existing_repo = true`).
    - Crie `_sdd/specs/F00X-<slug>/idea.md` + `factory-run.json` e conduza a **Mesa de Idealização Interativa**:
-     0. *(Opcional)* **`specman-market` (Market / Challenger):** mapeia 3–5 concorrentes, riscos de morte (pre-mortem) e estratégia para os primeiros 10 clientes (`market-brief.md`).
-     1. **`specman-po-product` (PO / Product):** conduz rodadas curtas de entrevista/debate com o usuário (dor, ICP, monetização, modelo SaaS, corte de MVP) → gera `business-case.md` → `npx spec-man validate --phase business` → **🛑 aguarda aprovação humana (`npx spec-man gate approve business`)**.
-     2. **`specman-cto` (CTO):** discute stack, multi-tenant, billing, LGPD e custo de infra com o usuário → gera `cto-blueprint.md` + steering inicial → `npx spec-man validate --phase cto` → **🛑 aguarda aprovação humana (`npx spec-man gate approve cto`)**.
-     3. **Handoff direto para o fluxo existente do SpecMan:** após aprovar `business` e `cto`, segue normalmente o pipeline completo (`specman-arquiteto` → UX/UI [se frontend] → `design.md` → `specman-planner` → `specman-techlead` & Ondas → CI/QA/Security/Diff/Trace → Reviewer → PR), no ritmo escolhido (`task` ou `autopilot`).
+     1. **`specman-market` (Obrigatório na v2.6):** coleta com o usuário evidência real em `evidence.md` (dor observada, entrevistas/fontes externas, concorrentes, teste de preço, 10 clientes e critério de matar/pivotar) → `npx spec-man validate --phase business`.
+     2. **`specman-po-product` (PO / Product):** só fecha `business-case.md` após `evidence.md` passar → **🛑 aguarda aprovação humana interativa no terminal (`npx spec-man gate approve business`)** — agentes nunca aprovam gates humanos.
+     3. **`specman-cto` (CTO):** discute stack, multi-tenant, billing, LGPD e custo de infra com o usuário → gera `cto-blueprint.md` + steering inicial → `npx spec-man validate --phase cto` → **🛑 aguarda aprovação humana interativa (`npx spec-man gate approve cto`)**, que gera `handoff-factory.md`.
+     4. **Handoff direto para o fluxo existente do SpecMan:** após aprovar `business` e `cto`, todo `REQ-xx` em `requirements.md` deve declarar sua origem (`BIZ-01`, `EVD-01`, etc.) e segue normalmente o pipeline completo (`specman-arquiteto` → UX/UI [se frontend] → `design.md` → `specman-planner` → `specman-techlead` & Ondas → CI/QA/Security/Diff/Trace → Reviewer → PR).
 16. **`connect [jira|trello|linear|github|penpot|pendev|figcraft|stitch|figma]`** *(conexão facilitada)*
    - Execute ou oriente `npx spec-man connect <provider>` para configurar MCP de backlog ou design em 1 passo.
 17. **`security` / `debugger`** *(especialistas sob demanda)*

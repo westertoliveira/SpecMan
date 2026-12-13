@@ -119,6 +119,28 @@ test('bootstrapFactoryRun protege repo existente, suporta --dry-run e inicializa
 
     assert.equal(runValidation(newDir, { phase: 'business' }).ok, false);
     writeFileSync(
+      join(specDir, 'evidence.md'),
+      [
+        '# Evidência — ' + real.demand_id,
+        '- **Dor observada:** Falta de controle em agendamentos de clínicas',
+        '- **Quem sofre a dor:** Clínicas odontológicas pequenas',
+        '- **Como resolve hoje:** Agenda de papel e WhatsApp manual',
+        '- **Custo atual da dor:** 15% de faltas por mês',
+        '- **Entrevistas realizadas:**',
+        '  - Entrevista #1 — Dra. Clara — pagaria R$ 99/mês',
+        '- **Fontes externas:**',
+        '  - Relato em grupo de gestão odontológica',
+        '- **Concorrentes:**',
+        '  - Software X (R$ 290/mês)',
+        '- **Teste de preço:** R$ 99/mês aceito na entrevista',
+        '- **Primeiros 10 clientes possíveis:** 10 clínicas da região',
+        '- **Hipótese de monetização:** Assinatura SaaS mensal R$ 99',
+        '- **Métrica de sucesso do MVP:** 5 clínicas ativas em 30 dias',
+        '- **Critério de matar ou pivotar:** Menos de 2 clínicas ativas após 30 dias',
+      ].join('\n'),
+      'utf8'
+    );
+    writeFileSync(
       join(specDir, 'business-case.md'),
       '# Business Case\n## Dor\nFaltas em consultas.\n## Público-Alvo / ICP\nClínicas.\n## Monetização SaaS\nPlanos R$99/mês.\n## MVP\n- [ ] Agenda\n',
       'utf8'
@@ -126,23 +148,28 @@ test('bootstrapFactoryRun protege repo existente, suporta --dry-run e inicializa
     assert.equal(runValidation(newDir, { phase: 'business' }).ok, true);
     assert.equal(detectResumableDemand(newDir).demand.stage, 'business_approval');
 
-    recordGateDecision(newDir, stateObj, { gateName: 'business', decision: 'approved', note: 'MVP fechado' });
+    recordGateDecision(newDir, stateObj, { gateName: 'business', decision: 'approved', interactiveConfirmed: true, note: 'MVP fechado' });
     assert.equal(detectResumableDemand(newDir).demand.stage, 'cto');
 
     assert.equal(runValidation(newDir, { phase: 'cto' }).ok, false);
     writeFileSync(
       join(specDir, 'cto-blueprint.md'),
-      '# CTO Blueprint\n## Stack\nSpring Boot + React.\n## Auth, Tenant & Billing\nJWT + tenant_id + Stripe sandbox.\n## Infra & Custo\nDocker/Fly.io.\n```mermaid\nflowchart LR\nA-->B\n```\n',
+      '# CTO Blueprint\n## Stack\nMonólito modular.\n## Auth, Tenant & Billing\nJWT + tenant_id + Stripe sandbox.\n## Infra & Custo\nDocker/Fly.io.\n```mermaid\nflowchart LR\nA-->B\n```\n',
       'utf8'
     );
     assert.equal(runValidation(newDir, { phase: 'cto', strict: true }).ok, true);
     assert.equal(detectResumableDemand(newDir).demand.stage, 'cto_approval');
 
     // Antes de aprovar gate cto, validate --phase requirements --strict bloqueia
-    writeFileSync(join(specDir, 'requirements.md'), '# Req\n### REQ-01\n- [ ] AC-01.1: ok\n', 'utf8');
+    writeFileSync(
+      join(specDir, 'requirements.md'),
+      '# Req\n### REQ-01 — Agendamentos\n> **Origem:** BIZ-01, EVD-01\n- [ ] AC-01.1: ok\n',
+      'utf8'
+    );
     assert.equal(runValidation(newDir, { phase: 'requirements', strict: true }).ok, false);
 
-    recordGateDecision(newDir, stateObj, { gateName: 'cto', decision: 'approved', note: 'Stack aprovada' });
+    const ctoGate = recordGateDecision(newDir, stateObj, { gateName: 'cto', decision: 'approved', interactiveConfirmed: true, note: 'Stack aprovada' });
+    assert.ok(ctoGate.handoffPath && existsSync(join(newDir, ctoGate.handoffPath)), 'handoff-factory.md gerado automaticamente');
     assert.equal(runValidation(newDir, { phase: 'requirements', strict: true }).ok, true);
 
     assert.equal(runValidation(newDir, { phase: 'release' }).ok, false);

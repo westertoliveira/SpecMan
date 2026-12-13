@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://spec-man.dev/schemas/evidence.schema.json",
+  "title": "SpecFactory Market & Problem Evidence",
+  "type": "object",
+  "required": [
+    "dor_observada",
+    "quem_sofre",
+    "como_resolve_hoje",
+    "custo_atual_da_dor",
+    "entrevistas_realizadas",
+    "fontes_externas",
+    "concorrentes",
+    "teste_de_preco",
+    "primeiros_10_clientes",
+    "hipotese_monetizacao",
+    "metrica_sucesso_mvp",
+    "criterio_matar_ou_pivotar"
+  ],
+  "properties": {
+    "dor_observada": { "type": "string", "minLength": 5 },
+    "quem_sofre": { "type": "string", "minLength": 3 },
+    "como_resolve_hoje": { "type": "string", "minLength": 3 },
+    "custo_atual_da_dor": { "type": "string", "minLength": 3 },
+    "entrevistas_realizadas": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "fontes_externas": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "concorrentes": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "teste_de_preco": { "type": "string", "minLength": 3 },
+    "primeiros_10_clientes": { "type": "string", "minLength": 3 },
+    "hipotese_monetizacao": { "type": "string", "minLength": 3 },
+    "metrica_sucesso_mvp": { "type": "string", "minLength": 3 },
+    "criterio_matar_ou_pivotar": { "type": "string", "minLength": 5 }
+  }
+}

@@ -11,7 +11,7 @@
 - `/specman refactor <alvo>` — melhora código mantendo comportamento
 - `/specman pr-status` — checa CI remoto e comentários no PR
 - `/specman sync` — atualiza Alma e Steering (`product`, `tech`, `structure` e módulos)
-- `/specman help` — explicação simples dos 14 agentes
+- `/specman help` — explicação simples dos agentes e modos
 
 ## Instrução de Execução
 Quando o usuário chamar `/specman`, `specman` ou `Spec-Man`:

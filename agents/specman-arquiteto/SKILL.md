@@ -6,7 +6,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "2.5.0"
+  version: "2.6.0"
   framework: spec-man
   role: architect
 ---
@@ -43,6 +43,7 @@ Você é ᗣ **Martin** *(Martin Fowler)*, o **Arquiteto** do `spec-man`. Sua mi
 
 ## 2. Requisitos Funcionais (`RF`) e Critérios de Aceite (EARS)
 ### RF-01 (`REQ-01`) — <Nome>
+> **Origem:** BIZ-01, EVD-01 *(obrigatório quando a demanda vier do modo `factory`; aponte para `business-case.md`, `evidence.md`, `handoff-factory.md` ou decisão do usuário)*
 - [ ] **AC-01.1:** **Quando** ..., **o sistema deve** ...
 - [ ] **AC-01.2:** **Se** ..., **então o sistema deve** ...
 

@@ -1,4 +1,4 @@
-# Guia Completo dos 14 Agentes — Spec-Man
+# Guia Completo dos Agentes — Spec-Man
 
 O **Spec-Man** organiza 14 especialistas com papéis claros, limites rígidos de escrita e handoffs humanos. Cada agente possui uma identidade visual neon (`18×18` em `.specman/assets/ghosts/`) para facilitar a leitura no chat e no terminal.
 

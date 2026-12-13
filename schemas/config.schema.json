@@ -37,6 +37,12 @@
         "doc_language": { "type": "string" }
       }
     },
+    "ui": {
+      "type": "object",
+      "properties": {
+        "show_intro": { "type": "boolean" }
+      }
+    },
     "gates": {
       "type": "object",
       "properties": {

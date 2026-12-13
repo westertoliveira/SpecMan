@@ -32,7 +32,7 @@
 
 *Squad multiagente guiado por especificações (`requirements → UX/UI interativo → design → tasks`) com modo de controle (`control`), camada opcional de idealização (`factory`), enforcement determinístico no `git diff`, rastreabilidade `trace` e suporte a 14 harnesses de IA.*
 
-[![Version](https://img.shields.io/badge/version-2.5.0-00b4d8?style=flat-square)](package.json)
+[![Version](https://img.shields.io/badge/version-2.6.0-00b4d8?style=flat-square)](package.json)
 [![Node](https://img.shields.io/badge/node-%3E%3D18.20.2-22c55e?style=flat-square)](package.json)
 [![Agents](https://img.shields.io/badge/squad-20%20agentes%20%2B%20ajuda-a855f7?style=flat-square)](#o-squad-agentes-specman-)
 [![Harnesses](https://img.shields.io/badge/harnesses-14%20suportados-f59e0b?style=flat-square)](#harnesses-suportados)
@@ -146,9 +146,9 @@ require_smoke_test = true    # Exige smoke test real (/health + fluxo core) ao e
 allow_existing_repo = false  # Impede rodar factory sobre código existente sem --dir ou --allow-existing
 ```
 
----
+> **Importante para empresas:** a trava local em `.specman/config.toml` e o `validate --diff` são a **primeira linha de defesa**. Em repositório corporativo, proteja `.specman/config.toml`, `action.yml`, `schemas/**` e `.github/workflows/**` também com **`CODEOWNERS`** e **branch protection** (veja [docs/CONTROL.md](docs/CONTROL.md)).
 
-## Enforcement Determinístico no PR (GitHub Action)
+---
 
 Além de rodar localmente (`npx spec-man validate --diff`), o repositório inclui uma GitHub Action pronta ([action.yml](action.yml)) para bloquear PRs que violem as regras do projeto:
 
@@ -168,7 +168,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: westertoliveira/SpecMan@main
+      - uses: westertoliveira/SpecMan@v2.6.0
         with:
           strict: 'true'
 ```
@@ -320,6 +320,9 @@ Claude Code · Antigravity · Codex · OpenCode · Gemini CLI · Cursor · Winds
 
 ## Documentação Completa
 
+- **[Quickstart 5 min: Modo Control (docs/CONTROL.md)](docs/CONTROL.md)** — Instalação segura, `CODEOWNERS`, *branch protection* e fluxo corporativo.
+- **[Quickstart 5 min: Modo Factory (docs/FACTORY.md)](docs/FACTORY.md)** — Evidência obrigatória (`evidence.md`), gates SHA-256 e handoff rastreável.
+- **[Exemplo Real Completo (examples/orders-mvp/)](examples/orders-mvp/README.md)** — Demanda real agnóstica de stack com artefatos, métricas, PR e defeitos encontrados.
 - **[Guia do Fluxo de Trabalho (docs/WORKFLOW.md)](docs/WORKFLOW.md)** — Anatomia das fases, granularidade vertical (`Task` + `Subtasks`), gates e manifesto SHA-256.
 - **[Guia dos Agentes (docs/AGENTS.md)](docs/AGENTS.md)** — Mapa de colaboração Mermaid, limites de escrita, artefatos e invocação direta de cada agente.
 - **[Referência CLI & Chat (docs/CLI_REFERENCE.md)](docs/CLI_REFERENCE.md)** — Todas as flags, exemplos de saída, `config.toml`/`config.user.toml` e comandos de chat.

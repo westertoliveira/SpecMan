@@ -37,13 +37,16 @@ try {
   check(/^\d+\.\d+\.\d+$/.test(ver), `--version retornou versão válida (${ver})`);
   const help = runCli(tmpProject, ['--help']);
   check(help.includes('npx spec-man <comando>') && help.includes('gate [modo]') && help.includes('squad') && help.includes('demo'), '--help exibiu comandos esperados');
-  check(help.includes('SPEC-MAN') && help.includes('Mark') && help.includes('Guido'), 'painel apresenta Spec-Man e os agentes');
+  check(help.includes('SPEC-MAN') && help.includes('Orchestrator') && help.includes('Reviewer'), 'painel apresenta Spec-Man e os agentes');
 
   const squadOut = runCli(tmpProject, ['squad']);
-  check(squadOut.includes('SPEC-MAN') && squadOut.includes('Mark') && squadOut.includes('DB Specialist'), 'comando squad exibiu galeria completa dos agentes');
+  check(squadOut.includes('SPEC-MAN') && squadOut.includes('Orchestrator') && squadOut.includes('DB Specialist'), 'comando squad exibiu galeria completa dos agentes');
 
   const demoOut = runCli(tmpProject, ['demo', '--fast']);
   check(demoOut.includes('FASE 1/6') && demoOut.includes('FASE 6/6') && demoOut.includes('PR #42'), 'comando demo --fast simulou todas as 6 fases até o PR');
+
+  const demoFactoryOut = runCli(tmpProject, ['demo', '--factory', '--fast']);
+  check(demoFactoryOut.includes('SPEC-FACTORY') && demoFactoryOut.includes('handoff-factory.md') && demoFactoryOut.includes('PR #43'), 'comando demo --factory --fast simulou Factory -> SpecMan até o PR');
 
   // 2. install --yes com múltiplos harnesses
   const installOut = runCli(tmpProject, ['install', '--yes', '--engines=claude-code,antigravity,codex,opencode,gemini-cli']);
@@ -218,12 +221,12 @@ try {
   );
 
   const fullStatus = runCli(tmpDemand, ['status']);
-  check(fullStatus.includes('Report do Arquiteto (Martin)'), 'status padrão exibiu Report do Arquiteto (Martin)');
+  check(fullStatus.includes('Report do Architect'), 'status padrão exibiu Report do Architect');
   check(fullStatus.includes('Épico E01') && fullStatus.includes('História H01') && fullStatus.includes('ST01.1 getAll'), 'status exibiu árvore completa Épico → História → Task → Subtask');
   check(fullStatus.includes('O que foi entregue') && fullStatus.includes('src/products/service.ts'), 'status exibiu entregas e arquivos alterados com diff');
 
-  const bobStatus = runCli(tmpDemand, ['status', 'bob']);
-  check(bobStatus.includes('Report de Bob (Backend)') && bobStatus.includes('ST01.1 getAll'), 'status bob exibiu report específico do agente com subtasks');
+  const bobStatus = runCli(tmpDemand, ['status', 'backend-developer']);
+  check(bobStatus.includes('Report de Backend Dev (API & Domain)') && bobStatus.includes('ST01.1 getAll'), 'status backend-developer exibiu report específico do agente com subtasks');
 
   const valOut = runCli(tmpDemand, ['validate', '--diff']);
   check(valOut.includes('Validação concluída'), 'validate --diff aprovou demanda em _sdd/specs/');
@@ -302,6 +305,11 @@ try {
 
   const modeForwardJson = JSON.parse(runCli(saasDir, ['mode', 'factory', '--no-anim', '--json']));
   check(modeForwardJson.ok === true && modeForwardJson.mode === 'factory', 'mode factory alternou de control -> factory com sucesso');
+
+  const introOff = JSON.parse(runCli(saasDir, ['intro', 'off', '--json']));
+  check(introOff.ok === true && introOff.show_intro === false, 'intro off desativou exibição automática em config.user.toml');
+  const introOn = JSON.parse(runCli(saasDir, ['intro', 'on', '--json']));
+  check(introOn.ok === true && introOn.show_intro === true, 'intro on reativou exibição automática');
 } finally {
   rmSync(tmpFactoryRoot, { recursive: true, force: true });
 }

@@ -7,3 +7,6 @@
 
 # [user]
 # name = "Seu Nome"
+
+# [ui]
+# show_intro = true   # Altere para false (ou use "npx spec-man intro off") para pular a intro automática

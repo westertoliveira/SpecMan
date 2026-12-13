@@ -21,6 +21,7 @@
         "design",
         "plan",
         "task",
+        "policy",
         "db_migration",
         "dependency_approval",
         "delete_test",
@@ -35,6 +36,24 @@
     },
     "approved_by": {
       "type": "string"
+    },
+    "git_user": {
+      "type": "string"
+    },
+    "artifact_path": {
+      "type": "string"
+    },
+    "artifact_sha256": {
+      "type": "string"
+    },
+    "prev_hash": {
+      "type": "string"
+    },
+    "entry_hash": {
+      "type": "string"
+    },
+    "interactive_confirmed": {
+      "type": "boolean"
     },
     "scope": {
       "type": "array",

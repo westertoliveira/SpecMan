@@ -93,6 +93,8 @@ function setupSpecmanDemand(dir, { filesScope, approvedDeps = [], maxDiffFiles =
     }, null, 2),
     'utf8'
   );
+  execFileSync('git', ['add', '.specman', '_sdd'], { cwd: dir, stdio: 'ignore' });
+  execFileSync('git', ['commit', '-m', 'chore: setup specman demand'], { cwd: dir, stdio: 'ignore' });
 }
 
 test('matchesGlob suporta prefixos, curingas simples e **', () => {

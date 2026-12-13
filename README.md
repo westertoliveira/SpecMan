@@ -168,7 +168,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: westertoliveira/SpecMan@v2.7.0
+      - uses: westertoliveira/SpecMan@v2.7.1
         with:
           strict: 'true'
 ```
@@ -252,7 +252,7 @@ Todos os comandos principais suportam **`--json`** para automação e CI, e **`-
 | `specman trace [--strict] [--json]` | Gera e valida matriz auditável `REQ → AC → Task → Commit → Gate` (`traceability.json` e `traceability.md`) |
 | `specman hooks [install\|uninstall\|status]` | Instala/remove git hook `pre-push` local rodando `validate --diff` sem sobrescrever hooks existentes |
 | `specman validate [--phase p] [--diff] [--base ref] [--task Txx]` | Valida JSON Schemas, fases (`business\|cto\|requirements\|design\|tasks\|release`) e enforcement no diff |
-| `specman gate [task\|autopilot]` / `gate approve <gate>` | Alterna ritmo de gate ou registra aprovação auditável (`business`, `cto`, `db_migration`, `dependency_approval`, `delete_test`, `diff_budget`) |
+| `specman gate [task\|autopilot]` / `gate approve <gate>` | Alterna ritmo de gate ou registra aprovação auditável (`business`, `cto`, `design`, `policy`, `db_migration`, `dependency_approval`, `delete_test`, `diff_budget`) |
 | `specman status [agente] [--json]` | Report consolidado do Arquiteto (ou filtrado por agente) com árvore, entregas e diff Git |
 | `specman doctor [--json]` | Verifica manifesto SHA-256, JSON Schemas, modo ativo, módulos mapeados, Git e conectores |
 | `specman update [--dry-run] [--clean]` | Atualiza skills/templates, migra `sdd-*` → `specman-*` e schema preservando customizações |

@@ -49,11 +49,11 @@ flowchart TD
 
 ## Núcleo de Coordenação & Planejamento
 
-- **`specman` (Orchestrator · SpecMan Core):** *(única skill model-invoked)* ponto de entrada (`/specman`), triagem `lite`/`control`, auto-retomada, gates e autorização final de PR. Nunca aprova PR próprio nem faz merge.
+- **`specman` (Orchestrator · SpecMan Core):** *(única skill model-invoked)* ponto de entrada (`/specman` e `specman start`), triagem `lite`/`control` (`brief.md` vs spec completa), auto-retomada, gates e autorização final de PR. Nunca aprova PR próprio nem faz merge.
 - **`specman-escavador` (Detective · Discovery):** **100% somente leitura** no código-fonte; extrai *Alma do Projeto*, steering, módulos progressivos (`_sdd/steering/modules/`) e `/specman investigate`.
 - **`specman-arquiteto` (Architect · Specs & Design):** `requirements.md` (EARS + `Origem:`), `design.md` (Mermaid + contratos), `/specman status` e `/specman refactor`. Entra no `lite` apenas sob gatilho arquitetural.
 - **`specman-planner` (Planner · Tasks & Scope):** fatia demandas de 2+ tasks em `Épico → História → Task → Subtask` (`tasks.md` + `backlog.json`). Não roda em demandas `lite` de 1 task.
-- **`specman-scribber` (Scribber · Tracker Sync):** atualiza `_sdd/HISTORY.md` (`#001`, `#002`...), `board.md` e sincroniza Jira, Trello, GitHub ou Linear (inclusive no `lite`, sem precisar do `Planner`).
+- **`specman-scribber` (Scribber · Tracker Sync):** atualiza `_sdd/HISTORY.md` (`#001`, `#002`...), `board.md` e sincroniza Jira, Trello, GitHub ou Linear (inclusive direto a partir do `brief.md` no `lite`, sem precisar do `Planner`).
 - **`specman-techlead` (Tech Lead · Waves & Gate):** orquestra ondas paralelas sem conflito de `files_scope` no `control`.
 
 ---

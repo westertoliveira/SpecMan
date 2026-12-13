@@ -7,6 +7,7 @@ import chalk from 'chalk';
 import {
   clearTerminalForLogo,
   renderArcadeHeader,
+  renderFactoryHeader,
   renderLogo,
   renderFactoryLogo,
   animateSplash,
@@ -47,17 +48,15 @@ const commands = {
       const isFactory = cmdArgs.includes('--factory');
       const noAnim = cmdArgs.includes('--no-anim');
       clearTerminalForLogo();
-      if (!noAnim && !isFactory && process.stdout.isTTY && !process.env.CI && !process.env.NO_COLOR) {
-        console.log(renderArcadeHeader(chalk));
+      const canAnimate = !noAnim && process.stdout.isTTY && !process.env.CI && !process.env.NO_COLOR;
+      if (canAnimate) {
+        console.log(isFactory ? renderFactoryHeader(chalk) : renderArcadeHeader(chalk));
         console.log('');
-        await animateSplash(chalk);
+        if (isFactory) await animateFactorySplash(chalk);
+        else await animateSplash(chalk);
         await animateSquadEntrance(chalk);
       } else {
         console.log(isFactory ? renderFactoryLogo(chalk) : renderLogo(chalk));
-        console.log('');
-        if (!noAnim && isFactory) {
-          await animateFactorySplash(chalk);
-        }
       }
       console.log('');
     },

@@ -16,6 +16,8 @@
       "enum": ["supervised", "checkpoint", "autonomous"]
     },
     "stack": { "type": "string" },
+    "source_ref": { "type": ["string", "null"] },
+    "learn_mode": { "type": "boolean" },
     "deploy_target": {
       "type": "string",
       "enum": ["none", "docker", "vercel", "railway", "fly"]

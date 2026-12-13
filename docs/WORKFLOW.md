@@ -1,4 +1,4 @@
-# Guia Detalhado do Fluxo Spec-Man (`v2.7.1`)
+# Guia Detalhado do Fluxo Spec-Man (`v2.8.0+`)
 
 O **Spec-Man** usa **burocracia proporcional ao risco**, mantendo o mesmo núcleo determinístico (`validate --diff`, `files_scope`, CI, QA e Reviewer) em **3 trilhas**: **`lite`**, **`control`** e **`factory`**.
 
@@ -48,3 +48,12 @@ Ao iniciar uma demanda (`npx spec-man start "<demanda>"` ou `/specman start`), o
   - `npx spec-man gate task` *(padrão)*: pausa após cada task com resumo, diff e opção `DESFAZER`.
   - `npx spec-man gate autopilot`: contínuo após aprovação do plano até pedir autorização para abrir o PR.
   - Gates humanos (`business`, `cto`, `design`, `policy`) só podem ser aprovados interativamente via `npx spec-man gate approve <gate>` e gravam cadeia SHA-256 em `gates-log.jsonl`.
+
+---
+
+## 5. Modo Learn & Adaptação de Projeto de Referência (`--learn` + `--from`)
+
+- **Divisão de papéis:** `Planner` decide o quê e em que ordem (sem mudar o corte do `control`); `Mentor` (`specman-mentor`) transforma cada task em `_sdd/learn/<task-id>/lesson.md` escrevendo **somente em `_sdd/learn/**`**; o humano implementa, roda checkpoint com evidência, executa o mini-desafio de variação sem roteiro e responde as 3 perguntas de fixação em `notes.md`.
+- **Níveis (`beginner` padrão bem detalhado · `guided` · `practice`):** troca de nível apenas por decisão humana explícita (`npx spec-man learn level <nivel>`), nunca automática.
+- **Retenção sem gamificação:** `_sdd/learn/error-notebook.md` registra erros (inclusive falhas de checkpoint) e toda lesson nova revisita um erro antigo antes do conceito novo; `_sdd/learn/concept-map.md` acompanha o grafo de conceitos e fixação.
+- **Copiar e adaptar um projeto para outra stack (`--from`):** passe `--from <pasta-local-ou-repo-git> --stack <stack-alvo> --learn` em `specman factory` (fluxo completo: `source-analysis.md` → Market → PO → CTO → Arquiteto → Planner → Mentor) ou em `specman start`. A origem nunca é alterada.

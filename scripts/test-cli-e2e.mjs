@@ -321,10 +321,106 @@ try {
   );
 
   const startLearn = JSON.parse(runCli(saasDir, ['start', 'praticar endpoint rest', '--track', 'lite', '--learn', '--stack', 'quarkus', '--yes', '--json']));
-  check(startLearn.ok === true && startLearn.learn_mode === true && startLearn.active_agents.includes('specman-mentor'), 'start --learn inicializou modo Learn com Mentor');
+  check(
+    startLearn.ok === true &&
+      startLearn.learn_mode === true &&
+      startLearn.learn_level === 'beginner' &&
+      startLearn.active_agents.includes('specman-mentor'),
+    'start --learn inicializou modo Learn com Mentor no nível beginner padrão'
+  );
 
   const learnHint = JSON.parse(runCli(saasDir, ['learn', 'hint', '--level', '1', '--json']));
   check(learnHint.ok === true && learnHint.max_hint_level === 1, 'learn hint --level 1 registrou dica no progress.json');
+
+  const learnLvl = JSON.parse(runCli(saasDir, ['learn', 'level', 'guided', '--json']));
+  check(learnLvl.ok === true && learnLvl.level === 'guided' && learnLvl.decided_by === 'human', 'learn level guided alterou nível por decisão humana');
+
+  // E2E com lesson beginner de exemplo a partir do backlog do Planner
+  const learnStartControl = JSON.parse(
+    runCli(saasDir, ['start', 'implementar validador de pedido', '--track', 'control', '--learn', '--stack', 'node-ts', '--level', 'beginner', '--yes', '--json'])
+  );
+  const learnSpecDir = join(saasDir, '_sdd', 'specs', learnStartControl.demand_id);
+  mkdirSync(learnSpecDir, { recursive: true });
+  writeFileSync(
+    join(learnSpecDir, 'backlog.json'),
+    JSON.stringify({
+      demand_id: learnStartControl.demand_id,
+      title: 'Validador de pedido',
+      approved: true,
+      epics: [{
+        id: 'E01',
+        title: 'Pedidos',
+        description: 'Validar pedidos recebidos',
+        acceptance_criteria: ['AC-01.1'],
+        stories: [{
+          id: 'H01',
+          title: 'Validar total',
+          description: 'Recusar total negativo',
+          acceptance_criteria: ['AC-01.1'],
+          tasks: [{
+            id: 'T01',
+            title: 'Criar função validateOrderTotal',
+            description: 'Validar valor total positivo em src/order.js',
+            acceptance_criteria: ['AC-01.1: retorna erro para total <= 0'],
+            specialty: 'backend',
+            depends_on: [],
+            files_scope: ['src/order.js'],
+            spec_refs: ['REQ-01', 'AC-01.1'],
+            status: 'pending',
+          }],
+        }],
+      }],
+    }, null, 2),
+    'utf8'
+  );
+  const learnGen = JSON.parse(runCli(saasDir, ['learn', 'generate', '--task', 'T01', '--level', 'beginner', '--json']));
+  const begLessonPath = join(saasDir, '_sdd', 'learn', 'T01', 'lesson.md');
+  const begLessonText = existsSync(begLessonPath) ? readFileSync(begLessonPath, 'utf8') : '';
+  check(
+    learnGen.ok === true &&
+      learnGen.generated_count === 1 &&
+      begLessonText.includes('Código Completo Comentado em Português') &&
+      existsSync(join(saasDir, '_sdd', 'learn', 'curriculum.md')),
+    'learn generate --level beginner gerou lesson didática com código comentado e curriculum.md'
+  );
+  const learnCp = JSON.parse(runCli(saasDir, ['learn', 'checkpoint', '--lesson', 'T01', '--cmd', 'node -e "process.exit(0)"', '--json']));
+  check(learnCp.ok === true && learnCp.status === 'checkpoint_passed', 'learn checkpoint registrou evidência real na lesson beginner');
+  writeFileSync(
+    join(saasDir, '_sdd', 'learn', 'T01', 'notes.md'),
+    '# Notas — T01\n1. Conceito?\n- Validação de domínio na entrada.\n2. Invariante?\n- Total do pedido sempre positivo.\n3. Variação?\n- Validar limite máximo e moeda.\n',
+    'utf8'
+  );
+  const learnDone = JSON.parse(runCli(saasDir, ['learn', 'complete', '--lesson', 'T01', '--json']));
+  check(learnDone.ok === true && learnDone.status === 'completed', 'learn complete fechou lesson beginner após checkpoint e fixação');
+  const learnErr = JSON.parse(
+    runCli(saasDir, ['learn', 'error', 'Valor negativo aceito no pedido', '--cause', 'Faltou validação na entrada', '--rule', 'Validar domínio antes de salvar', '--lesson', 'T01', '--json'])
+  );
+  check(
+    learnErr.ok === true &&
+      existsSync(join(saasDir, '_sdd', 'learn', 'error-notebook.md')) &&
+      existsSync(join(saasDir, '_sdd', 'learn', 'concept-map.md')) &&
+      readFileSync(join(saasDir, '_sdd', 'learn', 'error-notebook.md'), 'utf8').includes('ERR-01'),
+    'learn error registrou erro em error-notebook.md e manteve concept-map.md'
+  );
+  const learnVal = JSON.parse(runCli(saasDir, ['validate', '--json']));
+  check(learnVal.ok === true, 'validate aprovou lesson beginner completa de exemplo');
+
+  // E2E: copiar/adaptar projeto de referência (--from) com Factory + Learn para outra stack
+  const adaptDir = join(tmpFactoryRoot, 'adapt-quarkus');
+  const fixtureSrc = join(ROOT, 'tests', 'fixtures', 'node-ts');
+  const adaptRes = JSON.parse(
+    runCli(tmpFactoryRoot, ['factory', '--from', fixtureSrc, '--stack', 'quarkus', '--learn', '--dir', adaptDir, '--no-anim', '--json'])
+  );
+  check(
+    adaptRes.ok === true &&
+      adaptRes.learn_mode === true &&
+      adaptRes.learn_level === 'beginner' &&
+      existsSync(join(adaptDir, '_sdd', 'references', 'source-analysis.md')) &&
+      existsSync(join(adaptDir, '_sdd', 'learn', 'curriculum.md')),
+    'factory --from --learn --stack adaptou projeto de referência para outra stack com fluxo completo'
+  );
+  const adaptVal = JSON.parse(runCli(adaptDir, ['validate', '--json']));
+  check(adaptVal.ok === true, 'validate aprovou projeto inicializado via factory --from --learn');
 } finally {
   rmSync(tmpFactoryRoot, { recursive: true, force: true });
 }

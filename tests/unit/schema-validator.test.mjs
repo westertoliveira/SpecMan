@@ -123,3 +123,63 @@ test('gates-log.schema.json valida entradas válidas e rejeita gate desconhecido
   assert.equal(bad.valid, false);
   assert.ok(bad.errors.some((e) => e.includes('$.gate')));
 });
+
+test('learn-progress.schema.json aceita arquivo antigo sem profile e novo formato com profile opcional', () => {
+  // Formato legado v2.8.0 (sem profile, sem level_at_start)
+  const legacyProgress = {
+    demand_id: '001-L001-catalogo',
+    stack: 'quarkus',
+    current_lesson: '001-L001',
+    lessons: {
+      '001-L001': {
+        id: '001-L001',
+        title: 'Endpoint catalogo',
+        concept: 'REST',
+        status: 'in_progress',
+        max_hint_level: 1,
+        checkpoints: [{ command: 'mvn test', passed: true, at: '2026-12-13T10:00:00.000Z' }],
+      },
+    },
+  };
+  const legacyCheck = validateAgainstSchema(legacyProgress, 'learn-progress');
+  assert.equal(legacyCheck.valid, true, legacyCheck.errors.join('; '));
+
+  // Novo formato com profile opcional e metadados por lesson
+  const richProgress = {
+    demand_id: '002-D001-pedidos',
+    stack: 'node-ts',
+    level: 'beginner',
+    profile: {
+      level: 'beginner',
+      target_stack: 'node-ts',
+      session_minutes: 45,
+      language: 'pt-br',
+    },
+    current_lesson: 'T01',
+    lessons: {
+      T01: {
+        id: 'T01',
+        title: 'Modelo de pedido',
+        concept: 'Validação de domínio',
+        level_at_start: 'beginner',
+        status: 'completed',
+        max_hint_level: 0,
+        fixation_answered: 3,
+        fixation_completed: true,
+        duration_minutes: 25,
+        checkpoints: [{ command: 'npm test', passed: true, evidence: 'exit=0', at: '2026-12-13T11:00:00.000Z' }],
+      },
+    },
+  };
+  const richCheck = validateAgainstSchema(richProgress, 'learn-progress');
+  assert.equal(richCheck.valid, true, richCheck.errors.join('; '));
+
+  // Nível inválido em profile ou lesson é rejeitado
+  const badProgress = {
+    ...richProgress,
+    profile: { ...richProgress.profile, level: 'invalido' },
+  };
+  const badCheck = validateAgainstSchema(badProgress, 'learn-progress');
+  assert.equal(badCheck.valid, false);
+  assert.ok(badCheck.errors.some((e) => e.includes('$.profile.level')));
+});

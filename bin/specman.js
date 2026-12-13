@@ -72,13 +72,13 @@ if (!command || command === '--help' || command === '-h') {
 
   Comandos:
     start "<demanda>"             Triagem automática (lite|control), GitFlow e criação da demanda
-                                  Opções: --track lite|control|factory | --learn | --stack <s1> | --yes | --json
-    learn [status|hint|checkpoint|review|solution]  Modo Learn: lições guiadas, dicas (1-3) e solução lacrada
+                                  Opções: --track lite|control|factory | --learn | --stack <s1> | --level <l> | --from <pasta|repo> | --yes | --json
+    learn [status|level|generate|error|hint|checkpoint|complete|review|solution]  Modo Learn: lessons detalhadas, caderno de erros e fixação
     install                       Instala o spec-man e os agentes specman-* no projeto atual
                                   Opções: --yes | --dry-run | --offline | --rollback [id] | --list-backups | --json
     mode [control|factory]        Alterna entre SpecMan (control) e SpecFactory (factory) com splash de transição
-    factory "<ideia>" [opções]    Inicia a SpecFactory (PO/SaaS → CTO → Engenharia → Smoke Test → Produção)
-                                  Opções: --dir <pasta> | --autonomy checkpoint|autonomous|supervised | --stack | --deploy
+    factory "<ideia>" [opções]    Inicia a SpecFactory (Market → PO → CTO → Engenharia → Smoke Test → Produção)
+                                  Opções: --dir <pasta> | --from <pasta|repo> | --learn | --level <l> | --stack | --deploy
     resume [--json]               Detecta e mostra o estágio físico da demanda em andamento para retomada automática
     connect <provider> [--json]   Conecta Jira/Trello/Linear/GitHub ou Penpot/Pen.dev/FigCraft/Stitch/Figma em 1 passo
     modules [--json]              Lista módulos escavados progressivamente (_sdd/steering/modules/) e alertas de atualização

@@ -2,68 +2,127 @@
 
 > *`lite` entrega rápido, `control` entrega com prova, `factory` decide o que construir, `learn` faz você aprender construindo.*
 
-## 1. Princípio Central
+## 1. Divisão de Papéis (Planner × Mentor × Humano)
 
-**O Mentor orienta. O humano implementa. O enforcement garante.**
+**Planner decide o quê e em que ordem; Mentor ensina como e por quê; Humano implementa, roda checkpoint e responde fixação.**
 
-- O agente **`specman-mentor`** é **100% somente leitura** sobre o código-fonte do projeto.
-- Ele escreve apenas em `_sdd/learn/**` e nos artefatos de especificação da demanda.
-- Quem escreve código, configuração e testes é o humano.
-- A solução de referência (`solution.md`) fica **lacrada com hash SHA-256** na abertura da lição e só é revelada com `npx spec-man learn solution`.
+| Papel | Responsabilidade | Onde escreve |
+| :--- | :--- | :--- |
+| **Planner (`specman-planner`)** | Fatia as tasks normalmente, **igual ao `control`**, com `depends_on`, ordem, `files_scope` e critério de pronto (`acceptance_criteria`). **O `learn` não muda o corte.** | `_sdd/specs/<id>/tasks.md`, `backlog.json` |
+| **Mentor (`specman-mentor`)** | Transforma cada task do Planner em uma `lesson.md` didática em Markdown, detalhando o porquê de cada decisão, arquivo e configuração (com passo a passo e código-fonte comentado em `.md` no `beginner`, esqueleto `TODO(learn)` no `guided`, ou enxuta com solução lacrada no `practice`). | **Somente `_sdd/learn/**`** (nunca no código do aluno) |
+| **Humano** | Implementa o código no projeto, executa o checkpoint com evidência e responde as 3 perguntas de fixação em `notes.md`. | Código-fonte, testes e `_sdd/learn/<task>/notes.md` |
 
 ---
 
-## 2. Como o `learn` se combina com as trilhas
+## 2. Regras do Mentor em Todos os Níveis
+
+1. **Um conceito novo por lesson** — foco cirúrgico, sem empilhar abstrações.
+2. **Comentário breve do porquê** — explica o motivo da linha e é removido quando o conceito fixa.
+3. **Configuração explicada na primeira vez** — nenhuma dependência ou configuração aparece sem explicação.
+4. **Erro vira aula antes de correção pronta** — primeiro diagnóstico e leitura do erro, depois ajuste.
+5. **Checkpoint sem evidência não fecha lesson** — comando real executado ou evidência verificável obrigatória.
+6. **Mentor escreve só em `_sdd/learn/**`, nunca no código do aluno** — validado deterministicamente por `npx spec-man validate --diff --actor mentor`.
+
+---
+
+## 3. Níveis de Detalhe & Templates (`templates/learn/`)
+
+O modo Learn **não exige configuração de perfil prévia** — ele já inicia por padrão no nível **`beginner` bem detalhado** e permite ajustar o nível explicitamente por decisão humana.
+
+| Nível | Template | Formato da Lesson |
+| :--- | :--- | :--- |
+| **`beginner`** *(padrão)* | `templates/learn/lesson-beginner.md` | Primeira vez na stack: **12 seções obrigatórias** bem detalhadas, passo a passo numerado e **código-fonte completo comentado em português dentro do `.md` pronto para copiar e entender**, explicando o conceito direto na tecnologia-alvo (sem paridade obrigatória com outra linguagem). |
+| **`guided`** | `templates/learn/lesson-guided.md` | Mais enxuta: esqueleto com lacunas `TODO(learn)`, dicas progressivas (`hints.md`) e `solution.md` lacrada por SHA-256. |
+| **`practice`** | `templates/learn/lesson-practice.md` | Enxuta: requisitos/restrições, `solution.md` lacrada por SHA-256 e foco em review forte (`review.md`). |
+
+**Progressão por evidência com decisão humana (nunca automática):**
+- O SpecMan registra evidência por lição (conceito, nível no início, dica máxima, checkpoints com evidência, fixação e tempo).
+- Ele pode sugerir avançar quando houver evidência acumulada, mas **nunca** altera o nível sozinho — a troca sempre ocorre por comando explícito humano: `npx spec-man learn level guided` (ou `beginner` / `practice`).
+- O campo `profile` em `_sdd/learn/progress.json` (`level`, `target_stack`, `session_minutes`, `language`) é totalmente **opcional** — arquivos antigos sem `profile` continuam válidos.
+
+### As 12 Seções Obrigatórias de `lesson-beginner.md`
+1. **Objetivo**
+2. **Conceito novo**
+3. **Arquivos desta task com função de cada um**
+4. **Configuração explicada**
+5. **Passo a passo numerado**
+6. **Código completo comentado em português pronto para copiar**
+7. **Como rodar**
+8. **Preveja antes de rodar**
+9. **Armadilhas comuns**
+10. **Checkpoint com evidência**
+11. **Fixação com três perguntas**
+12. **Fontes oficiais**
+
+---
+
+## 4. Como o `learn` se combina com as trilhas
 
 | Combinação | Uso |
 | :--- | :--- |
 | **`lite + learn`** | Uma task pequena para praticar (bugfix, ajuste, conceito isolado): `brief.md` + `lesson.md`. |
-| **`control + learn`** | Feature média/grande para aprender: `requirements.md`, `design.md`, `tasks.md` pedagógicas e uma lição por task. |
+| **`control + learn`** | Feature média/grande para aprender: Planner fatia `tasks.md`/`backlog.json` normalmente e `specman learn generate` cria uma lesson por task em `_sdd/learn/<Txx>/`. |
 | **`factory → control --learn`** | Sequência natural para produto novo: `factory` idealiza (`evidence.md` → `PO` → `CTO` → `handoff-factory.md`) e depois `control --learn` guia você para codar o MVP que idealizou. |
+| **`factory --from <pasta\|repo> --learn --stack <alvo>`** | **Copiar e adaptar um projeto existente para outra linguagem/stack:** inspeciona a pasta local ou repositório Git (somente leitura, gerando `_sdd/references/source-analysis.md`), passa por todo o fluxo (`Market → PO → CTO → Arquiteto → Planner → Mentor`) e gera lessons detalhadas diretamente na tecnologia-alvo. |
 
 ---
 
-## 3. Comandos CLI e Chat
+## 5. Comandos CLI e Chat
 
 ```bash
-npx spec-man start "<demanda>" --learn
-npx spec-man start "<demanda>" --track control --learn --stack quarkus
+npx spec-man start "<demanda>" --learn --stack quarkus                  # padrão: --level beginner (bem detalhado)
+npx spec-man start "<demanda>" --learn --stack quarkus --level guided   # esqueleto TODO(learn) + hints
+npx spec-man learn level                                                # mostra nível atual e evidência acumulada
+npx spec-man learn level guided                                         # altera nível por decisão humana (nunca automático)
+npx spec-man learn generate [--task T01] [--level beginner|guided|practice]
 npx spec-man learn status
+npx spec-man learn error "<sintoma>" --cause "..." --rule "..."         # registra erro no Caderno de Erros
 npx spec-man learn hint [--level 1|2|3]
-npx spec-man learn checkpoint --cmd "npm test"
+npx spec-man learn checkpoint --cmd "npm test"                          # aprova com evidência e libera mini-desafio
+npx spec-man learn complete
 npx spec-man learn review
 npx spec-man learn solution   # revela solution.md lacrada com registro no progress.json
+npx spec-man validate --diff --actor mentor   # garante Mentor escrevendo apenas em _sdd/learn/**
 ```
 
-No chat: `/specman start "<demanda>" --learn`, `/specman learn status|hint|checkpoint|review|solution`.
+No chat: `/specman start "<demanda>" --learn [--level beginner|guided|practice]`, `/specman learn status|level|generate|error|hint|checkpoint|complete|review|solution`.
 
 ---
 
-## 4. Artefatos do Learn
+## 6. Artefatos do Learn (`_sdd/learn/`)
 
 ```text
 _sdd/
 ├── specs/<seq>-<id>/
-│   ├── brief.md                 # (lite)
-│   └── requirements.md · design.md · tasks.md   # (control)
+│   ├── brief.md                                 # (lite)
+│   └── requirements.md · design.md · tasks.md · backlog.json   # (control)
 └── learn/
-    ├── progress.json            # estado: lição atual, dicas usadas, checkpoints, hashes
-    └── <lesson-id>/
-        ├── lesson.md            # anatomia em 12 seções (objetivo → conceito → passos → fixação)
+    ├── curriculum.md            # mapa Planner Task → Lesson, conceito, nível, dependências e status
+    ├── progress.json            # estado: lição atual, dicas usadas, checkpoints, hashes, erros
+    ├── error-notebook.md        # caderno de erros: todo erro vira aula e é revisitado em lição nova
+    ├── concept-map.md           # mapa vivo dos conceitos estudados, dependências (Mermaid) e fixação
+    └── <task-id>/
+        ├── lesson.md            # lesson didática em .md (revisita erro antigo + conceito + mini-desafio pós-checkpoint)
         ├── hints.md             # dicas progressivas (nível 1, 2, 3)
-        ├── solution.md          # solução de referência lacrada com SHA-256
+        ├── solution.md          # solução de referência lacrada com SHA-256 (quando o nível exigir)
         ├── review.md            # review pedagógico do diff do humano
-        └── notes.md             # anotações e respostas de fixação do humano
+        └── notes.md             # anotações, mini-desafio de variação e respostas das 3 perguntas de fixação
 ```
+
+### Ciclo de Retenção Real (Sem Gamificação)
+- **Revisão de erro antigo antes de conceito novo:** toda lesson nova busca automaticamente um erro anterior em `_sdd/learn/error-notebook.md` (registrado via `learn error` ou falha de checkpoint) e o apresenta antes do conceito novo.
+- **Mini-desafio de variação sem roteiro após o checkpoint:** depois que o checkpoint passa com evidência, o aluno executa uma pequena variação real sem código pronto nem passo a passo e comprova com teste antes de responder a fixação.
+- **Mapa de conceitos (`concept-map.md`):** atualizado a cada geração, checkpoint e fechamento de lição (`em estudo` → `praticado` → `fixado`).
 
 ---
 
-## 5. Dicas Progressivas & Honestidade Técnica
+## 7. Validação Determinística (`npx spec-man validate`)
 
-- **Nível 0:** só a lição (`lesson.md`).
-- **Nível 1 (Direção):** onde olhar e qual conceito aplicar.
-- **Nível 2 (Esqueleto):** assinaturas, estrutura e configuração comentada.
-- **Nível 3 (Trecho-chave):** trecho comentado explicando cada decisão.
-- **Solução (`solution.md`):** gravada com hash SHA-256 na abertura para provar que não foi adaptada após o seu código; revelação exige `npx spec-man learn solution`.
+No modo `learn`, `validate` falha deterministicamente quando:
+- `lesson.md` no nível `beginner` não possui **Conceito novo**, **Configuração explicada** ou **Checkpoint com evidência**;
+- código comentado (`beginner`), esqueleto `TODO(learn)` (`guided`) ou `solution.md` lacrada SHA-256 (`practice`) está ausente conforme o nível;
+- um checkpoint está marcado como aprovado **sem evidência**;
+- a lesson foi fechada (`completed`) **sem as 3 perguntas de fixação respondidas** em `notes.md`;
+- o **Mentor alterou qualquer arquivo fora de `_sdd/learn/**`** (`validate --diff --actor mentor`).
 
-> **Nota de transparência:** sem runtime próprio, o SpecMan não prova criptograficamente quem digitou cada linha; o enforcement garante escopo (`files_scope`), integridade da solução lacrada, registro de dicas/checkpoints e revisão pedagógica do diff.
+> **Nota de transparência:** sem runtime próprio, o SpecMan não prova criptograficamente quem digitou cada linha; o enforcement garante escopo (`files_scope`), limite de escrita do Mentor (`_sdd/learn/**`), integridade da solução lacrada, evidência nos checkpoints e respostas de fixação.

@@ -61,8 +61,15 @@
     "learn_mode": {
       "type": "boolean"
     },
+    "learn_level": {
+      "type": "string",
+      "enum": ["beginner", "guided", "practice"]
+    },
     "stack": {
       "type": "string"
+    },
+    "source_ref": {
+      "type": ["string", "null"]
     },
     "current_lesson": {
       "type": ["string", "null"]

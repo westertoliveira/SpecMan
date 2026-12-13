@@ -1,4 +1,4 @@
-# Referência Completa — CLI, Chat & Configuração (`v2.7.1`)
+# Referência Completa — CLI, Chat & Configuração (`v2.8.0+`)
 
 ---
 
@@ -20,6 +20,10 @@ npx spec-man start "criar checkout PIX" --track control
 | Flag | Efeito |
 | :--- | :--- |
 | `--track <lite\|control\|factory>` | Força a trilha desejada sem prompt interativo |
+| `--learn` | Ativa o Modo Learn com Mentor (`beginner` detalhado por padrão) |
+| `--stack <stack>` | Informa a tecnologia-alvo para as lições (ex.: `quarkus`, `node-ts`, `python`) |
+| `--level <beginner\|guided\|practice>` | Define o nível de detalhe da lição (padrão: `beginner`) |
+| `--from <pasta\|repo-git>` | Aponta pasta local ou repositório Git de referência para adaptar para outra stack (gera `_sdd/references/source-analysis.md` sem alterar a origem) |
 | `--yes` / `-y` | Aceita automaticamente a trilha recomendada e inicializa |
 | `--json` | Emite resultado estruturado (`seq`, `track`, `slice_scope`, `needs_planner`, `branch`, `active_agents`) |
 
@@ -51,7 +55,7 @@ npx spec-man install --rollback [backup-id]
 ### `mode [control | factory]`
 Consulta ou alterna o modo operacional com splash animada de transição:
 - **`control` (padrão):** controle rigoroso de engenharia (empresa e manutenção). Sempre permitido.
-- **`factory` (SpecFactory):** ativa a camada superior de idealização interativa (**Market + Product Owner (`evidence.md` + `business-case.md` → `gate approve business`) → CTO (`cto-blueprint.md` → `gate approve cto`) → `handoff-factory.md`**) que entrega o MVP validado direto para o fluxo `control`. Bloqueável em repos corporativos via `mode.allow_factory_mode = false`.
+- **`factory` (SpecFactory):** ativa a camada superior de idealização com pensamento de negócio (**Market (`evidence.md` com fatos/hipóteses/lacunas) → Product Owner (`business-case.md` com preço ancorado, distribuição, conta simples e kill/pivot) → Humano (`gate approve business`) → CTO (`cto-blueprint.md` com custo e prazo de distribuição) → Humano (`gate approve cto`) → `handoff-factory.md` (`BIZ-01`, `MET-01`, `PRC-01`, `EVT-01`, `KILL-01`)**). Fábrica 100% autônoma não é objetivo; bloqueável em repos corporativos via `mode.allow_factory_mode = false`.
 
 ---
 
@@ -60,6 +64,7 @@ Inicializa uma nova pasta isolada (ou diretório vazio) na camada superior de id
 
 ```bash
 npx spec-man factory "SaaS de agendamentos para clínicas" --dir ./clinica-saas
+npx spec-man factory --from ../todo-node --stack quarkus --learn --dir ./todo-quarkus
 npx spec-man factory "Ideia teste" --dir ./teste-saas --dry-run --json
 ```
 
@@ -85,10 +90,32 @@ Gates suportados: `business`, `cto`, `requirements`, `design`, `plan`, `task`, `
 
 ---
 
-### `validate [--phase <fase>] [--track <trilha>] [--diff] [--base <ref>] [--task <Txx>] [--strict] [--json]`
+### `learn [status | level | generate | error | hint | checkpoint | complete | review | seal | solution]`
+Opera o **Modo Learn** com o agente `specman-mentor` (somente leitura no código do aluno; escreve exclusivamente em `_sdd/learn/**`; padrão `beginner` bem detalhado sem precisar configurar perfil):
+
+```bash
+npx spec-man start "<demanda>" --learn --stack node-ts --level beginner
+npx spec-man learn level [beginner|guided|practice] [--reason "..."]
+npx spec-man learn generate [--task T01] [--level beginner|guided|practice]
+npx spec-man learn status [--json]
+npx spec-man learn error "<sintoma>" [--cause "..."] [--rule "..."] [--lesson <id>]
+npx spec-man learn hint [--level 1|2|3] [--lesson <id>]
+npx spec-man learn checkpoint --cmd "npm test" [--evidence "..."]
+npx spec-man learn complete [--lesson <id>]
+npx spec-man learn review [--lesson <id>]
+npx spec-man learn seal [--lesson <id>]
+npx spec-man learn solution [--lesson <id>]
+```
+
+---
+
+### `validate [--phase <fase>] [--track <trilha>] [--diff] [--actor mentor] [--base <ref>] [--task <Txx>] [--strict] [--json]`
 Executa validação determinística de JSON Schemas (`state.json`, `config.toml`, `backlog.json`, `gates-log.jsonl`, `factory-run.json`), `_sdd/constitution.md`, fases (`business`, `cto`, `requirements`, `design`, `tasks`, `release`), **trilha `lite` (`brief.md`)** e enforcement real sobre o `git diff`.
 
 - **Auto-escalonamento determinístico (`lite → control`):** na trilha `lite`, se o diff exceder `[lite].max_files` (`5`) ou `[lite].max_diff_lines` (`250`), tocar em `[lite].critical_path_patterns` (`auth`, `payment`, `billing`, `migrations`, `design-system`, `tokens.*`), adicionar dependência ou alterar fora de `files_scope`, o `validate --diff` bloqueia e exige escalonar para `control`.
+- **Checks bloqueantes em `--phase business`:** falha quando `evidence.md` está ausente ou não separa Fatos observados de Hipóteses, preço está sem âncora ou sem plano de teste, distribuição não está declarada, métrica principal (`MET-01`) ou critério de matar/pivotar (`KILL-01`) está ausente, ou gate `business` foi aprovado sobre artefato alterado depois (SHA-256 divergente).
+- **Checks bloqueantes em `--phase cto`:** exige stack, fundação, diagrama Mermaid/ADRs e **custo e prazo de distribuição** (licença de loja, comissão, revisão, infraestrutura e suporte) antes do gate `cto`.
+- **Checks bloqueantes no modo `learn`:** falha quando lesson `beginner` omite conceito, configuração ou checkpoint; quando código comentado (`beginner`), esqueleto `TODO(learn)` (`guided`) ou `solution.md` lacrada (`practice`) está ausente; quando checkpoint é aprovado sem evidência; quando a lição fecha sem respostas de fixação em `notes.md`; ou quando `--actor mentor` detecta arquivo alterado fora de `_sdd/learn/**`.
 - **Checks bloqueantes no `--diff`:** arquivo fora de `files_scope`, segredos/arquivos sensíveis, migrations sem gate `db_migration`, novas dependências sem `dependency_approval`, alteração em arquivos protegidos (`.specman/config.toml`, `action.yml`, `schemas/**`, `.github/workflows/**`, `CODEOWNERS`) sem gate `policy`, diff acima do teto e testes apagados sem `delete_test`.
 
 ---

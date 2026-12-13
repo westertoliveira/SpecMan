@@ -1,6 +1,6 @@
 # Guia Completo dos Agentes — Spec-Man & SpecFactory
 
-O **Spec-Man** organiza **20 agentes + Guia de Ajuda** (`21` skills) com papéis em inglês padronizados, limites rígidos de escrita e ativação proporcional à trilha (`lite`, `control` ou `factory`).
+O **Spec-Man** organiza **21 agentes + Guia de Ajuda** (`22` skills) com papéis em inglês padronizados, limites rígidos de escrita e ativação proporcional à trilha (`lite`, `control` ou `factory`) e ao modo **`learn`**.
 
 ---
 
@@ -38,11 +38,11 @@ flowchart TD
 
 ---
 
-## Camada SpecFactory (4 Agentes — Idealização & Empacotamento)
+## Camada SpecFactory (4 Agentes — Idealização com Pensamento de Negócio & Empacotamento)
 
-- **`specman-market` (Market · Challenger):** obrigatório na fase `business`; coleta dor observada, entrevistas, fontes externas, concorrentes e critério de matar/pivotar em `evidence.md`.
-- **`specman-po-product` (Product Owner · Product / SaaS):** conduz entrevista de ICP, monetização, pricing e recorte MVP em `business-case.md` (só fecha após `evidence.md` válido).
-- **`specman-cto` (CTO · Tech / Infra):** discute stack, multi-tenant, billing, LGPD e custo em `cto-blueprint.md`, gerando `handoff-factory.md`.
+- **`specman-market` (Market · Challenger):** obrigatório na fase `business`; coleta quem sofre, quem já cobra e quanto em `evidence.md`, separando obrigatoriamente **Fatos observados**, **Hipóteses** e **Lacunas**.
+- **`specman-po-product` (Product Owner · Product / SaaS):** organiza oferta, posicionamento em 1 frase, escada de preço ancorada no gasto atual, sazonalidade, distribuição, conta simples, aquisição, riscos, métrica e critério de matar/pivotar em `business-case.md` (humano decide no gate `business`).
+- **`specman-cto` (CTO · Tech / Infra):** define arquitetura pragmática e **custo e prazo de distribuição** (licença de loja, comissão, revisão, infraestrutura e suporte) em `cto-blueprint.md`, gerando `handoff-factory.md` (`BIZ-01`, `MET-01`, `PRC-01`, `EVT-01`, `KILL-01`).
 - **`specman-release` (Release · DevOps / MVP):** Dockerfile, CI/CD, `.env.example`, `RUNBOOK.md` e smoke test `/health` (`release-report.md`).
 
 ---
@@ -50,9 +50,9 @@ flowchart TD
 ## Núcleo de Coordenação & Planejamento
 
 - **`specman` (Orchestrator · SpecMan Core):** *(única skill model-invoked)* ponto de entrada (`/specman` e `specman start`), triagem `lite`/`control` (`brief.md` vs spec completa), auto-retomada, gates e autorização final de PR. Nunca aprova PR próprio nem faz merge.
-- **`specman-escavador` (Detective · Discovery):** **100% somente leitura** no código-fonte; extrai *Alma do Projeto*, steering, módulos progressivos (`_sdd/steering/modules/`) e `/specman investigate`.
-- **`specman-arquiteto` (Architect · Specs & Design):** `requirements.md` (EARS + `Origem:`), `design.md` (Mermaid + contratos), `/specman status` e `/specman refactor`. Entra no `lite` apenas sob gatilho arquitetural.
-- **`specman-planner` (Planner · Tasks & Scope):** fatia demandas de 2+ tasks em `Épico → História → Task → Subtask` (`tasks.md` + `backlog.json`). Não roda em demandas `lite` de 1 task.
+- **`specman-escavador` (Detective · Discovery):** **100% somente leitura** no código-fonte; extrai *Alma do Projeto*, steering, módulos progressivos (`_sdd/steering/modules/`), `/specman investigate` e lê `_sdd/references/source-analysis.md` quando há adaptação via `--from`.
+- **`specman-arquiteto` (Architect · Specs & Design):** `requirements.md` (EARS + `Origem:`), `design.md` (Mermaid + contratos idiomáticos na stack-alvo quando há `--from`), `/specman status` e `/specman refactor`. Entra no `lite` apenas sob gatilho arquitetural.
+- **`specman-planner` (Planner · Tasks & Scope):** fatia demandas de 2+ tasks em `Épico → História → Task → Subtask` (`tasks.md` + `backlog.json`). Não roda em demandas `lite` de 1 task; no `--learn` mantém exatamente o mesmo corte do `control`.
 - **`specman-scribber` (Scribber · Tracker Sync):** atualiza `_sdd/HISTORY.md` (`#001`, `#002`...), `board.md` e sincroniza Jira, Trello, GitHub ou Linear (inclusive direto a partir do `brief.md` no `lite`, sem precisar do `Planner`).
 - **`specman-techlead` (Tech Lead · Waves & Gate):** orquestra ondas paralelas sem conflito de `files_scope` no `control`.
 
@@ -75,6 +75,7 @@ flowchart TD
 - **`specman-ci` (CI / Pipeline):** executa `lint`, `typecheck`, `build` e testes registrando `ci-report.md`.
 - **`specman-qa` (QA Engineer):** valida `AC-xx.y`, casos de borda, regressão e checklist UI em `qa-report.md`.
 - **`specman-reviewer` (Reviewer):** auditoria independente cruzando spec/brief, diff, testes e rastreabilidade antes do PR humano.
+- **`specman-mentor` (Mentor · Learn Guide):** ativo no modo `--learn`; **100% somente leitura no código do aluno** (escreve exclusivamente em `_sdd/learn/**`). Transforma cada task do Planner em `lesson.md` didática (`beginner` detalhado por padrão com passo a passo e código comentado em português, `guided` com `TODO(learn)` ou `practice` lacrada), mantém `curriculum.md`, `error-notebook.md` e `concept-map.md`, revisita erros antigos e propõe mini-desafio de variação pós-checkpoint.
 
 ---
 

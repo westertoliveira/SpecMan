@@ -1,5 +1,26 @@
 # Changelog
 
+## [Unreleased]
+### Adicionado / Atualizado (Factory com Pensamento de Negócio)
+- **Documentação e papéis do SpecFactory (`docs/FACTORY.md`, `README.md`, `docs/CLI_REFERENCE.md`):** formalizada a tese de negócio antes do código (7 perguntas obrigatórias, humano decide modelo de negócio, fábrica 100% autônoma não é objetivo), separação de responsabilidades (`Market → evidence.md`, `Product Owner → business-case.md`, `CTO → cto-blueprint.md`, `Humano → gates business/cto`), validação assistida antes de código novo e handoff rastreável (`BIZ-01`, `MET-01`, `PRC-01`, `EVT-01`, `KILL-01`).
+- **Templates atualizados (`evidence-template.md`, `business-case-template.md`, `cto-blueprint-template.md`, `handoff-factory-template.md`):** separação obrigatória de *Fatos observados*, *Hipóteses* e *Lacunas* em `evidence.md`; oferta/escada de preço ancorada no gasto atual, sazonalidade, distribuição, conta simples e kill/pivot em `business-case.md`; custo e prazo de distribuição obrigatórios em `cto-blueprint.md`.
+- **Validação determinística em `validate --phase business` e `--phase cto` (`lib/validator/evidence-checks.js`):** bloqueia `evidence.md` ausente ou sem separar fato de hipótese, preço sem âncora ou sem plano de teste, distribuição não declarada, métrica ou kill/pivot ausente, gate aprovado sobre artefato alterado depois e `cto-blueprint.md` sem custo/prazo de distribuição.
+
+### Adicionado / Atualizado (Learn Detalhado — Fatia 2)
+- **Templates por nível (`templates/learn/lesson-beginner.md`, `lesson-guided.md`, `lesson-practice.md`):** criado template `beginner` com as 12 seções obrigatórias (incluindo passo a passo numerado e código-fonte completo comentado em português dentro do `.md` para o aluno copiar e entender), mantendo `guided` (`TODO(learn)`) e `practice` (solução lacrada SHA-256) mais enxutas. Templates instalados automaticamente em `.specman/templates/learn/`.
+- **Divisão Planner × Mentor e geração de lessons por task (`lib/commands/learn.js`, `docs/LEARN.md`, `agents/specman-mentor/SKILL.md`):** Planner mantém o corte idêntico ao `control`; `specman learn generate` transforma cada task de `backlog.json` em `_sdd/learn/<task-id>/lesson.md` + `_sdd/learn/curriculum.md`, preservando `depends_on`, ordem, `files_scope` e critério de pronto; `specman learn complete` exige checkpoint com evidência e 3 perguntas de fixação respondidas.
+- **Validação determinística no modo Learn (`lib/validator/learn-checks.js`, `lib/commands/validate.js`):** bloqueia lesson `beginner` sem conceito/configuração/checkpoint, ausência de código ou esqueleto conforme o nível, checkpoint aprovado sem evidência, fechamento sem fixação e qualquer alteração do Mentor fora de `_sdd/learn/**` (`validate --diff --actor mentor`).
+
+### Adicionado / Atualizado (Learn Detalhado — Fatia 3)
+- **Nível `beginner` detalhado como padrão e flag `--level` (`lib/commands/start.js`, `lib/commands/learn.js`):** `specman start "<demanda>" --learn --stack <stack> [--level beginner|guided|practice]` inicia em `beginner` bem detalhado por padrão sem exigir configuração de perfil; novo subcomando `specman learn level [beginner|guided|practice]` exibe evidência acumulada e troca o nível apenas por decisão humana explícita (nunca automática).
+- **Schema `schemas/learn-progress.schema.json` retrocompatível:** adicionado `profile` opcional (`level`, `target_stack`, `session_minutes`, `language`), `level`, `level_history` e campos por lesson (`concept`, `level_at_start`, `max_hint_level`, `checkpoints` com `evidence`, `fixation_answered`, `fixation_completed`, `duration_minutes`). Arquivos v2.8.0 sem `profile` continuam válidos.
+
+### Adicionado / Atualizado (Learn Detalhado — Fatia 4)
+- **Estrutura completa de `_sdd/learn/` (`error-notebook.md` e `concept-map.md`):** inicialização e geração de lessons passam a manter `curriculum.md`, `progress.json`, `error-notebook.md` e `concept-map.md` (com grafo Mermaid de dependências entre conceitos e estado `em estudo` → `praticado` → `fixado`).
+- **Revisão de erro antigo & mini-desafio de variação (`lib/commands/learn.js`, `templates/learn/*.md`):** adicionado `specman learn error "<sintoma>" [--cause "..."] [--rule "..."]` (além de registro automático quando um checkpoint falha); toda lesson nova injeta automaticamente a revisão de um erro anterior antes do conceito novo; após o checkpoint aprovado, todas as lessons incluem o **Mini-Desafio de Variação (Sem Roteiro)**.
+- **Splash de instalação unificado (`7×3` · `21 Agentes`):** grade única sem rótulos de camadas/esteira.
+- **Adaptação de projeto de referência para outra stack (`--from <pasta|repo-git>` + `--learn`):** novo inspetor somente leitura (`lib/utils/source-inspector.js`) que lê pasta local ou clona temporariamente repositório Git (`--depth 1`), gera `_sdd/references/source-analysis.md` e integra todo o fluxo `factory` (`Market → PO → CTO → Arquiteto → Planner → Mentor/Learn`) e `start` com adaptação idiomática na stack-alvo.
+
 ## [2.8.0] — 2026-12-13 (Modo Learn & Banner Compacto)
 ### Adicionado
 - **Modo Learn (`--learn`):** novo agente somente leitura `specman-mentor`, `docs/LEARN.md`, schema `schemas/learn-progress.schema.json`, templates `lesson-template.md` e `hints-template.md`.

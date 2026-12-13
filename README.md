@@ -19,6 +19,7 @@
   <img src="assets/ghosts/guido.svg" width="24" height="24" alt="Guido" />
   <img src="assets/ghosts/security.svg" width="24" height="24" alt="Security" />
   <img src="assets/ghosts/debugger.svg" width="24" height="24" alt="Debugger" />
+  <img src="assets/ghosts/mentor.svg" width="24" height="24" alt="Mentor" />
   &nbsp;·&nbsp;
   <img src="assets/ghosts/market.svg" width="24" height="24" alt="Market / Challenger" />
   <img src="assets/ghosts/po.svg" width="24" height="24" alt="PO / Product" />
@@ -34,11 +35,11 @@
 
 [![Version](https://img.shields.io/badge/version-2.8.0-00b4d8?style=flat-square)](package.json)
 [![Node](https://img.shields.io/badge/node-%3E%3D18.20.2-22c55e?style=flat-square)](package.json)
-[![Agents](https://img.shields.io/badge/squad-20%20agentes%20%2B%20ajuda-a855f7?style=flat-square)](#o-squad-agentes-specman-)
+[![Agents](https://img.shields.io/badge/squad-21%20agentes%20%2B%20ajuda-a855f7?style=flat-square)](#o-squad-agentes-specman-)
 [![Harnesses](https://img.shields.io/badge/harnesses-14%20suportados-f59e0b?style=flat-square)](#harnesses-suportados)
 [![License](https://img.shields.io/badge/license-MIT-38bdf8?style=flat-square)](LICENSE)
 
-[Instalação](#-instalação-rápida) · [Modo SpecFactory](#modo-specfactory-camada-de-idealização--handoff-para-specman) · [Enforcement no PR](#enforcement-determinístico-no-pr-github-action) · [Fluxo de Trabalho](#fluxo-de-trabalho) · [O Squad](#o-squad-agentes-specman-) · [Comandos CLI](#comandos-da-cli) · [Comandos no Chat](#comandos-no-chat) · [Guia Detalhado](docs/WORKFLOW.md)
+[Instalação](#-instalação-rápida) · [Modo SpecFactory](#modo-specfactory-camada-de-idealização--handoff-para-specman) · [Modo Learn & Adaptação (`--from`)](#modo-learn--adaptação-de-projetos---learn----from) · [Enforcement no PR](#enforcement-determinístico-no-pr-github-action) · [Fluxo de Trabalho](#fluxo-de-trabalho) · [O Squad](#o-squad-agentes-specman-) · [Comandos CLI](#comandos-da-cli) · [Comandos no Chat](#comandos-no-chat) · [Guia Detalhado](docs/WORKFLOW.md)
 
 </div>
 
@@ -49,7 +50,8 @@
 Pedir código direto no chat funciona para scripts pequenos, mas em projetos reais vira retrabalho, diffs gigantes e perda de contexto. O **Spec-Man** combina **prova determinística** com **dois modos operacionais**:
 
 - **Modo `control` (SpecMan — padrão para empresas e manutenção):** especificação antes do código, `validate --diff` bloqueando alterações fora de `files_scope`, segredos, migrations sem gate, novas dependências sem aprovação e testes apagados, com GitHub Action pronta (`action.yml`).
-- **Modo `factory` (SpecFactory — camada superior de idealização):** ativa **PO / Product** (rodadas de entrevista/debate sobre dor, ICP, monetização, modelo SaaS e recorte de MVP → gate `business`) e **CTO** (discussão de stack, multi-tenant, auth/billing e custo → gate `cto`). Assim que você aprova o produto, o fluxo passa direto para toda a engenharia já existente do SpecMan (`Arquiteto → Planner → Ondas → CI/QA/Diff → Reviewer`).
+- **Modo `factory` (SpecFactory — camada superior de idealização com pensamento de negócio):** **fábrica 100% autônoma não é objetivo** — o humano decide o modelo de negócio, enquanto **Market** (`evidence.md` separando Fatos observados, Hipóteses e Lacunas), **Product Owner** (`business-case.md` com oferta, escada de preço ancorada no gasto atual, distribuição, conta simples e critério de matar/pivotar) e **CTO** (`cto-blueprint.md` exigindo custo e prazo de distribuição antes do gate `cto`) organizam evidência, opções e trade-offs. Com os gates humanos `business` e `cto` aprovados, o `handoff-factory.md` (`BIZ-01`, `MET-01`, `PRC-01`, `EVT-01`, `KILL-01`) passa direto para o SpecMan Control.
+- **Modo Learn (`--learn`) & Adaptação de Projetos (`--from`):** o **Planner** fatia as tasks igual ao `control`, e o **Mentor (`specman-mentor`)** gera lessons didáticas em `.md` por task (`beginner` bem detalhado por padrão com passo a passo e código-fonte completo comentado em português dentro do `.md`, `guided` com `TODO(learn)` ou `practice` lacrada) — escrevendo **somente em `_sdd/learn/**`** e nunca no código do aluno. Com `--from <pasta|repo-git> --stack <alvo> --learn`, inspeciona um projeto de referência (somente leitura) em `_sdd/references/source-analysis.md` e conduz todo o fluxo (**Factory → Arquiteto → Planner → Mentor**) adaptando para a nova stack.
 - **Aprendizado progressivo em projetos grandes:** quando uma feature toca um módulo novo, o **Escavador** mapeia apenas aquele módulo em `_sdd/steering/modules/<modulo>.md` e o CLI `specman modules` detecta quando ele fica desatualizado.
 - **Retomada automática e zero lock-in:** sempre que `/specman` inicia, detecta demandas em andamento no `state.json` e no disco para continuar automaticamente. Funciona 100% local/offline e sem telemetria em 14 harnesses.
 
@@ -89,8 +91,8 @@ O **SpecMan** permite alternar livremente entre **controle direto de engenharia 
 | Dimensão | `control` (SpecMan — padrão) | `factory` (SpecFactory — camada superior) |
 | :--- | :--- | :--- |
 | **Ideal para** | Projetos corporativos, manutenção, legado, demandas já definidas | Tirar uma ideia/SaaS do papel com alinhamento de produto e arquitetura antes de codar |
-| **Pipeline** | Descoberta → Spec → Plano → Ondas → CI/QA/Review → PR | **Você ↔ PO (gate `business`) → Você ↔ CTO (gate `cto`)** → *handoff para o fluxo SpecMan normal* |
-| **Decisões de produto** | Já vêm definidas na demanda | Entrevista interativa com PO e CTO — nada avança para código sem sua aprovação |
+| **Pipeline** | Descoberta → Spec → Plano → Ondas → CI/QA/Review → PR | **Market (`evidence.md`) → PO (`business-case.md`) → Humano (gate `business`) → CTO (`cto-blueprint.md` com distribuição/custo) → Humano (gate `cto`)** → *handoff rastreável para Control* |
+| **Decisões de produto** | Já vêm definidas na demanda | Humano decide construir, pivotar ou matar; agentes organizam evidência e trade-offs (nenhum papel aprova o próprio trabalho; debate entre agentes não é evidência) |
 | **Trava de segurança** | Sempre liberado | Bloqueável em repos da empresa (`allow_factory_mode = false`) e bloqueado por padrão sobre código existente |
 
 ### 1. Iniciar a idealização de um produto (`specman factory`)
@@ -107,9 +109,9 @@ npx spec-man factory "Ideia de teste" --dir ./teste-saas --dry-run --json
 ```
 
 O comando cria a pasta isolada, inicializa o Git, instala os agentes `specman-*` em modo `factory`, grava `_sdd/specs/F001-<slug>/idea.md` e `factory-run.json`, e exibe a splash exclusiva da SpecFactory. Depois basta abrir seu harness na pasta criada e digitar **`/specman`**:
-1. **Rodada com PO (`specman-po-product`):** entrevista curta sobre dor real, público-alvo, monetização e corte de MVP → `business-case.md` → você aprova (`npx spec-man gate approve business`).
-2. **Rodada com CTO (`specman-cto`):** discussão de stack, multi-tenancy, billing, LGPD e custo → `cto-blueprint.md` → você aprova (`npx spec-man gate approve cto`).
-3. **Handoff para o SpecMan:** produto validado → entra direto em **Arquiteto → Planner → Ondas → CI → QA → `validate --diff` → Reviewer** no ritmo `task` ou `autopilot` (com `specman-release` opcional no final para empacotar Docker + smoke test `/health`).
+1. **Rodada com Market + PO (`specman-market` + `specman-po-product`):** `evidence.md` separando Fatos observados, Hipóteses e Lacunas → `business-case.md` com oferta, preço ancorado no gasto atual, distribuição, conta simples, métrica e critério de matar/pivotar → `validate --phase business` → você decide (`npx spec-man gate approve business`).
+2. **Rodada com CTO (`specman-cto`):** stack, fundação, **custo e prazo de distribuição** (licença de loja, comissão, revisão, infra e suporte) → `cto-blueprint.md` → `validate --phase cto` → você decide (`npx spec-man gate approve cto`).
+3. **Handoff rastreável para o SpecMan Control:** gera `handoff-factory.md` (`BIZ-01`, `MET-01`, `PRC-01`, `EVT-01`, `KILL-01`); cada `REQ-xx` declara origem (feature sem origem volta para decisão humana) e entra em **Arquiteto → Planner → Ondas → CI → QA → `validate --diff` → Reviewer**.
 
 ### 2. Alternar entre `control` ↔ `factory` (com splash de transição)
 
@@ -150,7 +152,32 @@ allow_existing_repo = false  # Impede rodar factory sobre código existente sem 
 
 ---
 
-Além de rodar localmente (`npx spec-man validate --diff`), o repositório inclui uma GitHub Action pronta ([action.yml](action.yml)) para bloquear PRs que violem as regras do projeto:
+## Modo Learn & Adaptação de Projetos (`--learn` + `--from`)
+
+No modo **Learn**, o **Planner** decide o quê e em que ordem (mesmo corte do `control`), o **Mentor (`specman-mentor`)** ensina como e por quê escrevendo **somente em `_sdd/learn/**`**, e o **humano** implementa, roda checkpoint com evidência, faz o mini-desafio de variação e responde a fixação.
+
+```bash
+# Aprender construindo (padrão: --level beginner bem detalhado com código comentado em .md)
+npx spec-man start "criar API de catálogo" --learn --stack quarkus
+
+# Copiar e adaptar um projeto existente (pasta local ou repo Git) para outra stack passando por todo o fluxo:
+npx spec-man factory --from https://github.com/org/todo-node --stack rust --learn --dir ./todo-rust
+npx spec-man start "adaptar pedidos para Go" --from ../orders-java --stack go --learn --track control
+
+# Ciclo diário no Learn
+npx spec-man learn generate                # transforma tasks do Planner em _sdd/learn/<Txx>/lesson.md
+npx spec-man learn level [guided|practice] # troca nível apenas por decisão humana (nunca automático)
+npx spec-man learn error "<sintoma>" --cause "..." --rule "..."
+npx spec-man learn checkpoint --cmd "npm test"
+npx spec-man learn complete                # exige checkpoint com evidência + 3 respostas de fixação
+npx spec-man validate --diff --actor mentor
+```
+
+> Veja o guia completo em **[docs/LEARN.md](docs/LEARN.md)**.
+
+---
+
+## Enforcement Determinístico no PR (GitHub Action)
 
 ```yaml
 name: Spec-Man Gate
@@ -204,7 +231,7 @@ flowchart LR
 
 ## O Squad (Agentes `specman-*`)
 
-### Núcleo de Engenharia (16 Agentes — ativos em `control` e `factory`)
+### Núcleo de Engenharia & Learn (17 Agentes — ativos em `control`, `factory` e `learn`)
 
 | | ID do Agente | Papel | Responsabilidade Principal |
 | :---: | :--- | :--- | :--- |
@@ -224,6 +251,7 @@ flowchart LR
 | <img src="assets/ghosts/margaret.svg" width="20" height="20" alt="QA Engineer"> | `specman-qa` (**QA Engineer**) | Tests & Edge | Valida todos os `AC-xx.y`, casos de borda e regressão |
 | <img src="assets/ghosts/james.svg" width="20" height="20" alt="CI / Pipeline"> | `specman-ci` (**CI / Pipeline**) | Checks & Diff | Executa lint, typecheck, build, testes e pipelines locais |
 | <img src="assets/ghosts/guido.svg" width="20" height="20" alt="Reviewer"> | `specman-reviewer` (**Reviewer**) | Audit & PR | Audita spec, rastreabilidade, segurança, diff e emite parecer para o PR |
+| <img src="assets/ghosts/mentor.svg" width="20" height="20" alt="Mentor"> | `specman-mentor` (**Mentor**) | Learn Guide | Transforma cada task do Planner em lesson `.md` didática (escreve só em `_sdd/learn/**`, nunca no código) |
 
 ### Camada SpecFactory (4 Agentes — idealização & empacotamento)
 
@@ -242,10 +270,11 @@ Todos os comandos principais suportam **`--json`** para automação e CI, e **`-
 
 | Comando | Descrição |
 | :--- | :--- |
-| `specman start "<demanda>" [--track lite\|control] [--yes]` | Roteador inteligente: classifica tipo (`bugfix`/`hotfix`/`ui_tweak`/`feature`), risco, GitFlow, cria `brief.md` (se `lite`) e registra `_sdd/HISTORY.md` |
+| `specman start "<demanda>" [--track lite\|control] [--learn] [--stack s] [--level l] [--from ref] [--yes]` | Roteador inteligente: classifica tipo (`bugfix`/`hotfix`/`ui_tweak`/`feature`), risco, GitFlow, suporta adaptação de projeto via `--from <pasta\|repo>`, inicializa modo `learn` (`beginner` detalhado por padrão) e registra `_sdd/HISTORY.md` |
+| `specman learn [status\|level\|generate\|error\|hint\|checkpoint\|complete\|review\|seal\|solution]` | Modo Learn com Mentor: `beginner` detalhado por padrão (passo a passo + código comentado em `.md`), `error-notebook.md`, `concept-map.md`, revisão de erro antigo, mini-desafio pós-checkpoint, `learn level` humano e fixação |
 | `specman install [--yes] [--dry-run] [--offline] [--rollback]` | Instala com preview de diff, merge delimitado em `AGENTS.md`/`CLAUDE.md` e backup/rollback |
 | `specman mode [control\|factory]` | Consulta ou alterna entre SpecMan (`control`) e SpecFactory (`factory`) com splash de transição |
-| `specman factory "<ideia>" [--dir p] [--stack s] [--deploy d]` | Abre a camada de idealização (PO + CTO com você) em pasta isolada (`--dry-run` e `--json` suportados) |
+| `specman factory "<ideia>" [--dir p] [--from ref] [--learn] [--stack s] [--deploy d]` | Abre a camada de idealização (Market + PO + CTO → Arquiteto → Planner → Mentor/Learn) em pasta isolada, inclusive adaptando projeto de referência (`--from`) para outra stack |
 | `specman resume [--json]` | Detecta demanda ativa/em disco, informa estágio físico (`business_approval`, `cto_approval`, `design`...) e próxima ação |
 | `specman connect <provider> [--json]` | Conecta backlog (`jira`, `trello`, `linear`, `github`) ou design (`penpot`, `pendev`, `figcraft`, `stitch`, `figma`) em 1 passo |
 | `specman modules [--json]` | Lista módulos escavados em `_sdd/steering/modules/` e alerta quais tiveram commits desde a escavação |
@@ -298,6 +327,11 @@ seu-projeto/
     ├── constitution.md           # Regras permanentes e verificáveis do projeto
     ├── HISTORY.md                # Índice cronológico único (#001, #002, #003...)
     ├── context/project-soul.md
+    ├── references/
+    │   └── source-analysis.md    # (Adaptação via --from: análise somente leitura da origem)
+    ├── learn/                    # (Modo Learn — escrito pelo Mentor)
+    │   ├── curriculum.md · progress.json · error-notebook.md · concept-map.md
+    │   └── <task-id>/lesson.md · hints.md · notes.md · solution.md
     ├── steering/
     │   ├── product.md · tech.md · structure.md
     │   └── modules/              # Aprendizado progressivo por módulo (ex.: orders.md, INDEX.md)
@@ -328,7 +362,8 @@ Claude Code · Antigravity · Codex · OpenCode · Gemini CLI · Cursor · Winds
 ## Documentação Completa
 
 - **[Quickstart 5 min: Modo Control (docs/CONTROL.md)](docs/CONTROL.md)** — Instalação segura, `CODEOWNERS`, *branch protection* e fluxo corporativo.
-- **[Quickstart 5 min: Modo Factory (docs/FACTORY.md)](docs/FACTORY.md)** — Evidência obrigatória (`evidence.md`), gates SHA-256 e handoff rastreável.
+- **[Quickstart 5 min: Modo Factory (docs/FACTORY.md)](docs/FACTORY.md)** — Pensamento de negócio antes do código, evidência (`evidence.md`), gates SHA-256 e handoff rastreável.
+- **[Modo Learn com Mentor (docs/LEARN.md)](docs/LEARN.md)** — Planner fatia normalmente; Mentor gera lessons didáticas em `.md` (com código comentado passo a passo no nível `beginner`), checkpoints com evidência e fixação.
 - **[Exemplo Ilustrativo Completo (examples/orders-mvp/)](examples/orders-mvp/README.md)** — Exemplo de referência agnóstico de stack com artefatos de ponta a ponta (`evidence.md` → `handoff-factory.md` → `traceability.md`).
 - **[Guia do Fluxo de Trabalho (docs/WORKFLOW.md)](docs/WORKFLOW.md)** — Anatomia das fases, granularidade vertical (`Task` + `Subtasks`), gates e manifesto SHA-256.
 - **[Guia dos Agentes (docs/AGENTS.md)](docs/AGENTS.md)** — Mapa de colaboração Mermaid, limites de escrita, artefatos e invocação direta de cada agente.
@@ -340,7 +375,7 @@ Claude Code · Antigravity · Codex · OpenCode · Gemini CLI · Cursor · Winds
 
 ```bash
 npm ci
-npm test              # verify-invocation + 31 testes unitários + 6 evals + E2E CLI
+npm test              # verify-invocation + 53 testes unitários + 6 evals + E2E CLI
 npm pack --dry-run
 ```
 

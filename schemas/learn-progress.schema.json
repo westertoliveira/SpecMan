@@ -7,6 +7,52 @@
   "properties": {
     "demand_id": { "type": "string", "minLength": 1 },
     "stack": { "type": "string" },
+    "level": {
+      "type": "string",
+      "enum": ["beginner", "guided", "practice"]
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": ["beginner", "guided", "practice"]
+        },
+        "target_stack": { "type": "string" },
+        "session_minutes": { "type": "integer", "minimum": 5 },
+        "language": { "type": "string", "minLength": 2 }
+      }
+    },
+    "level_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from", "to", "decided_by", "at"],
+        "properties": {
+          "from": { "type": "string", "enum": ["beginner", "guided", "practice"] },
+          "to": { "type": "string", "enum": ["beginner", "guided", "practice"] },
+          "decided_by": { "type": "string" },
+          "reason": { "type": "string" },
+          "at": { "type": "string" }
+        }
+      }
+    },
+    "error_notebook": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["symptom", "at"],
+        "properties": {
+          "id": { "type": "string" },
+          "lesson_id": { "type": ["string", "null"] },
+          "symptom": { "type": "string", "minLength": 2 },
+          "cause": { "type": "string" },
+          "rule": { "type": "string" },
+          "revisited_in": { "type": ["string", "null"] },
+          "at": { "type": "string" }
+        }
+      }
+    },
     "current_lesson": { "type": ["string", "null"] },
     "lessons": {
       "type": "object",
@@ -17,6 +63,14 @@
           "id": { "type": "string", "minLength": 1 },
           "title": { "type": "string" },
           "concept": { "type": "string" },
+          "level_at_start": {
+            "type": "string",
+            "enum": ["beginner", "guided", "practice"]
+          },
+          "depends_on": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
           "status": {
             "type": "string",
             "enum": ["in_progress", "checkpoint_passed", "reviewed", "completed"]
@@ -33,6 +87,7 @@
               "properties": {
                 "command": { "type": "string" },
                 "passed": { "type": "boolean" },
+                "evidence": { "type": "string" },
                 "note": { "type": "string" },
                 "at": { "type": "string" }
               }
@@ -49,6 +104,9 @@
               }
             }
           },
+          "fixation_answered": { "type": "integer", "minimum": 0 },
+          "fixation_completed": { "type": "boolean" },
+          "duration_minutes": { "type": ["number", "null"], "minimum": 0 },
           "started_at": { "type": "string" },
           "completed_at": { "type": ["string", "null"] }
         }

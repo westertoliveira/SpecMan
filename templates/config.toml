@@ -83,6 +83,19 @@ provider = "{{TRACKER_PROVIDER}}"      # auto | jira | trello | github | linear 
 sync_local_board = true
 sync_mode = "checkpoints"             # checkpoints (backlog, início história/épico, fim de onda, QA, PR) | task
 
+[lite]
+max_files = 5
+max_diff_lines = 250
+critical_path_patterns = [
+  "**/auth/**",
+  "**/payment*/**",
+  "**/billing/**",
+  "**/migration*/**",
+  "**/prisma/migrations/**",
+  "**/design-system/**",
+  "**/tokens.*"
+]
+
 [engines]
 installed = [
 {{ENGINES_LIST}}

@@ -1,0 +1,99 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'child_process';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { analyzeDemandRisk, startDemand, suggestGitFlowBranch } from '../../lib/commands/start.js';
+import { runValidation } from '../../lib/commands/validate.js';
+import install from '../../lib/commands/install.js';
+
+function initGitRepo(dir) {
+  execFileSync('git', ['init', '-b', 'main'], { cwd: dir, stdio: 'ignore' });
+  execFileSync('git', ['config', 'user.email', 'test@spec-man.dev'], { cwd: dir, stdio: 'ignore' });
+  execFileSync('git', ['config', 'user.name', 'Test User'], { cwd: dir, stdio: 'ignore' });
+  mkdirSync(join(dir, 'src', 'profile'), { recursive: true });
+  mkdirSync(join(dir, 'src', 'auth'), { recursive: true });
+  writeFileSync(join(dir, 'src', 'profile', 'SaveButton.tsx'), 'export const SaveButton = () => null;\n', 'utf8');
+  writeFileSync(join(dir, 'src', 'auth', 'login.ts'), 'export const login = () => true;\n', 'utf8');
+  execFileSync('git', ['add', '-A'], { cwd: dir, stdio: 'ignore' });
+  execFileSync('git', ['commit', '-m', 'chore: init'], { cwd: dir, stdio: 'ignore' });
+}
+
+test('analyzeDemandRisk classifica ui_tweak como lite e nunca propoe factory automaticamente', () => {
+  const ui = analyzeDemandRisk('trocar cor do botão salvar na tela de perfil');
+  assert.equal(ui.demandType, 'ui_tweak');
+  assert.equal(ui.recommendedTrack, 'lite');
+  assert.ok(ui.riskFlags.includes('frontend'));
+
+  const saas = analyzeDemandRisk('criar SaaS MVP de assinaturas para validar mercado');
+  assert.notEqual(saas.recommendedTrack, 'factory');
+  assert.equal(saas.recommendedTrack, 'control');
+
+  const hotfixAuth = analyzeDemandRisk('corrigir erro 500 no login JWT');
+  assert.equal(hotfixAuth.demandType, 'hotfix');
+  assert.equal(hotfixAuth.recommendedTrack, 'control');
+  assert.ok(hotfixAuth.riskFlags.includes('auth'));
+});
+
+test('suggestGitFlowBranch segue padrao GitFlow (main/develop/feature/bugfix/hotfix)', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'specman-gitflow-'));
+  try {
+    initGitRepo(tmp);
+    execFileSync('git', ['checkout', '-b', 'develop'], { cwd: tmp, stdio: 'ignore' });
+
+    const feat = suggestGitFlowBranch('L001', 'botao-perfil', 'ui_tweak', tmp);
+    assert.equal(feat.branch, 'feature/l001-botao-perfil');
+    assert.equal(feat.baseBranch, 'develop');
+
+    const bug = suggestGitFlowBranch('L002', 'calculo-frete', 'bugfix', tmp);
+    assert.equal(bug.branch, 'bugfix/l002-calculo-frete');
+    assert.equal(bug.baseBranch, 'develop');
+
+    const hot = suggestGitFlowBranch('D001', 'erro-login', 'hotfix', tmp);
+    assert.equal(hot.branch, 'hotfix/d001-erro-login');
+    assert.equal(hot.baseBranch, 'main');
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('trilha lite cria brief.md, aprova diff no escopo e escalona para control em caminho critico', async () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'specman-lite-'));
+  const prevCwd = process.cwd();
+  try {
+    initGitRepo(tmp);
+    process.chdir(tmp);
+    await install(['--yes', '--engines=claude-code']);
+    execFileSync('git', ['add', '-A'], { cwd: tmp, stdio: 'ignore' });
+    execFileSync('git', ['commit', '-m', 'chore: install specman'], { cwd: tmp, stdio: 'ignore' });
+
+    const started = startDemand(tmp, 'trocar cor do botão salvar na tela de perfil');
+    assert.equal(started.ok, true);
+    assert.equal(started.track, 'lite');
+
+    const briefPath = join(tmp, '_sdd', 'specs', started.demand_id, 'brief.md');
+    assert.equal(existsSync(briefPath), true);
+
+    // Preenche files_scope em brief.md apenas para SaveButton.tsx
+    let brief = readFileSync(briefPath, 'utf8');
+    brief = brief.replace('`<!-- caminho/do/arquivo.ext -->`', '`src/profile/SaveButton.tsx`');
+    writeFileSync(briefPath, brief, 'utf8');
+
+    // Altera apenas SaveButton.tsx -> deve passar em lite
+    writeFileSync(join(tmp, 'src', 'profile', 'SaveButton.tsx'), 'export const SaveButton = () => "blue";\n', 'utf8');
+    const okRes = runValidation(tmp, { checkDiff: true });
+    assert.equal(okRes.ok, true, `Esperava validação lite OK, erros: ${okRes.errors.join('; ')}`);
+    assert.equal(okRes.track, 'lite');
+
+    // Toca caminho crítico (src/auth/login.ts) -> deve bloquear e exigir escalonamento para control
+    writeFileSync(join(tmp, 'src', 'auth', 'login.ts'), 'export const login = () => false;\n', 'utf8');
+    const escRes = runValidation(tmp, { checkDiff: true });
+    assert.equal(escRes.ok, false);
+    assert.equal(escRes.checks.liteEscalation?.escalated, true);
+    assert.ok(escRes.errors.some((e) => e.includes('Escalonamento obrigatório (lite → control)')));
+  } finally {
+    process.chdir(prevCwd);
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});

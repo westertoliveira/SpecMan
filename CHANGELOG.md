@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.7.0] — 2026-12-13 (Trilhas Proporcionais & Roteador `start`)
+### Adicionado
+- **Roteador `specman start "<demanda>"`:** classifica tipo (`bugfix`, `hotfix`, `ui_tweak`, `refactor`, `feature`), gatilhos de risco e sugere branch GitFlow (`feature/...`, `bugfix/...`, `hotfix/...`) com gate curto de confirmação (`lite` vs `control`). Nunca propõe `factory` automaticamente.
+- **Trilha `lite` (`brief.md`):** artefato único enxuto com seção de Decisão Técnica (Architect apenas sob gatilho), `files_scope` e Teste de Regressão.
+- **Auto-escalonamento determinístico (`lite → control`):** `validate --diff` bloqueia e exige escalonamento se o diff exceder `5` arquivos / `250` linhas ou tocar caminhos críticos/compartilhados (`auth`, `payment`, `billing`, `migrations`, `design-system`, `tokens.*`) ou adicionar nova dependência.
+
 ## [2.6.0] — 2026-12-13 (Prova e Evidência)
 ### Adicionado
 - **Evidência obrigatória (`evidence.md`):** novo template `templates/artifacts/evidence-template.md`, schema `schemas/evidence.schema.json` e validador determinístico `lib/validator/evidence-checks.js`. `specman validate --phase business` falha se não houver `evidence.md`, entrevista/fonte externa ou critério de matar/pivotar. `specman-market` passa a ser obrigatório antes do PO fechar `business-case.md`.

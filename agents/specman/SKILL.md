@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "2.6.0"
+  version: "2.7.0"
   framework: spec-man
   role: orchestrator
 ---
@@ -75,6 +75,14 @@ Antes de seguir o pipeline, verifique se a mensagem do usuário traz um comando 
 17. **`security` / `debugger`** *(especialistas sob demanda)*
    - Acione **`specman-security`** automaticamente quando a spec tocar auth, RBAC, multi-tenancy, pagamentos/webhooks, PII/LGPD ou upload de arquivos (ou sob pedido direto).
    - Acione **`specman-debugger`** em bugs difíceis/regressões para isolamento científico de causa raiz (RCA) + teste de regressão obrigatório antes do fix.
+
+18. **`start <demanda>` (Roteamento Proporcional `lite` vs `control`)**
+    - Execute ou aplique a mesma lógica de `npx spec-man start "<demanda>"`:
+      - Classifique o tipo (`bugfix`, `hotfix`, `ui_tweak`, `refactor`, `feature`), os gatilhos de risco (`auth`, `payment`, `pii`, `migration`, `multi_tenant`, `shared_ui`, `public_contract`) e sugira a branch GitFlow (`feature/...`, `bugfix/...`, `hotfix/...`).
+      - **Regra explícita:** **NUNCA** proponha `factory` automaticamente — `factory` só entra quando explicitamente invocado (`/specman factory`).
+      - Apresente a proposta em 1 gate curto: `[1] Seguir em LITE (fluxo menor: brief.md + Dev + QA + Reviewer)` vs `[2] Subir para CONTROL (spec completa)`.
+      - **Na trilha `lite`:** o próprio Dev preenche `_sdd/specs/<id>/brief.md` (com Decisão Técnica curta, `files_scope` e Teste de Regressão); o **Architect** só entra sob gatilho arquitetural. Se mexer em componente compartilhado do Design System ou fluxo crítico, escale para `control`.
+      - **Regra de ouro:** artefato só existe se alguém usa para decidir.
 
 ## Ao ser ativado (fluxo padrão + retomada automática)
 

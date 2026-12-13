@@ -42,6 +42,18 @@
       "type": "string",
       "enum": ["control", "factory"]
     },
+    "track": {
+      "type": "string",
+      "enum": ["lite", "control", "factory"]
+    },
+    "demand_type": {
+      "type": "string",
+      "enum": ["feature", "bugfix", "hotfix", "ui_tweak", "refactor"]
+    },
+    "risk_flags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
     "gate_mode": {
       "type": "string",
       "enum": ["task", "autopilot"]

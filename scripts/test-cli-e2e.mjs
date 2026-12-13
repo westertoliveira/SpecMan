@@ -310,6 +310,15 @@ try {
   check(introOff.ok === true && introOff.show_intro === false, 'intro off desativou exibição automática em config.user.toml');
   const introOn = JSON.parse(runCli(saasDir, ['intro', 'on', '--json']));
   check(introOn.ok === true && introOn.show_intro === true, 'intro on reativou exibição automática');
+
+  const startLite = JSON.parse(runCli(saasDir, ['start', 'corrigir typo no botão salvar', '--yes', '--json']));
+  check(
+    startLite.ok === true &&
+      startLite.track === 'lite' &&
+      startLite.demand_type === 'bugfix' &&
+      startLite.branch.startsWith('bugfix/'),
+    'start classificou bugfix em trilha lite com branch GitFlow e brief.md'
+  );
 } finally {
   rmSync(tmpFactoryRoot, { recursive: true, force: true });
 }

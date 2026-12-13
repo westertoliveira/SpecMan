@@ -119,6 +119,14 @@
       "properties": {
         "installed": { "type": "array", "items": { "type": "string" } }
       }
+    },
+    "lite": {
+      "type": "object",
+      "properties": {
+        "max_files": { "type": "integer", "minimum": 1, "maximum": 30 },
+        "max_diff_lines": { "type": "integer", "minimum": 20, "maximum": 2000 },
+        "critical_path_patterns": { "type": "array", "items": { "type": "string" } }
+      }
     }
   }
 }

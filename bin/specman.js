@@ -20,6 +20,7 @@ const pkg = JSON.parse(readFileSync(join(__dirname, '../package.json'), 'utf8'))
 const [, , command, ...args] = process.argv;
 
 const commands = {
+  start:        () => import('../lib/commands/start.js'),
   install:      () => import('../lib/commands/install.js'),
   update:       () => import('../lib/commands/update.js'),
   status:       () => import('../lib/commands/status.js'),
@@ -69,6 +70,8 @@ if (!command || command === '--help' || command === '-h') {
   Uso: npx spec-man <comando>   (ou "specman <comando>")
 
   Comandos:
+    start "<demanda>"             Triagem automática (lite|control), GitFlow e criação da demanda
+                                  Opções: --track lite|control|factory | --yes | --json
     install                       Instala o spec-man e os agentes specman-* no projeto atual
                                   Opções: --yes | --dry-run | --offline | --rollback [id] | --list-backups | --json
     mode [control|factory]        Alterna entre SpecMan (control) e SpecFactory (factory) com splash de transição

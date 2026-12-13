@@ -81,8 +81,8 @@ Antes de seguir o pipeline, verifique se a mensagem do usuário traz um comando 
       - Classifique o tipo (`bugfix`, `hotfix`, `ui_tweak`, `refactor`, `feature`), os gatilhos de risco (`auth`, `payment`, `pii`, `migration`, `multi_tenant`, `shared_ui`, `public_contract`) e sugira a branch GitFlow (`feature/...`, `bugfix/...`, `hotfix/...`).
       - **Regra explícita:** **NUNCA** proponha `factory` automaticamente — `factory` só entra quando explicitamente invocado (`/specman factory`).
       - Apresente a proposta em 1 gate curto: `[1] Seguir em LITE (fluxo menor: brief.md + Dev + QA + Reviewer)` vs `[2] Subir para CONTROL (spec completa)`.
-      - **Na trilha `lite`:** o próprio Dev preenche `_sdd/specs/<id>/brief.md` (com Decisão Técnica curta, `files_scope` e Teste de Regressão); o **Architect** só entra sob gatilho arquitetural. Se mexer em componente compartilhado do Design System ou fluxo crítico, escale para `control`.
-      - **Regra de ouro:** artefato só existe se alguém usa para decidir.
+      - **Na trilha `lite`:** o próprio Dev preenche `_sdd/specs/<seq>-<id>/brief.md` (Delta `ADDED/MODIFIED/REMOVED` ou Bugfix em 3 seções: *Atual / Esperado / O que não pode mudar*, Decisão Técnica curta, `files_scope` e Teste de Regressão); o **Architect** só entra sob gatilho arquitetural. O **Scribber** registra 1 card no Jira/Trello (se conectado) e atualiza `_sdd/HISTORY.md` (`#001`, `#002`...). Se mexer em componente compartilhado do Design System ou fluxo crítico, escale para `control`.
+      - **Regras da casa:** respeite `_sdd/constitution.md` em toda trilha. Artefato só existe se alguém usa para decidir.
 
 ## Ao ser ativado (fluxo padrão + retomada automática)
 

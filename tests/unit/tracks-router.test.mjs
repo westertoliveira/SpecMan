@@ -71,6 +71,17 @@ test('trilha lite cria brief.md, aprova diff no escopo e escalona para control e
     const started = startDemand(tmp, 'trocar cor do botão salvar na tela de perfil');
     assert.equal(started.ok, true);
     assert.equal(started.track, 'lite');
+    assert.equal(started.seq, 1);
+    assert.ok(started.demand_id.startsWith('001-L001-'));
+    assert.ok(started.active_agents.includes('specman-scribber'));
+
+    const historyPath = join(tmp, '_sdd', 'HISTORY.md');
+    assert.equal(existsSync(historyPath), true);
+    const historyContent = readFileSync(historyPath, 'utf8');
+    assert.ok(historyContent.includes('**#001**') && historyContent.includes(started.demand_id));
+
+    const constitutionPath = join(tmp, '_sdd', 'constitution.md');
+    assert.equal(existsSync(constitutionPath), true);
 
     const briefPath = join(tmp, '_sdd', 'specs', started.demand_id, 'brief.md');
     assert.equal(existsSync(briefPath), true);

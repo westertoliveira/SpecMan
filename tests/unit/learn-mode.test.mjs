@@ -16,7 +16,7 @@ import {
   sealSolution,
   setLearnLevel,
 } from '../../lib/commands/learn.js';
-import { animateSplash, renderLogo } from '../../lib/utils/banner.js';
+import { animateSplash, animateSquadEntrance, renderLogo } from '../../lib/utils/banner.js';
 import { runValidation } from '../../lib/commands/validate.js';
 
 function initRepo(dir) {
@@ -546,13 +546,16 @@ test('renderLogo exibe os 21 agentes em grade unificada 7x3 sem rótulos de cama
   delete process.env.NO_COLOR;
   try {
     await animateSplash(chalk, fakeStream);
+    await animateSquadEntrance(chalk, { isTTY: true, columns: 100, write: (s) => chunks.push(String(s)) }, { frameMs: 1 });
   } finally {
     if (prevCi !== undefined) process.env.CI = prevCi;
     if (prevNoColor !== undefined) process.env.NO_COLOR = prevNoColor;
   }
   const written = chunks.join('');
+  assert.match(written, /Orchestrator/);
+  assert.match(written, /Release/);
   const lines = written.split('\n').map((l) => l.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replace(/\r/g, ''));
   for (const line of lines) {
-    assert.ok(line.length <= 78, `Linha da animação excedeu 78 cols (${line.length}): "${line}"`);
+    assert.ok(line.length <= 100, `Linha da animação excedeu 100 cols (${line.length}): "${line}"`);
   }
 });

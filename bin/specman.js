@@ -6,9 +6,11 @@ import { dirname, join, resolve } from 'path';
 import chalk from 'chalk';
 import {
   clearTerminalForLogo,
+  renderArcadeHeader,
   renderLogo,
   renderFactoryLogo,
   animateSplash,
+  animateSquadEntrance,
   animateFactorySplash,
 } from '../lib/utils/banner.js';
 import { detectResumableDemand } from '../lib/commands/resume.js';
@@ -45,11 +47,17 @@ const commands = {
       const isFactory = cmdArgs.includes('--factory');
       const noAnim = cmdArgs.includes('--no-anim');
       clearTerminalForLogo();
-      console.log(isFactory ? renderFactoryLogo(chalk) : renderLogo(chalk));
-      console.log('');
-      if (!noAnim) {
-        if (isFactory) await animateFactorySplash(chalk);
-        else await animateSplash(chalk);
+      if (!noAnim && !isFactory && process.stdout.isTTY && !process.env.CI && !process.env.NO_COLOR) {
+        console.log(renderArcadeHeader(chalk));
+        console.log('');
+        await animateSplash(chalk);
+        await animateSquadEntrance(chalk);
+      } else {
+        console.log(isFactory ? renderFactoryLogo(chalk) : renderLogo(chalk));
+        console.log('');
+        if (!noAnim && isFactory) {
+          await animateFactorySplash(chalk);
+        }
       }
       console.log('');
     },

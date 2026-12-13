@@ -58,6 +58,20 @@
       "type": "integer",
       "minimum": 0
     },
+    "learn_mode": {
+      "type": "boolean"
+    },
+    "stack": {
+      "type": "string"
+    },
+    "current_lesson": {
+      "type": ["string", "null"]
+    },
+    "hint_level": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
     "gate_mode": {
       "type": "string",
       "enum": ["task", "autopilot"]

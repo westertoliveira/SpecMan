@@ -319,6 +319,12 @@ try {
       startLite.branch.startsWith('bugfix/'),
     'start classificou bugfix em trilha lite com branch GitFlow e brief.md'
   );
+
+  const startLearn = JSON.parse(runCli(saasDir, ['start', 'praticar endpoint rest', '--track', 'lite', '--learn', '--stack', 'quarkus', '--yes', '--json']));
+  check(startLearn.ok === true && startLearn.learn_mode === true && startLearn.active_agents.includes('specman-mentor'), 'start --learn inicializou modo Learn com Mentor');
+
+  const learnHint = JSON.parse(runCli(saasDir, ['learn', 'hint', '--level', '1', '--json']));
+  check(learnHint.ok === true && learnHint.max_hint_level === 1, 'learn hint --level 1 registrou dica no progress.json');
 } finally {
   rmSync(tmpFactoryRoot, { recursive: true, force: true });
 }

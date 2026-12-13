@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://spec-man.dev/schemas/learn-progress.schema.json",
+  "title": "Spec-Man Learn Progress",
+  "type": "object",
+  "required": ["demand_id", "current_lesson", "lessons"],
+  "properties": {
+    "demand_id": { "type": "string", "minLength": 1 },
+    "stack": { "type": "string" },
+    "current_lesson": { "type": ["string", "null"] },
+    "lessons": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["id", "status", "max_hint_level"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "title": { "type": "string" },
+          "concept": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["in_progress", "checkpoint_passed", "reviewed", "completed"]
+          },
+          "max_hint_level": { "type": "integer", "minimum": 0, "maximum": 3 },
+          "solution_sha256": { "type": ["string", "null"] },
+          "solution_revealed": { "type": "boolean" },
+          "solution_revealed_at": { "type": ["string", "null"] },
+          "checkpoints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["passed", "at"],
+              "properties": {
+                "command": { "type": "string" },
+                "passed": { "type": "boolean" },
+                "note": { "type": "string" },
+                "at": { "type": "string" }
+              }
+            }
+          },
+          "hint_history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["level", "at"],
+              "properties": {
+                "level": { "type": "integer", "minimum": 1, "maximum": 3 },
+                "at": { "type": "string" }
+              }
+            }
+          },
+          "started_at": { "type": "string" },
+          "completed_at": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

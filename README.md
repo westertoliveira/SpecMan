@@ -32,7 +32,7 @@
 
 *Squad multiagente guiado por especificações com **3 trilhas proporcionais ao risco** (`lite` para bugfix/ajuste em 1 task, `control` para features/risco e `factory` para produto novo com evidência), roteador `specman start` (GitFlow), enforcement determinístico no `git diff`, rastreabilidade `trace` e suporte a 14 harnesses de IA.*
 
-[![Version](https://img.shields.io/badge/version-2.7.1-00b4d8?style=flat-square)](package.json)
+[![Version](https://img.shields.io/badge/version-2.8.0-00b4d8?style=flat-square)](package.json)
 [![Node](https://img.shields.io/badge/node-%3E%3D18.20.2-22c55e?style=flat-square)](package.json)
 [![Agents](https://img.shields.io/badge/squad-20%20agentes%20%2B%20ajuda-a855f7?style=flat-square)](#o-squad-agentes-specman-)
 [![Harnesses](https://img.shields.io/badge/harnesses-14%20suportados-f59e0b?style=flat-square)](#harnesses-suportados)

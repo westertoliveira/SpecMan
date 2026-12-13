@@ -33,6 +33,7 @@ const commands = {
   trace:        () => import('../lib/commands/trace.js'),
   hooks:        () => import('../lib/commands/hooks.js'),
   intro:        () => import('../lib/commands/intro.js'),
+  learn:        () => import('../lib/commands/learn.js'),
   validate:     () => import('../lib/commands/validate.js'),
   doctor:       () => import('../lib/commands/doctor.js'),
   mcp:          () => import('../lib/commands/mcp.js'),
@@ -71,7 +72,8 @@ if (!command || command === '--help' || command === '-h') {
 
   Comandos:
     start "<demanda>"             Triagem automática (lite|control), GitFlow e criação da demanda
-                                  Opções: --track lite|control|factory | --yes | --json
+                                  Opções: --track lite|control|factory | --learn | --stack <s1> | --yes | --json
+    learn [status|hint|checkpoint|review|solution]  Modo Learn: lições guiadas, dicas (1-3) e solução lacrada
     install                       Instala o spec-man e os agentes specman-* no projeto atual
                                   Opções: --yes | --dry-run | --offline | --rollback [id] | --list-backups | --json
     mode [control|factory]        Alterna entre SpecMan (control) e SpecFactory (factory) com splash de transição

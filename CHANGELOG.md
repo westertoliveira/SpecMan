@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.8.0] — 2026-12-13 (Modo Learn & Banner Compacto)
+### Adicionado
+- **Modo Learn (`--learn`):** novo agente somente leitura `specman-mentor`, `docs/LEARN.md`, schema `schemas/learn-progress.schema.json`, templates `lesson-template.md` e `hints-template.md`.
+- **Comandos `specman learn` e `start --learn`:** `status`, `hint [--level 1|2|3]`, `checkpoint [--cmd "..."]`, `review`, `seal` e `solution` com lacre SHA-256 validado em `validate`.
+- **Banner compacto na instalação:** `install` exibe fantasminhas compactos de 2 linhas para caber sem scroll vertical.
+
 ## [2.7.1] — 2026-12-13 (Alinhamento de Documentação & Roteamento em 2 Eixos)
 ### Adicionado / Atualizado
 - **Roteamento em 2 eixos no `specman start`:** separa **quantidade de fatias** (`Planner` entra só em 2+ tasks) de **risco da fatia** (`Architect`/`Security` entram por risco mesmo em 1 task).

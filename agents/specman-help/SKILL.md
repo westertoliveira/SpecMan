@@ -6,7 +6,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: Spec-Man
-  version: "2.7.1"
+  version: "2.8.0"
   framework: Spec-Man
   role: help
 ---

@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "2.7.1"
+  version: "2.8.0"
   framework: spec-man
   role: orchestrator
 ---
@@ -83,6 +83,10 @@ Antes de seguir o pipeline, verifique se a mensagem do usuário traz um comando 
       - Apresente a proposta em 1 gate curto: `[1] Seguir em LITE (fluxo menor: brief.md + Dev + QA + Reviewer)` vs `[2] Subir para CONTROL (spec completa)`.
       - **Na trilha `lite`:** o próprio Dev preenche `_sdd/specs/<seq>-<id>/brief.md` (Delta `ADDED/MODIFIED/REMOVED` ou Bugfix em 3 seções: *Atual / Esperado / O que não pode mudar*, Decisão Técnica curta, `files_scope` e Teste de Regressão); o **Architect** só entra sob gatilho arquitetural. O **Scribber** registra 1 card no Jira/Trello (se conectado) e atualiza `_sdd/HISTORY.md` (`#001`, `#002`...). Se mexer em componente compartilhado do Design System ou fluxo crítico, escale para `control`.
       - **Regras da casa:** respeite `_sdd/constitution.md` em toda trilha. Artefato só existe se alguém usa para decidir.
+19. **`learn <demanda>` / `hint` / `checkpoint` / `review` / `solution` (Modo Learn)**
+    - Ativado por `--learn` (`state.json`: `learn_mode: true`). Combina com `lite` ou `control` (ou após `factory` via `handoff-factory.md`).
+    - **Regra absoluta:** `Backend Dev` e `Frontend Dev` ficam desativados; entra **`specman-mentor`**, que é **100% somente leitura** no código-fonte e escreve apenas em `_sdd/learn/**`. Quem digita o código é o humano.
+    - Use `npx spec-man learn status|hint|checkpoint|review|solution` para acompanhar progresso, revelar dicas (níveis 1–3) ou revelar a `solution.md` lacrada por SHA-256.
 
 ## Ao ser ativado (fluxo padrão + retomada automática)
 

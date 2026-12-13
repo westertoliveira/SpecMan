@@ -30,9 +30,9 @@
 
 **Controle Determinístico para Empresas · Camada de Idealização de Produto (Market + PO + CTO)**
 
-*Squad multiagente guiado por especificações (`requirements → UX/UI interativo → design → tasks`) com modo de controle (`control`), camada opcional de idealização (`factory`), enforcement determinístico no `git diff`, rastreabilidade `trace` e suporte a 14 harnesses de IA.*
+*Squad multiagente guiado por especificações com **3 trilhas proporcionais ao risco** (`lite` para bugfix/ajuste em 1 task, `control` para features/risco e `factory` para produto novo com evidência), roteador `specman start` (GitFlow), enforcement determinístico no `git diff`, rastreabilidade `trace` e suporte a 14 harnesses de IA.*
 
-[![Version](https://img.shields.io/badge/version-2.6.0-00b4d8?style=flat-square)](package.json)
+[![Version](https://img.shields.io/badge/version-2.7.1-00b4d8?style=flat-square)](package.json)
 [![Node](https://img.shields.io/badge/node-%3E%3D18.20.2-22c55e?style=flat-square)](package.json)
 [![Agents](https://img.shields.io/badge/squad-20%20agentes%20%2B%20ajuda-a855f7?style=flat-square)](#o-squad-agentes-specman-)
 [![Harnesses](https://img.shields.io/badge/harnesses-14%20suportados-f59e0b?style=flat-square)](#harnesses-suportados)
@@ -168,7 +168,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: westertoliveira/SpecMan@v2.6.0
+      - uses: westertoliveira/SpecMan@v2.7.0
         with:
           strict: 'true'
 ```
@@ -242,6 +242,7 @@ Todos os comandos principais suportam **`--json`** para automação e CI, e **`-
 
 | Comando | Descrição |
 | :--- | :--- |
+| `specman start "<demanda>" [--track lite\|control] [--yes]` | Roteador inteligente: classifica tipo (`bugfix`/`hotfix`/`ui_tweak`/`feature`), risco, GitFlow, cria `brief.md` (se `lite`) e registra `_sdd/HISTORY.md` |
 | `specman install [--yes] [--dry-run] [--offline] [--rollback]` | Instala com preview de diff, merge delimitado em `AGENTS.md`/`CLAUDE.md` e backup/rollback |
 | `specman mode [control\|factory]` | Consulta ou alterna entre SpecMan (`control`) e SpecFactory (`factory`) com splash de transição |
 | `specman factory "<ideia>" [--dir p] [--stack s] [--deploy d]` | Abre a camada de idealização (PO + CTO com você) em pasta isolada (`--dry-run` e `--json` suportados) |
@@ -256,7 +257,7 @@ Todos os comandos principais suportam **`--json`** para automação e CI, e **`-
 | `specman doctor [--json]` | Verifica manifesto SHA-256, JSON Schemas, modo ativo, módulos mapeados, Git e conectores |
 | `specman update [--dry-run] [--clean]` | Atualiza skills/templates, migra `sdd-*` → `specman-*` e schema preservando customizações |
 | `specman squad [--factory]` | Exibe splashscreen neon do SpecMan ou da SpecFactory |
-| `specman demo [--fast]` | Simula uma demanda completa em 6 fases (da spec ao PR #42) |
+| `specman demo [--factory] [--fast]` | Simula uma demanda completa (`control` ou `factory → control → PR`) |
 | `specman uninstall [--dry-run]` | Remove apenas arquivos intactos e o bloco delimitado do SpecMan, preservando regras da empresa |
 
 ---
@@ -265,6 +266,7 @@ Todos os comandos principais suportam **`--json`** para automação e CI, e **`-
 
 | Comando no Chat | O que faz |
 | :--- | :--- |
+| `/specman start <demanda>` | Classifica risco e fatias (`lite` 1 task vs `control` 2+ tasks/risco) e sugere branch GitFlow |
 | `/specman` | **Retoma automaticamente** demanda em andamento (ou inicia uma nova) |
 | `/specman factory <ideia>` | Abre a camada de idealização (`Você ↔ PO → gate business → Você ↔ CTO → gate cto`) e entrega para o fluxo SpecMan |
 | `/specman mode control \| factory` | Alterna entre controle direto de engenharia (`control`) e camada de idealização (`factory`) |
@@ -293,11 +295,14 @@ seu-projeto/
 │   ├── assets/ghosts/*.svg
 │   └── templates/
 └── _sdd/                         # Artefatos da especificação (versionáveis no Git)
+    ├── constitution.md           # Regras permanentes e verificáveis do projeto
+    ├── HISTORY.md                # Índice cronológico único (#001, #002, #003...)
     ├── context/project-soul.md
     ├── steering/
     │   ├── product.md · tech.md · structure.md
     │   └── modules/              # Aprendizado progressivo por módulo (ex.: orders.md, INDEX.md)
-    └── specs/<id-da-demanda>/
+    └── specs/<seq>-<id>/
+        ├── brief.md              # (Trilha LITE — 1 arquivo único: Delta/Bugfix + files_scope)
         ├── idea.md               # (SpecFactory)
         ├── evidence.md           # (SpecFactory — Market, obrigatório antes do gate business)
         ├── business-case.md      # (SpecFactory — Product Owner)
@@ -335,7 +340,7 @@ Claude Code · Antigravity · Codex · OpenCode · Gemini CLI · Cursor · Winds
 
 ```bash
 npm ci
-npm test              # verify-invocation + 28 testes unitários + 6 evals + E2E CLI
+npm test              # verify-invocation + 31 testes unitários + 6 evals + E2E CLI
 npm pack --dry-run
 ```
 

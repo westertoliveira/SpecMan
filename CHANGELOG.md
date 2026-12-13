@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.7.1] — 2026-12-13 (Alinhamento de Documentação & Roteamento em 2 Eixos)
+### Adicionado / Atualizado
+- **Roteamento em 2 eixos no `specman start`:** separa **quantidade de fatias** (`Planner` entra só em 2+ tasks) de **risco da fatia** (`Architect`/`Security` entram por risco mesmo em 1 task).
+- **Documentação alinhada à v2.7:** `README.md`, `docs/CLI_REFERENCE.md`, `docs/WORKFLOW.md`, `docs/AGENTS.md`, `docs/CONTROL.md` e `examples/orders-mvp/README.md` atualizados com `start`, `lite` (`brief.md`), `_sdd/HISTORY.md`, `_sdd/constitution.md`, nomes de agentes por papel em inglês, gate `policy` e Action em `@v2.7.0`.
+
 ## [2.7.0] — 2026-12-13 (Trilhas Proporcionais & Roteador `start`)
 ### Adicionado
 - **Roteador `specman start "<demanda>"`:** classifica tipo (`bugfix`, `hotfix`, `ui_tweak`, `refactor`, `feature`), gatilhos de risco e sugere branch GitFlow (`feature/...`, `bugfix/...`, `hotfix/...`) com gate curto de confirmação (`lite` vs `control`). Nunca propõe `factory` automaticamente.

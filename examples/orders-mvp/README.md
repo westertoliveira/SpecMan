@@ -1,7 +1,7 @@
 # Exemplo Ilustrativo — `orders-mvp` (Agnóstico de Stack)
 
 > [!NOTE]
-> Este diretório é um **exemplo ilustrativo de referência** do fluxo completo do **SpecMan v2.6**, da idealização com evidência (`factory`) até a execução controlada (`control`) e rastreabilidade `trace`. Os números abaixo representam um cenário simulado para demonstrar o formato dos artefatos.
+> Este diretório é um **exemplo ilustrativo de referência** da camada **`factory → control`** (idealização com evidência, gates SHA-256, `handoff-factory.md` e rastreabilidade `trace`). Os números abaixo representam um cenário simulado para demonstrar o formato dos artefatos.
 
 ## Métricas Ilustrativas de Referência
 | Indicador | Valor |

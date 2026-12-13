@@ -1,6 +1,6 @@
 {
   "name": "spec-man",
-  "version": "2.7.0",
+  "version": "2.7.1",
   "description": "Multi-agent Specification-Driven Development (SDD) CLI with deterministic diff enforcement, unforgeable human gates, traceable factory ideation, and 14 AI harnesses",
   "bin": {
     "specman": "bin/specman.js",

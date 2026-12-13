@@ -1,4 +1,4 @@
-# Referência Completa — CLI, Chat & Configuração (`v2.5.0`)
+# Referência Completa — CLI, Chat & Configuração (`v2.7.1`)
 
 ---
 
@@ -6,8 +6,27 @@
 
 Todos os comandos principais suportam **`--json`** (saída estruturada para CI/automação) e **`--no-anim`** (além de desativar animações automaticamente fora de TTY, em `CI` ou com `NO_COLOR`).
 
+### `start "<demanda>"`
+Roteador inteligente de entrada: classifica o **tipo** (`bugfix`, `hotfix`, `ui_tweak`, `refactor`, `feature`), analisa **2 eixos independentes** (quantidade de fatias para o `Planner` + gatilhos de risco para `Architect`/`Security`), sugere a branch no padrão **GitFlow** (`feature/...`, `bugfix/...` em `develop`; `hotfix/...` em `main`/`master`), cria `_sdd/specs/<seq>-<id>/brief.md` (se `lite`) e registra a demanda no histórico cronológico `_sdd/HISTORY.md` (`#001`, `#002`...).
+
+> **Regra explícita:** `start` **nunca** propõe `factory` automaticamente — ele roteia apenas entre `lite` e `control`. A trilha `factory` só entra quando explicitamente invocada.
+
+```bash
+npx spec-man start "trocar cor do botão salvar na tela de perfil"
+npx spec-man start "corrigir typo no rodapé" --yes --json
+npx spec-man start "criar checkout PIX" --track control
+```
+
+| Flag | Efeito |
+| :--- | :--- |
+| `--track <lite\|control\|factory>` | Força a trilha desejada sem prompt interativo |
+| `--yes` / `-y` | Aceita automaticamente a trilha recomendada e inicializa |
+| `--json` | Emite resultado estruturado (`seq`, `track`, `slice_scope`, `needs_planner`, `branch`, `active_agents`) |
+
+---
+
 ### `install`
-Instala o Spec-Man no projeto atual (`.specman/`, `_sdd/specs/`, skills `specman-*` nos harnesses escolhidos e blocos delimitados `<!-- spec-man:start/end -->` em `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` etc.). Cria backup automático em `.specman/.backups/` antes de gravar.
+Instala o Spec-Man no projeto atual (`.specman/`, `_sdd/constitution.md`, `_sdd/specs/`, skills `specman-*` nos harnesses escolhidos e blocos delimitados `<!-- spec-man:start/end -->` em `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` etc.). Cria backup automático em `.specman/.backups/` antes de gravar.
 
 ```bash
 npx spec-man install --dry-run
@@ -32,13 +51,7 @@ npx spec-man install --rollback [backup-id]
 ### `mode [control | factory]`
 Consulta ou alterna o modo operacional com splash animada de transição:
 - **`control` (padrão):** controle rigoroso de engenharia (empresa e manutenção). Sempre permitido.
-- **`factory` (SpecFactory):** ativa a camada superior de idealização interativa (**Você ↔ PO (`business`) → Você ↔ CTO (`cto`)**) que entrega o produto validado direto para o fluxo normal do SpecMan. Bloqueável em repos corporativos via `mode.allow_factory_mode = false`.
-
-```bash
-npx spec-man mode
-npx spec-man mode factory
-npx spec-man mode control
-```
+- **`factory` (SpecFactory):** ativa a camada superior de idealização interativa (**Market + Product Owner (`evidence.md` + `business-case.md` → `gate approve business`) → CTO (`cto-blueprint.md` → `gate approve cto`) → `handoff-factory.md`**) que entrega o MVP validado direto para o fluxo `control`. Bloqueável em repos corporativos via `mode.allow_factory_mode = false`.
 
 ---
 
@@ -46,92 +59,51 @@ npx spec-man mode control
 Inicializa uma nova pasta isolada (ou diretório vazio) na camada superior de idealização (**SpecFactory**), criando `idea.md`, `factory-run.json` e exibindo a splash exclusiva da SpecFactory. Bloqueia por padrão se o diretório já contiver código-fonte (exige `--dir <nova-pasta>` ou `--allow-existing`).
 
 ```bash
-npx spec-man factory "SaaS de agendamentos para clínicas" --dir ./odonto-saas --stack spring-react --deploy docker
+npx spec-man factory "SaaS de agendamentos para clínicas" --dir ./clinica-saas
 npx spec-man factory "Ideia teste" --dir ./teste-saas --dry-run --json
 ```
 
 ---
 
-### `resume [--json]`
-Detecta automaticamente demanda em andamento (`state.json` ou escaneando `_sdd/specs/` no disco), identifica o estágio físico real (`business`, `business_approval`, `cto`, `cto_approval`, `requirements`, `design`, `tasks`, `execution`, `verify`, `done`) e mostra a próxima ação.
-
----
-
-### `connect <provider>`
-Conecta ferramentas de **Backlog** (`jira`, `trello`, `linear`, `github`) ou **Design Visual** (`penpot`, `pendev`/`pencil`, `figcraft`, `stitch`, `figma`) em 1 passo: configura MCP nos harnesses instalados, gera `.specman/mcp.env.example` e valida autenticação local.
+### `resume`, `connect`, `trace`, `hooks`, `modules`, `intro`
 
 ```bash
-npx spec-man connect jira
-npx spec-man connect penpot
-npx spec-man connect figcraft
-npx spec-man connect pendev
+npx spec-man resume [--json]                 # Detecta demanda ativa e próximo passo
+npx spec-man connect <provider> [--json]    # jira | trello | linear | github | penpot | pendev | figcraft | stitch | figma
+npx spec-man trace [--strict] [--json]      # Gera e valida matriz REQ → AC → Task → Commit → Gate
+npx spec-man hooks [install|uninstall|status] [--json]
+npx spec-man modules [--json]               # Lista módulos escavados e detecta defasagem por commit
+npx spec-man intro [on|off|status] [--factory|--control]
 ```
-
----
-
-### `trace [--strict] [--no-write] [--json]`
-Gera e valida deterministicamente a matriz de rastreabilidade `REQ → AC → Task → Commit → Gate` em `_sdd/specs/<id>/traceability.json` e `traceability.md`.
-
----
-
-### `hooks [install | uninstall | status] [--json]`
-Instala ou remove um bloco delimitado (`# spec-man:start ... # spec-man:end`) em `.git/hooks/pre-push` executando `npx spec-man validate --diff` antes do `git push`, preservando hooks pré-existentes.
-
----
-
-### `modules [--json]`
-Lista todos os módulos documentados progressivamente em `_sdd/steering/modules/*.md` e usa `git log <last_excavated_commit>..HEAD -- <paths>` para apontar quais ficaram desatualizados em projetos grandes.
 
 ---
 
 ### `gate [task | autopilot]` e `gate approve|reject|waive <gate>`
-Consulta/altera o ritmo humano ou registra aprovação auditável em `_sdd/specs/<id>/gates-log.jsonl` (validado contra `schemas/gates-log.schema.json`).
+Consulta/altera o ritmo humano ou registra aprovação auditável em `_sdd/specs/<id>/gates-log.jsonl` (cadeia SHA-256 + `artifact_sha256` + `git_user`). Gates humanos (`business`, `cto`, `design`, `policy`) exigem terminal interativo real e confirmação digitada (`APROVAR <GATE>`).
 
-```bash
-npx spec-man gate task
-npx spec-man gate autopilot
-npx spec-man gate approve business --note "ICP e pricing validados"
-npx spec-man gate approve cto --note "Stack Spring + React aprovada"
-npx spec-man gate approve db_migration --scope src/main/resources/db/migration/V2__idx.sql --note "Revisado com DBA"
-npx spec-man gate approve dependency_approval --scope spring-boot-starter-data-redis --note "Cache aprovado"
-```
-
-Gates suportados: `business`, `cto`, `requirements`, `design`, `plan`, `task`, `db_migration`, `dependency_approval`, `delete_test`, `diff_budget`, `pr_merge`, `rollback`.
+Gates suportados: `business`, `cto`, `requirements`, `design`, `plan`, `task`, `db_migration`, `dependency_approval`, `delete_test`, `diff_budget`, `policy`, `pr_merge`, `rollback`.
 
 ---
 
-### `validate [--phase <fase>] [--diff] [--base <ref>] [--task <Txx>] [--strict] [--json]`
-Executa validação determinística de JSON Schemas (`state.json`, `config.toml`, `backlog.json`, `gates-log.jsonl`, `factory-run.json`), fases (`business`, `cto`, `requirements`, `design`, `tasks`, `release`) e enforcement real sobre o `git diff`.
+### `validate [--phase <fase>] [--track <trilha>] [--diff] [--base <ref>] [--task <Txx>] [--strict] [--json]`
+Executa validação determinística de JSON Schemas (`state.json`, `config.toml`, `backlog.json`, `gates-log.jsonl`, `factory-run.json`), `_sdd/constitution.md`, fases (`business`, `cto`, `requirements`, `design`, `tasks`, `release`), **trilha `lite` (`brief.md`)** e enforcement real sobre o `git diff`.
 
-```bash
-npx spec-man validate --phase business
-npx spec-man validate --phase cto
-npx spec-man validate --phase requirements --strict
-npx spec-man validate --diff --base origin/main --json
-npx spec-man validate --diff --task T01
-```
-
-Checks bloqueantes no `--diff`:
-- Arquivo alterado fora do `files_scope` planejado.
-- Segredos no diff (chaves AWS, GitHub, Slack, Stripe, Google, Private Keys, credenciais hardcoded) e arquivos sensíveis (`.env`, `*.pem`, `*.key`, `id_rsa`).
-- Migrations sem gate `db_migration` aprovado em `gates-log.jsonl`.
-- Novas dependências (`package.json`, `pom.xml`, `build.gradle*`, `pyproject.toml`, `requirements.txt`, `go.mod`, `Cargo.toml`) sem `dependency_approval`.
-- Diff acima de `max_diff_files` / `max_diff_lines`.
-- Arquivos de teste apagados sem gate `delete_test`.
+- **Auto-escalonamento determinístico (`lite → control`):** na trilha `lite`, se o diff exceder `[lite].max_files` (`5`) ou `[lite].max_diff_lines` (`250`), tocar em `[lite].critical_path_patterns` (`auth`, `payment`, `billing`, `migrations`, `design-system`, `tokens.*`), adicionar dependência ou alterar fora de `files_scope`, o `validate --diff` bloqueia e exige escalonar para `control`.
+- **Checks bloqueantes no `--diff`:** arquivo fora de `files_scope`, segredos/arquivos sensíveis, migrations sem gate `db_migration`, novas dependências sem `dependency_approval`, alteração em arquivos protegidos (`.specman/config.toml`, `action.yml`, `schemas/**`, `.github/workflows/**`, `CODEOWNERS`) sem gate `policy`, diff acima do teto e testes apagados sem `delete_test`.
 
 ---
 
 ### `status`, `doctor`, `mcp`, `add-engine`, `update`, `uninstall`, `squad` e `demo`
 
 ```bash
-npx spec-man status [agente] [--json]       # Report do Arquiteto ou de um agente (aceita aliases legados sdd-*)
+npx spec-man status [agente] [--json]       # Report do Architect ou de um agente
 npx spec-man doctor [--json]                # Integridade SHA-256, schemas, modo, módulos, Git, conectores
 npx spec-man mcp [list|add <ids>]           # Catálogo e instalação de MCPs
 npx spec-man add-engine <harness>           # Adiciona suporte a outro harness
-npx spec-man update [--dry-run] [--clean]   # Atualiza skills/templates e migra sdd-* → specman-* preservando edições
+npx spec-man update [--dry-run] [--clean]   # Atualiza skills/templates preservando customizações
 npx spec-man uninstall [--dry-run] [--yes]  # Remove arquivos intactos e apenas o bloco delimitado do SpecMan
-npx spec-man squad [--factory]              # Splash arcade neon do SpecMan ou da SpecFactory
-npx spec-man demo [--fast]                  # Simulação completa em 6 fases
+npx spec-man squad [--factory] [--no-anim]  # Galeria dos 20 agentes em duas camadas
+npx spec-man demo [--factory] [--fast]      # Simulação completa (Control ou Factory → SpecMan)
 ```
 
 ---
@@ -156,6 +128,23 @@ block_deleted_tests = true
 max_diff_files = 25
 max_diff_lines = 1200
 
+[lite]
+max_files = 5
+max_diff_lines = 250
+critical_path_patterns = [
+  "**/auth/**",
+  "**/payment*/**",
+  "**/billing/**",
+  "**/migration*/**",
+  "**/prisma/migrations/**",
+  "**/design-system/**",
+  "**/tokens.*"
+]
+
+[git]
+branch_strategy = "story"           # "story" | "epic" | "current"
+atomic_commits = true
+
 [scribber]
 provider = "auto"                   # "auto" | "jira" | "trello" | "github" | "linear" | "local"
 ```
@@ -166,11 +155,12 @@ provider = "auto"                   # "auto" | "jira" | "trello" | "github" | "l
 
 | Comando | Uso |
 | :--- | :--- |
+| `/specman start <demanda>` | Classifica tipo, risco, 2 eixos (`lite` vs `control`) e sugere branch GitFlow |
 | `/specman` | Retoma automaticamente demanda em andamento ou inicia uma nova |
-| `/specman factory <ideia>` | Abre a Mesa de Idealização (`PO → gate business → CTO → gate cto`) e faz handoff para o SpecMan |
+| `/specman factory <ideia>` | Abre a Mesa de Idealização (`Market + Product Owner → gate business → CTO → gate cto → handoff-factory.md`) |
 | `/specman mode control \| factory` | Alterna entre controle direto (`control`) e idealização de produto (`factory`) |
-| `/specman connect <provider>` | Conecta Jira, Trello, Linear ou GitHub em 1 passo |
-| `/specman status [agente]` | Report executivo do Arquiteto (ou de um agente) com árvore e diff |
+| `/specman connect <provider>` | Conecta Jira, Trello, Linear, GitHub ou MCP visual em 1 passo |
+| `/specman status [agente]` | Report executivo do Architect (ou de um agente) com árvore e diff |
 | `/specman gate task \| autopilot` | Troca o ritmo sem sair da conversa |
 | `/specman investigate <fluxo>` | Investigação 100% somente leitura |
 | `/specman refactor <alvo>` | Refatoração segura com baseline, invariantes, QA e review |

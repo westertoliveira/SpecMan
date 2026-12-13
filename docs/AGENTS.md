@@ -1,6 +1,6 @@
-# Guia Completo dos Agentes — Spec-Man
+# Guia Completo dos Agentes — Spec-Man & SpecFactory
 
-O **Spec-Man** organiza 14 especialistas com papéis claros, limites rígidos de escrita e handoffs humanos. Cada agente possui uma identidade visual neon (`18×18` em `.specman/assets/ghosts/`) para facilitar a leitura no chat e no terminal.
+O **Spec-Man** organiza **20 agentes + Guia de Ajuda** (`21` skills) com papéis em inglês padronizados, limites rígidos de escrita e ativação proporcional à trilha (`lite`, `control` ou `factory`).
 
 ---
 
@@ -8,118 +8,80 @@ O **Spec-Man** organiza 14 especialistas com papéis claros, limites rígidos de
 
 ```mermaid
 flowchart TD
-    Mark["Mark · Orquestrador"] --> Alan["Alan · Escavador"]
-    Mark --> Martin["Martin · Arquiteto"]
-    Mark --> Elon["Elon · Planner"]
-    Mark --> Grace["Grace · Scribber"]
-    Mark --> Linus["Linus · Coordenador"]
+    Market["Market · Challenger"] --> PO["Product Owner · SaaS"]
+    PO --> CTO["CTO · Tech/Infra"]
+    CTO -->|"handoff-factory.md"| Orch["Orchestrator · SpecMan Core"]
 
-    Linus --> Steve["Steve · UX Design"]
-    Linus --> Dieter["Dieter · UI Design"]
-    Linus --> Larry["Larry · DB Specialist"]
-    Linus --> Bob["Bob · Backend"]
-    Linus --> Dan["Dan · Frontend"]
+    Orch --> Det["Detective · Discovery"]
+    Orch --> Arch["Architect · Specs & Design"]
+    Orch --> Plan["Planner · Tasks & Scope"]
+    Orch --> Scrib["Scribber · Tracker & HISTORY"]
+    Orch --> TL["Tech Lead · Waves & Gate"]
 
-    Steve --> Dieter --> Dan
-    Larry --> Bob --> Dan
+    TL --> UX["UX Design"]
+    TL --> UI["UI Design"]
+    TL --> DB["DB Specialist"]
+    TL --> BE["Backend Dev"]
+    TL --> FE["Frontend Dev"]
+    TL --> Sec["Security · AppSec/LGPD"]
+    TL --> Dbg["Debugger · Root Cause"]
 
-    Linus --> James["James · CI / Jenkins"]
-    James --> Margaret["Margaret · QA"]
-    Margaret --> Guido["Guido · Reviewer"]
-    Guido --> Mark
+    UX --> UI --> FE
+    DB --> BE --> FE
+
+    TL --> CI["CI / Pipeline"]
+    CI --> QA["QA Engineer"]
+    QA --> Rev["Reviewer · Audit & PR"]
+    Rev --> Orch
+    Orch --> Rel["Release · DevOps/MVP"]
 ```
+
+---
+
+## Camada SpecFactory (4 Agentes — Idealização & Empacotamento)
+
+- **`specman-market` (Market · Challenger):** obrigatório na fase `business`; coleta dor observada, entrevistas, fontes externas, concorrentes e critério de matar/pivotar em `evidence.md`.
+- **`specman-po-product` (Product Owner · Product / SaaS):** conduz entrevista de ICP, monetização, pricing e recorte MVP em `business-case.md` (só fecha após `evidence.md` válido).
+- **`specman-cto` (CTO · Tech / Infra):** discute stack, multi-tenant, billing, LGPD e custo em `cto-blueprint.md`, gerando `handoff-factory.md`.
+- **`specman-release` (Release · DevOps / MVP):** Dockerfile, CI/CD, `.env.example`, `RUNBOOK.md` e smoke test `/health` (`release-report.md`).
 
 ---
 
 ## Núcleo de Coordenação & Planejamento
 
-### <img src="../assets/ghosts/mark.svg" width="20" height="20" alt="Mark"> Mark · Orquestrador (`#00b4d8`)
-- **Skill:** `agents/specman/SKILL.md` *(única skill model-invoked)*
-- **Quando atua:** Ponto de entrada (`/specman`), retomada de demanda, controle de gates (`task` / `autopilot`) e autorização final de push/PR.
-- **Limites:** Coordena o squad e atualiza `.specman/state.json` e `_sdd/specs/<id>/handoff.md`. Nunca aprova PR próprio nem faz merge.
-- **Comandos:** `/specman`, `/specman gate task|autopilot`, `/specman pause|resume`, `/specman pr-status`.
-
-### <img src="../assets/ghosts/alan.svg" width="20" height="20" alt="Alan"> Alan · Escavador (`#38bdf8`)
-- **Skill:** `agents/specman-escavador/SKILL.md`
-- **Quando atua:** Fase 0 (primeiro contato com o repo), `/specman sync` e `/specman investigate`.
-- **Limites:** **100% somente leitura** no código-fonte. Escreve apenas em `_sdd/context/project-soul.md`, `project-profile.json` e `_sdd/steering/{product,tech,structure,modules/*}.md`.
-- **Entrega:** *Alma do Projeto*, stack real, comandos oficiais e invariantes de negócio que não podem quebrar.
-
-### <img src="../assets/ghosts/martin.svg" width="20" height="20" alt="Martin"> Martin · Arquiteto (`#a855f7`)
-- **Skill:** `agents/specman-arquiteto/SKILL.md`
-- **Quando atua:** Fase 1 (`requirements.md`), Fase 2 (`design.md`), `/specman status` (report executivo) e `/specman refactor`.
-- **Limites:** Somente leitura no código-fonte. Escreve em `_sdd/specs/<id>/requirements.md` e `design.md`.
-- **Entrega:** Requisitos verificáveis (`REQ-xx` / `AC-xx.y` em EARS), diagrama Mermaid, estrutura de pastas, contratos de API e ADRs.
-
-### <img src="../assets/ghosts/elon.svg" width="20" height="20" alt="Elon"> Elon · Planner (`#f59e0b`)
-- **Skill:** `agents/specman-planner/SKILL.md`
-- **Quando atua:** Fase 3 (após `design.md`).
-- **Limites:** Somente leitura no código-fonte. Escreve em `_sdd/specs/<id>/tasks.md` e `backlog.json`.
-- **Entrega:** Plano hierárquico **`Épico → História → Task → Subtask`** com `depends_on`, `files_scope`, `spec_refs` e granularidade vertical enxuta (ex.: Task `CRUD de Produtos` → Subtasks `getAll`, `getById`, `insert`, `update`, `delete`).
-
-### <img src="../assets/ghosts/grace.svg" width="20" height="20" alt="Grace"> Grace · Scribber (`#ec4899`)
-- **Skill:** `agents/specman-scribber/SKILL.md`
-- **Quando atua:** Após aprovação do plano, após cada task concluída e no fechamento do PR.
-- **Limites:** Nunca altera código-fonte. Escreve em `_sdd/specs/<id>/board.md` e sincroniza trackers externos (Jira, Trello, GitHub Issues/Projects, Linear) apenas com autorização.
-- **Entrega:** Board sincronizado, cards atribuídos ao dono do projeto e release notes.
-
-### <img src="../assets/ghosts/linus.svg" width="20" height="20" alt="Linus"> Linus · Coordenador (`#ef4444`)
-- **Skill:** `agents/specman-techlead/SKILL.md`
-- **Quando atua:** Fase 4 (execução em ondas).
-- **Limites:** Garante isolamento de `files_scope` entre especialistas, cria branch conforme estratégia Git (`story`/`epic`/`current`) e marca `[x]` em `tasks.md` após o handoff de cada dev.
+- **`specman` (Orchestrator · SpecMan Core):** *(única skill model-invoked)* ponto de entrada (`/specman`), triagem `lite`/`control`, auto-retomada, gates e autorização final de PR. Nunca aprova PR próprio nem faz merge.
+- **`specman-escavador` (Detective · Discovery):** **100% somente leitura** no código-fonte; extrai *Alma do Projeto*, steering, módulos progressivos (`_sdd/steering/modules/`) e `/specman investigate`.
+- **`specman-arquiteto` (Architect · Specs & Design):** `requirements.md` (EARS + `Origem:`), `design.md` (Mermaid + contratos), `/specman status` e `/specman refactor`. Entra no `lite` apenas sob gatilho arquitetural.
+- **`specman-planner` (Planner · Tasks & Scope):** fatia demandas de 2+ tasks em `Épico → História → Task → Subtask` (`tasks.md` + `backlog.json`). Não roda em demandas `lite` de 1 task.
+- **`specman-scribber` (Scribber · Tracker Sync):** atualiza `_sdd/HISTORY.md` (`#001`, `#002`...), `board.md` e sincroniza Jira, Trello, GitHub ou Linear (inclusive no `lite`, sem precisar do `Planner`).
+- **`specman-techlead` (Tech Lead · Waves & Gate):** orquestra ondas paralelas sem conflito de `files_scope` no `control`.
 
 ---
 
-## Especialistas de Construção (Ondas)
+## Especialistas de Construção & Risco
 
-### <img src="../assets/ghosts/steve.svg" width="20" height="20" alt="Steve"> Steve · UX Design (`#14b8a6`)
-- **Skill:** `agents/specman-ux-design/SKILL.md`
-- **Entrega:** Jornadas, fluxos de usuário, wireframes e mapeamento dos 4 estados obrigatórios (`Sucesso`, `Carregando`, `Vazio`, `Erro`).
-
-### <img src="../assets/ghosts/dieter.svg" width="20" height="20" alt="Dieter"> Dieter · UI Design (`#f43f5e`)
-- **Skill:** `agents/specman-ui-design/SKILL.md`
-- **Entrega:** Design System (`_sdd/design-system/design-system.md` + `tokens.json`) e protótipo HTML responsivo interativo para validação visual antes do código.
-
-### <img src="../assets/ghosts/larry.svg" width="20" height="20" alt="Larry"> Larry · DB Specialist (`#eab308`)
-- **Skill:** `agents/specman-db-specialist/SKILL.md`
-- **Entrega:** Modelagem, migrations reversíveis (`up`/`down`), índices, constraints de integridade e testes de schema. Aciona trava de segurança se `critical_schema_change: true`.
-
-### <img src="../assets/ghosts/bob.svg" width="20" height="20" alt="Bob"> Bob · Dev Senior Backend (`#22c55e`)
-- **Skill:** `agents/specman-dev-senior-backend/SKILL.md`
-- **Entrega:** Endpoints, regras de negócio, validações, segurança (HMAC, auth, idempotência) e testes unitários/integração dentro do `files_scope` da task.
-
-### <img src="../assets/ghosts/dan.svg" width="20" height="20" alt="Dan"> Dan · Dev Senior Frontend (`#3b82f6`)
-- **Skill:** `agents/specman-dev-senior-frontend/SKILL.md`
-- **Entrega:** Componentes, telas responsivas, acessibilidade (a11y), integração com APIs, showroom dev-only do Design System e testes E2E.
+- **`specman-ux-design` (UX Design):** jornadas, fluxos, wireframes e 4 estados (`Sucesso`, `Carregando`, `Vazio`, `Erro`).
+- **`specman-ui-design` (UI Design):** Design System, tokens reais, protótipo HTML multi-tela e MCPs (Penpot, Pen.dev, FigCraft, Stitch, Figma).
+- **`specman-db-specialist` (DB Specialist):** modelagem, migrations reversíveis (`up`/`down`), índices e trava de segurança (`critical_schema_change`).
+- **`specman-dev-senior-backend` (Backend Dev):** endpoints, regras de negócio, idempotência e testes no `files_scope`.
+- **`specman-dev-senior-frontend` (Frontend Dev):** componentes, telas, acessibilidade (a11y) e testes E2E no `files_scope`.
+- **`specman-security` (Security · AppSec / LGPD):** Threat Model leve (STRIDE) e auditoria OWASP/IDOR sob gatilho de risco.
+- **`specman-debugger` (Debugger · Root Cause):** depuração científica de causa raiz e teste de regressão obrigatório antes do fix.
 
 ---
 
 ## Verificação Independente & Qualidade
 
-### <img src="../assets/ghosts/james.svg" width="20" height="20" alt="James"> James · CI / Jenkins (`#84cc16`)
-- **Skill:** `agents/specman-ci/SKILL.md`
-- **Entrega:** Execução real de `lint`, `typecheck`, `build`, testes e Jenkins local (quando configurado), registrando evidências em `_sdd/specs/<id>/ci-report.md`.
-
-### <img src="../assets/ghosts/margaret.svg" width="20" height="20" alt="Margaret"> Margaret · QA Independente (`#fb923c`)
-- **Skill:** `agents/specman-qa/SKILL.md`
-- **Entrega:** Matriz `REQ / AC → Evidência` em `_sdd/specs/<id>/qa-report.md`, validação de casos de borda, regressão e segurança (só roda após CI verde).
-
-### <img src="../assets/ghosts/guido.svg" width="20" height="20" alt="Guido"> Guido · Reviewer Senior (`#c084fc`)
-- **Skill:** `agents/specman-reviewer/SKILL.md`
-- **Entrega:** Auditoria final cruzando `requirements.md` + `design.md` + `tasks.md` + diff + CI/QA em `_sdd/specs/<id>/reviews/<scope>-review.md`, emitindo parecer técnico objetivo para a revisão humana do PR.
+- **`specman-ci` (CI / Pipeline):** executa `lint`, `typecheck`, `build` e testes registrando `ci-report.md`.
+- **`specman-qa` (QA Engineer):** valida `AC-xx.y`, casos de borda, regressão e checklist UI em `qa-report.md`.
+- **`specman-reviewer` (Reviewer):** auditoria independente cruzando spec/brief, diff, testes e rastreabilidade antes do PR humano.
 
 ---
 
 ## Consultando um Agente Específico
 
 ```bash
-# No terminal (CLI)
-npx spec-man status            # Report completo do Arquiteto (Martin) + árvore + diff
-npx spec-man status bob        # Tasks, subtasks, entregas e diff do Bob (Backend)
-npx spec-man status qa         # Report focado na Margaret (QA)
-
-# No chat da IA
-/specman status                # Report executivo do Martin com árvore e diff
-/specman status dan            # Status específico do Dan (Frontend)
-/specman larry                 # Delegação direta para o Larry (DB Specialist)
+npx spec-man status                   # Report completo do Architect + árvore + diff
+npx spec-man status backend-developer # Tasks, subtasks e diff do Backend Dev (aceita alias "bob")
+npx spec-man status qa                # Report focado no QA Engineer
 ```

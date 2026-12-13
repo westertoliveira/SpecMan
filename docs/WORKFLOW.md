@@ -1,80 +1,50 @@
-# Guia Detalhado do Fluxo Spec-Man
+# Guia Detalhado do Fluxo Spec-Man (`v2.7.1`)
 
-Este guia detalha como o **Spec-Man** conduz uma demanda real da descoberta inicial até a abertura do Pull Request, mantendo rastreabilidade, diffs curtos e controle humano em cada decisão importante.
+O **Spec-Man** usa **burocracia proporcional ao risco**, mantendo o mesmo núcleo determinístico (`validate --diff`, `files_scope`, CI, QA e Reviewer) em **3 trilhas**: **`lite`**, **`control`** e **`factory`**.
 
 ---
 
-## 1. Anatomia das Fases
+## 1. Roteamento por 2 Eixos (`specman start`)
 
-> **Camada Opcional de Idealização (`mode: factory`):** antes da Fase 1 de engenharia, você pode ativar `npx spec-man mode factory` ou `npx spec-man factory "<ideia>"` para conduzir rodadas de entrevista com **PO (`specman-po-product` → `business-case.md` + `gate approve business`)** e discussão técnica com **CTO (`specman-cto` → `cto-blueprint.md` + `gate approve cto`)**. Assim que o produto é aprovado, o fluxo entra normalmente nas 6 fases abaixo!
+Ao iniciar uma demanda (`npx spec-man start "<demanda>"` ou `/specman start`), o roteador avalia dois eixos independentes (e **nunca** propõe `factory` automaticamente):
+
+1. **Eixo 1 — Quantidade de fatias (define se precisa `Planner`):**
+   - **Subtask:** passo interno de execução dentro do `brief.md` (feito pelo Dev; não gera PR sozinha).
+   - **1 Task (`lite`):** cabe num PR só revisável, tem 1 critério de pronto testável, 1 `files_scope` e pode ser revertida num PR só → **sem `Planner`**.
+   - **2+ Tasks (`control` + `Planner`):** precisa de múltiplas fatias com dependência/coordenação (ex.: endpoint + tela + migration) → **`Planner` entra para fatiar e ordenar ondas**.
+2. **Eixo 2 — Risco da fatia (define se entram `Architect` / `Security` / `DB`):**
+   - **1 Task só, mas arriscada** (ex.: regra de juros num arquivo só, auth, pagamento, PII, componente compartilhado do Design System): **não precisa `Planner`** (não há o que fatiar), mas **sobe para `control`** com `Architect` / `Security`.
+
+> **Regra prática de UI:** mexeu numa tela isolada (ex.: trocar botão de lugar/cor usando token existente) → **`lite`**. Mexeu no componente compartilhado que todas as telas usam (`design-system/`, `tokens.*`) ou no fluxo crítico (pagar/excluir/confirmar) → **`control`**.
+
+---
+
+## 2. Trilha `lite` (Demandas Pequenas — Minutos até o PR)
+
+- **Artefato único:** `_sdd/specs/<seq>-<id>/brief.md` (contendo Delta `ADDED/MODIFIED/REMOVED` ou Bugfix em 3 seções: *Atual / Esperado / O que não pode mudar*, Decisão Técnica curta sem Architect por padrão, `files_scope` e Teste de Regressão).
+- **Squad enxuto:** `Backend Dev` ou `Frontend Dev` + `QA Engineer` + `CI / Pipeline` + `Reviewer` + `Scribber` (cadastra 1 card no Jira/Trello se conectado e atualiza `_sdd/HISTORY.md` `#001`, `#002`...).
+- **Auto-escalonamento determinístico:** se `validate --diff` detectar mais de `5` arquivos, `> 250` linhas, caminho crítico/compartilhado (`auth`, `payment`, `migrations`, `design-system`, `tokens.*`) ou nova dependência, bloqueia e exige subir para `control`.
+
+---
+
+## 3. Trilha `control` & Camada `factory`
 
 | Fase | Agentes | Artefatos Gerados | Limite de Escrita |
 | :--- | :--- | :--- | :--- |
-| **0. Idealização *(opt-in)*** | PO (`specman-po-product`), CTO (`specman-cto`) | `business-case.md`, `cto-blueprint.md` + gates `business`/`cto` | Somente `_sdd/` |
-| **1. Descoberta & Módulo** | Alan, James, Margaret | `project-soul.md`, `_sdd/steering/{product,tech,structure}.md` e `modules/<mod>.md` | Somente `_sdd/` e `.specman/` |
-| **2. Especificação** | Martin (e Steve se houver UX) | `_sdd/specs/<id>/requirements.md`, `design.md` | Somente `_sdd/` |
-| **3. Planejamento** | Elon, Grace (+ `connect` Jira/Trello) | `_sdd/specs/<id>/tasks.md`, `backlog.json`, `board.md` | Somente `_sdd/` |
-| **4. Execução** | Linus + Steve, Dieter, Larry, Bob, Dan | Código-fonte + testes no `files_scope` da task | Branch da história (`feat/Hxx-slug`) |
-| **5. Verificação & Enforcement** | James (CI) → Margaret (QA) → `validate --diff` → Guido (Review) | `ci-report.md`, `qa-report.md`, `reviews/<scope>-review.md` | Testes/relatórios |
-| **6. Entrega** | Grace, Mark *(+ `specman-release` opcional)* | `board.md`, release notes, PR aberto (ou `Dockerfile` + smoke test) | Push/PR **apenas com autorização** |
+| **0. Idealização *(opt-in: `factory`)*** | `Market` (obrigatório), `Product Owner`, `CTO` | `evidence.md`, `business-case.md`, `cto-blueprint.md`, `handoff-factory.md` + gates `business`/`cto` | Somente `_sdd/` |
+| **1. Descoberta & Módulo** | `Detective`, `CI / Pipeline`, `QA Engineer` | `project-soul.md`, `_sdd/steering/{product,tech,structure,modules/*}.md` | Somente `_sdd/` e `.specman/` |
+| **2. Especificação & UX/UI** | `Architect` (e `UX Design`/`UI Design` se frontend) | `requirements.md` (EARS + `Origem:` se MVP), protótipo/design, `design.md` | Somente `_sdd/` |
+| **3. Planejamento** | `Planner`, `Scribber` | `tasks.md`, `backlog.json`, `board.md` | Somente `_sdd/` |
+| **4. Execução em Ondas** | `Tech Lead` + `UX/UI`, `DB Specialist`, `Backend Dev`, `Frontend Dev`, `Debugger` | Código-fonte + testes no `files_scope` da task | Branch GitFlow (`feature/`, `bugfix/`, `hotfix/`) |
+| **5. Verificação & Enforcement** | `CI / Pipeline` → `QA Engineer` → `Security` *(sob risco)* → `validate --diff` → `trace` → `Reviewer` | `ci-report.md`, `qa-report.md`, `traceability.md`, `reviews/<scope>-review.md` | Testes/relatórios |
+| **6. Entrega** | `Scribber`, `Orchestrator` *(+ `Release` se `factory`)* | `_sdd/HISTORY.md`, `board.md`, release notes, PR aberto | Push/PR **apenas com autorização** |
 
 ---
 
-## 2. Granularidade Vertical (Tasks & Subtasks)
+## 4. Granularidade Vertical (`control`) & Gates
 
-Para evitar diffs gigantes difíceis de revisar, o **Elon (Planner)** segue o padrão **Task coesa + Subtasks verticais**:
-
-```text
-Épico E01 — Gestão de Produtos
-└── História H01 — Cadastro e Manutenção de Produtos
-    └── [~] T01 — CRUD de Produtos (Backend) · files_scope: src/products/*
-        ├── [x] ST01.1 getAll (listagem paginada + teste)
-        ├── [x] ST01.2 getById (busca + 404 + teste)
-        ├── [x] ST01.3 insert (validação + persistência + teste)
-        ├── [ ] ST01.4 update (atualização parcial + teste)
-        └── [ ] ST01.5 delete (soft-delete + teste)
-```
-
-- Se uma funcionalidade tocar muitas camadas ou ultrapassar ~8 arquivos em `files_scope`, `specman validate` emite um aviso sugerindo separar por especialidade (`db`, `backend`, `frontend`) ou promover operações para Tasks dedicadas.
-
----
-
-## 3. Gates Humanos (`task` vs `autopilot`)
-
-```bash
-npx spec-man gate task       # Padrão: pausa após cada Task com resumo ✅, diff e opção DESFAZER
-npx spec-man gate autopilot  # Contínuo após aprovação do plano até pedir autorização para publicar PR
-```
-
-- **Aprovação do Plano (obrigatória em ambos os modos):** nenhuma alteração no código-fonte ocorre antes de aprovar `tasks.md`.
-- **Trava de Segurança DB:** se **Larry** sinalizar `critical_schema_change: true`, o fluxo pausa automaticamente mesmo em `autopilot`.
-- **Autorização de Publicação:** `git push` e abertura de PR exigem confirmação explícita. O squad **nunca aprova o próprio PR nem faz merge**.
-
----
-
-## 4. Acompanhamento pelo Terminal
-
-Durante qualquer demanda ativa, use a CLI para ter visão instantânea sem gastar contexto do chat:
-
-```bash
-# Report consolidado do Arquiteto (Martin) + árvore completa + entregas + diff Git
-npx spec-man status
-
-# Report específico de um especialista (ex.: bob, dan, larry, qa, ci, reviewer)
-npx spec-man status bob
-
-# Validação determinística de fases, dependências, cobertura REQ/AC e files_scope
-npx spec-man validate --diff
-
-# Diagnóstico de integridade (manifesto SHA-256, Git, harnesses e MCPs)
-npx spec-man doctor
-```
-
----
-
-## 5. Proteção contra Perda de Customizações
-
-Todo arquivo instalado pela CLI é registrado com hash **SHA-256** em `.specman/_config/files-manifest.json`:
-
-- Ao rodar `npx spec-man update`, arquivos intactos (incluindo skills, templates e avatares `18×18`) são atualizados automaticamente, enquanto qualquer arquivo editado por você é preservado.
-- Ao rodar `npx spec-man uninstall`, apenas arquivos intactos instalados pelo Spec-Man são removidos — suas customizações continuam seguras.
+- **Épico → História → Task → Subtask:** tasks coesas com `files_scope` isolado e subtasks verticais verificáveis.
+- **Gates:**
+  - `npx spec-man gate task` *(padrão)*: pausa após cada task com resumo, diff e opção `DESFAZER`.
+  - `npx spec-man gate autopilot`: contínuo após aprovação do plano até pedir autorização para abrir o PR.
+  - Gates humanos (`business`, `cto`, `design`, `policy`) só podem ser aprovados interativamente via `npx spec-man gate approve <gate>` e gravam cadeia SHA-256 em `gates-log.jsonl`.

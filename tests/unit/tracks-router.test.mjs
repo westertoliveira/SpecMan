@@ -33,6 +33,9 @@ test('analyzeDemandRisk classifica ui_tweak como lite e nunca propoe factory aut
   const hotfixAuth = analyzeDemandRisk('corrigir erro 500 no login JWT');
   assert.equal(hotfixAuth.demandType, 'hotfix');
   assert.equal(hotfixAuth.recommendedTrack, 'control');
+  assert.equal(hotfixAuth.sliceScope, 'single_task');
+  assert.equal(hotfixAuth.needsPlanner, false);
+  assert.equal(hotfixAuth.needsSecurity, true);
   assert.ok(hotfixAuth.riskFlags.includes('auth'));
 });
 

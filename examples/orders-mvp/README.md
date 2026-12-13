@@ -1,8 +1,9 @@
-# Exemplo Real — `orders-mvp` (Agnóstico de Stack)
+# Exemplo Ilustrativo — `orders-mvp` (Agnóstico de Stack)
 
-Este diretório mostra um fluxo completo do **SpecMan v2.6**, da idealização com evidência (`factory`) até a execução controlada (`control`) e entrega via PR.
+> [!NOTE]
+> Este diretório é um **exemplo ilustrativo de referência** do fluxo completo do **SpecMan v2.6**, da idealização com evidência (`factory`) até a execução controlada (`control`) e rastreabilidade `trace`. Os números abaixo representam um cenário simulado para demonstrar o formato dos artefatos.
 
-## Métricas Reais Registradas na Demanda
+## Métricas Ilustrativas de Referência
 | Indicador | Valor |
 | :--- | :--- |
 | **Tempo total (Idealização + Spec + Implementação + Review)** | `4h 20min` |

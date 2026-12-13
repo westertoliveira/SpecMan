@@ -191,7 +191,7 @@ flowchart LR
     D --> E["5. Prova & Entrega<br/>CI → QA → validate --diff → trace → Review → PR"]
 ```
 
-1. **Idealização *(opcional — `mode: factory`)*:** **Market / Challenger** *(opcional)* mapeia concorrência e pre-mortem; **PO** entrevista e fecha `business-case.md` (`gate approve business`); **CTO** discute stack/SaaS/custo e fecha `cto-blueprint.md` (`gate approve cto`).
+1. **Idealização *(opcional — `mode: factory`)*:** **Market** (obrigatório na fase `business`) coleta dor, entrevistas, fontes externas e critério de matar em `evidence.md`; **Product Owner** fecha `business-case.md` (`gate approve business`); **CTO** discute stack/SaaS/custo e fecha `cto-blueprint.md` (`gate approve cto`) gerando `handoff-factory.md`.
 2. **Requirements + Escavação Progressiva de Módulo:** **Martin** escreve `requirements.md` (`REQ-xx`/`AC-xx.y`) e **Alan** mapeia módulos novos em `_sdd/steering/modules/<modulo>.md` (`npx spec-man modules`).
 3. **UX + UI Interativo *(quando `Envolve Frontend: Sim` — ANTES de `design.md` e `Planner`)*:** **Steve** e **Dieter** extraem tokens e componentes reais do projeto e demonstram o fluxo em **Penpot**, **Pen.dev/OpenPencil**, **FigCraft (ArtCraft)**, **Google Stitch**, **Figma** ou no **protótipo HTML multi-tela clicável** (com 4 estados, 3 viewports e painel de componentes reutilizados vs. novos) até você aprovar (`gate approve design`).
 4. **Design Técnico & Segurança sob Risco:** **Martin** fecha `design.md` já batendo 100% com o protótipo aprovado; quando há auth, pagamentos, multi-tenancy ou LGPD/PII, **`specman-security`** anexa Threat Model leve (STRIDE).
@@ -208,31 +208,31 @@ flowchart LR
 
 | | ID do Agente | Papel | Responsabilidade Principal |
 | :---: | :--- | :--- | :--- |
-| <img src="assets/ghosts/mark.svg" width="20" height="20" alt="Mark"> | `specman` (**Mark**) | Orquestrador | Ponto de entrada (`/specman`), auto-retomada, modos e gates |
-| <img src="assets/ghosts/alan.svg" width="20" height="20" alt="Alan"> | `specman-escavador` (**Alan**) | Escavador | Extrai *Alma*, steering e escavação progressiva de módulos |
-| <img src="assets/ghosts/martin.svg" width="20" height="20" alt="Martin"> | `specman-arquiteto` (**Martin**) | Arquiteto | Escreve `requirements.md`, `design.md` e report de `status` |
-| <img src="assets/ghosts/elon.svg" width="20" height="20" alt="Elon"> | `specman-planner` (**Elon**) | Planner | Fatia em `Épico → História → Task → Subtask` com `files_scope` |
-| <img src="assets/ghosts/grace.svg" width="20" height="20" alt="Grace"> | `specman-scribber` (**Grace**) | Scribber | Atualiza `board.md` e sincroniza Jira, Trello, GitHub ou Linear |
-| <img src="assets/ghosts/linus.svg" width="20" height="20" alt="Linus"> | `specman-techlead` (**Linus**) | Tech Lead | Orquestra ondas paralelas sem conflito, destrava devs e integra entregas |
-| <img src="assets/ghosts/steve.svg" width="20" height="20" alt="Steve"> | `specman-ux-design` (**Steve**) | UX Design | Jornadas, estados, wireframes e inspeção real (antes do `design.md`) |
-| <img src="assets/ghosts/dieter.svg" width="20" height="20" alt="Dieter"> | `specman-ui-design` (**Dieter**) | UI Design | Tokens reais, protótipo HTML multi-tela e MCPs Penpot/Pen.dev/FigCraft/Stitch/Figma |
-| <img src="assets/ghosts/larry.svg" width="20" height="20" alt="Larry"> | `specman-db-specialist` (**Larry**) | DB Specialist | Modelagem, migrations reversíveis, índices e segurança de dados |
-| <img src="assets/ghosts/bob.svg" width="20" height="20" alt="Bob"> | `specman-dev-senior-backend` (**Bob**) | Backend | APIs, regras de negócio, contratos e testes backend |
-| <img src="assets/ghosts/dan.svg" width="20" height="20" alt="Dan"> | `specman-dev-senior-frontend` (**Dan**) | Frontend | Componentes, telas a partir do protótipo aprovado, acessibilidade e E2E |
+| <img src="assets/ghosts/mark.svg" width="20" height="20" alt="Orchestrator"> | `specman` (**Orchestrator**) | SpecMan Core | Ponto de entrada (`/specman`), auto-retomada, modos e gates |
+| <img src="assets/ghosts/alan.svg" width="20" height="20" alt="Detective"> | `specman-escavador` (**Detective**) | Discovery | Extrai *Alma*, steering e escavação progressiva de módulos |
+| <img src="assets/ghosts/martin.svg" width="20" height="20" alt="Architect"> | `specman-arquiteto` (**Architect**) | Specs & Design | Escreve `requirements.md`, `design.md` e report de `status` |
+| <img src="assets/ghosts/elon.svg" width="20" height="20" alt="Planner"> | `specman-planner` (**Planner**) | Tasks & Scope | Fatia em `Épico → História → Task → Subtask` com `files_scope` |
+| <img src="assets/ghosts/grace.svg" width="20" height="20" alt="Scribber"> | `specman-scribber` (**Scribber**) | Tracker Sync | Atualiza `board.md` e sincroniza Jira, Trello, GitHub ou Linear |
+| <img src="assets/ghosts/linus.svg" width="20" height="20" alt="Tech Lead"> | `specman-techlead` (**Tech Lead**) | Waves & Gate | Orquestra ondas paralelas sem conflito, destrava devs e integra entregas |
+| <img src="assets/ghosts/steve.svg" width="20" height="20" alt="UX Design"> | `specman-ux-design` (**UX Design**) | Flows & Wire | Jornadas, estados, wireframes e inspeção real (antes do `design.md`) |
+| <img src="assets/ghosts/dieter.svg" width="20" height="20" alt="UI Design"> | `specman-ui-design` (**UI Design**) | Tokens & UI | Tokens reais, protótipo HTML multi-tela e MCPs Penpot/Pen.dev/FigCraft/Stitch/Figma |
+| <img src="assets/ghosts/larry.svg" width="20" height="20" alt="DB Specialist"> | `specman-db-specialist` (**DB Specialist**) | Schema & SQL | Modelagem, migrations reversíveis, índices e segurança de dados |
+| <img src="assets/ghosts/bob.svg" width="20" height="20" alt="Backend Dev"> | `specman-dev-senior-backend` (**Backend Dev**) | API & Domain | APIs, regras de negócio, contratos e testes backend |
+| <img src="assets/ghosts/dan.svg" width="20" height="20" alt="Frontend Dev"> | `specman-dev-senior-frontend` (**Frontend Dev**) | UI & State | Componentes, telas a partir do protótipo aprovado, acessibilidade e E2E |
 | <img src="assets/ghosts/security.svg" width="20" height="20" alt="Security"> | `specman-security` (**Security**) | AppSec / LGPD | Threat Model leve (STRIDE) e auditoria OWASP/IDOR sob gatilho de risco |
-| <img src="assets/ghosts/debugger.svg" width="20" height="20" alt="Debugger"> | `specman-debugger` (**Debugger**) | Causa Raiz (RCA) | Depuração científica e teste de regressão obrigatório antes do fix |
-| <img src="assets/ghosts/margaret.svg" width="20" height="20" alt="Margaret"> | `specman-qa` (**Margaret**) | QA | Valida todos os `AC-xx.y`, casos de borda e regressão |
-| <img src="assets/ghosts/james.svg" width="20" height="20" alt="James"> | `specman-ci` (**James**) | CI / Esteira | Executa lint, typecheck, build, testes e pipelines locais |
-| <img src="assets/ghosts/guido.svg" width="20" height="20" alt="Guido"> | `specman-reviewer` (**Guido**) | Reviewer | Audita spec, rastreabilidade, segurança, diff e emite parecer para o PR |
+| <img src="assets/ghosts/debugger.svg" width="20" height="20" alt="Debugger"> | `specman-debugger` (**Debugger**) | Root Cause | Depuração científica e teste de regressão obrigatório antes do fix |
+| <img src="assets/ghosts/margaret.svg" width="20" height="20" alt="QA Engineer"> | `specman-qa` (**QA Engineer**) | Tests & Edge | Valida todos os `AC-xx.y`, casos de borda e regressão |
+| <img src="assets/ghosts/james.svg" width="20" height="20" alt="CI / Pipeline"> | `specman-ci` (**CI / Pipeline**) | Checks & Diff | Executa lint, typecheck, build, testes e pipelines locais |
+| <img src="assets/ghosts/guido.svg" width="20" height="20" alt="Reviewer"> | `specman-reviewer` (**Reviewer**) | Audit & PR | Audita spec, rastreabilidade, segurança, diff e emite parecer para o PR |
 
 ### Camada SpecFactory (4 Agentes — idealização & empacotamento)
 
 | | ID do Agente | Papel | Responsabilidade Principal |
 | :---: | :--- | :--- | :--- |
-| <img src="assets/ghosts/market.svg" width="20" height="20" alt="Market"> | `specman-market` (**Market**) | Challenger *(opcional)* | Concorrência real, pre-mortem (riscos de morte) e primeiros 10 clientes (`market-brief.md`) |
-| <img src="assets/ghosts/po.svg" width="20" height="20" alt="PO"> | `specman-po-product` (**PO**) | Produto & SaaS | Entrevista de dor, ICP, monetização, pricing e recorte MVP (`business-case.md`) |
-| <img src="assets/ghosts/cto.svg" width="20" height="20" alt="CTO"> | `specman-cto` (**CTO**) | Estratégia Técnica | Discussão de stack, multi-tenant, auth/billing, infra e custo (`cto-blueprint.md`) |
-| <img src="assets/ghosts/release.svg" width="20" height="20" alt="Release"> | `specman-release` (**Release**) | DevOps *(opcional)* | Dockerfile, CI/CD, `.env.example`, `RUNBOOK.md` e smoke test `/health` (`release-report.md`) |
+| <img src="assets/ghosts/market.svg" width="20" height="20" alt="Market"> | `specman-market` (**Market**) | Challenger | Evidência obrigatória (`evidence.md`), concorrência, pre-mortem e primeiros 10 clientes |
+| <img src="assets/ghosts/po.svg" width="20" height="20" alt="Product Owner"> | `specman-po-product` (**Product Owner**) | Product / SaaS | Entrevista de dor, ICP, monetização, pricing e recorte MVP (`business-case.md`) |
+| <img src="assets/ghosts/cto.svg" width="20" height="20" alt="CTO"> | `specman-cto` (**CTO**) | Tech / Infra | Discussão de stack, multi-tenant, auth/billing, infra e custo (`cto-blueprint.md`) |
+| <img src="assets/ghosts/release.svg" width="20" height="20" alt="Release"> | `specman-release` (**Release**) | DevOps / MVP | Dockerfile, CI/CD, `.env.example`, `RUNBOOK.md` e smoke test `/health` (`release-report.md`) |
 
 ---
 
@@ -299,8 +299,10 @@ seu-projeto/
     │   └── modules/              # Aprendizado progressivo por módulo (ex.: orders.md, INDEX.md)
     └── specs/<id-da-demanda>/
         ├── idea.md               # (SpecFactory)
-        ├── business-case.md      # (SpecFactory — PO)
+        ├── evidence.md           # (SpecFactory — Market, obrigatório antes do gate business)
+        ├── business-case.md      # (SpecFactory — Product Owner)
         ├── cto-blueprint.md      # (SpecFactory — CTO)
+        ├── handoff-factory.md    # (Gerado após aprovação dos gates business + cto)
         ├── factory-run.json      # (SpecFactory — estado da fábrica)
         ├── requirements.md
         ├── design.md
@@ -322,7 +324,7 @@ Claude Code · Antigravity · Codex · OpenCode · Gemini CLI · Cursor · Winds
 
 - **[Quickstart 5 min: Modo Control (docs/CONTROL.md)](docs/CONTROL.md)** — Instalação segura, `CODEOWNERS`, *branch protection* e fluxo corporativo.
 - **[Quickstart 5 min: Modo Factory (docs/FACTORY.md)](docs/FACTORY.md)** — Evidência obrigatória (`evidence.md`), gates SHA-256 e handoff rastreável.
-- **[Exemplo Real Completo (examples/orders-mvp/)](examples/orders-mvp/README.md)** — Demanda real agnóstica de stack com artefatos, métricas, PR e defeitos encontrados.
+- **[Exemplo Ilustrativo Completo (examples/orders-mvp/)](examples/orders-mvp/README.md)** — Exemplo de referência agnóstico de stack com artefatos de ponta a ponta (`evidence.md` → `handoff-factory.md` → `traceability.md`).
 - **[Guia do Fluxo de Trabalho (docs/WORKFLOW.md)](docs/WORKFLOW.md)** — Anatomia das fases, granularidade vertical (`Task` + `Subtasks`), gates e manifesto SHA-256.
 - **[Guia dos Agentes (docs/AGENTS.md)](docs/AGENTS.md)** — Mapa de colaboração Mermaid, limites de escrita, artefatos e invocação direta de cada agente.
 - **[Referência CLI & Chat (docs/CLI_REFERENCE.md)](docs/CLI_REFERENCE.md)** — Todas as flags, exemplos de saída, `config.toml`/`config.user.toml` e comandos de chat.
@@ -333,7 +335,7 @@ Claude Code · Antigravity · Codex · OpenCode · Gemini CLI · Cursor · Winds
 
 ```bash
 npm ci
-npm test              # verify-invocation + node:test (25 testes unitários) + E2E CLI
+npm test              # verify-invocation + 28 testes unitários + 6 evals + E2E CLI
 npm pack --dry-run
 ```
 

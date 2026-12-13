@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://spec-man.dev/schemas/state.schema.json",
+  "title": "Spec-Man State",
+  "type": "object",
+  "required": [
+    "version",
+    "output_folder",
+    "gate_mode",
+    "git_strategy",
+    "engines",
+    "agents"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+(\\.\\d+)?$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+([-.][0-9A-Za-z.]+)?$"
+    },
+    "project": {
+      "type": "string"
+    },
+    "user_name": {
+      "type": "string"
+    },
+    "chat_language": {
+      "type": "string",
+      "minLength": 2
+    },
+    "doc_language": {
+      "type": "string",
+      "minLength": 2
+    },
+    "output_folder": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["control", "factory"]
+    },
+    "gate_mode": {
+      "type": "string",
+      "enum": ["task", "autopilot"]
+    },
+    "git_strategy": {
+      "type": "string",
+      "enum": ["story", "epic", "current"]
+    },
+    "tracker": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": ["auto", "jira", "trello", "github", "linear", "local"]
+        },
+        "board_id": { "type": "string" },
+        "project_key": { "type": "string" }
+      }
+    },
+    "mcps": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "active_demand": {
+      "type": ["string", "null"]
+    },
+    "paused_demands": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "project_excavated": {
+      "type": "boolean"
+    },
+    "engines": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "agents": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "checkpoints": {
+      "type": "object"
+    },
+    "created_files": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "merged_files": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

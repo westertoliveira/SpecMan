@@ -9,6 +9,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const AGENTS_DIR = join(ROOT, 'agents');
 const ENGINE_TEMPLATES_DIR = join(ROOT, 'templates', 'engines');
+const PKG_VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
 
 let errors = 0;
 const fail = (msg) => { console.error(`  ✗ ${msg}`); errors++; };
@@ -51,6 +52,12 @@ for (const name of skillDirs) {
   }
   const fm = fmMatch[1];
   const claudeUserOnly = /^disable-model-invocation:\s*true\s*$/m.test(fm);
+  const skillVerMatch = fm.match(/^\s*version:\s*"([^"]+)"\s*$/m);
+  if (!skillVerMatch) {
+    fail(`${name}: SKILL.md sem metadata.version`);
+  } else if (skillVerMatch[1] !== PKG_VERSION) {
+    fail(`${name}: versão da skill (${skillVerMatch[1]}) difere de package.json (${PKG_VERSION})`);
+  }
 
   const yamlText = readFileSync(yamlPath, 'utf8').replace(/\r\n/g, '\n');
   const codexUserOnly = /^\s*allow_implicit_invocation:\s*false\s*$/m.test(yamlText);
@@ -73,6 +80,7 @@ for (const name of skillDirs) {
 if (modelInvokedCount === 1) {
   pass(`Lockstep de invocação íntegro (apenas specman é model-invoked; ${skillDirs.length - 1} skills são user/orchestrator-invoked)`);
 }
+pass(`Versões de todas as skills verificadas contra package.json (v${PKG_VERSION})`);
 
 // Verificar templates de engines
 for (const engine of ENGINES) {

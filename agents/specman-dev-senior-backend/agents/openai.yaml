@@ -1,0 +1,6 @@
+interface:
+  display_name: "SpecMan Bob (Dev Senior Backend)"
+  short_description: "Implementa APIs, regras de negócio e integrações com Clean Code, SOLID, testes e execução paralela segura."
+  icon_small: "./assets/icon.svg"
+policy:
+  allow_implicit_invocation: false

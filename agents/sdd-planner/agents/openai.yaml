@@ -1,6 +1,0 @@
-interface:
-  display_name: "SDD Planner"
-  short_description: "Fatia a Spec em Épicos, Histórias, Tarefas (<=30min, verticais e incrementais) e Subtarefas por dependência."
-  icon_small: "./assets/icon.svg"
-policy:
-  allow_implicit_invocation: false

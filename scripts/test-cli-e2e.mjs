@@ -58,20 +58,23 @@ try {
   check(readFileSync(join(tmpProject, 'AGENTS.md'), 'utf8').includes('.agents/skills/specman/SKILL.md'), 'instrução compartilhada aponta para a skill Spec-Man');
   check(existsSync(join(tmpProject, 'GEMINI.md')), 'GEMINI.md criado');
   check(existsSync(join(tmpProject, '.claude', 'skills', 'specman', 'SKILL.md')), 'Orquestrador (/specman) instalado em .claude/skills/');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'sdd-planner', 'SKILL.md')), 'Planner instalado em .agents/skills/');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'sdd-planner', 'agents', 'openai.yaml')), 'openai.yaml transportado para .agents/skills/');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'sdd-coordinator', 'SKILL.md')), 'Coordenador (Linus) instalado');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'sdd-db-specialist', 'SKILL.md')), 'DB Specialist (Larry) instalado');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'sdd-dev-senior-backend', 'SKILL.md')), 'Dev Senior Backend (Bob) instalado');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'sdd-dev-senior-frontend', 'SKILL.md')), 'Dev Senior Frontend (Dan) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-planner', 'SKILL.md')), 'Planner (specman-planner) instalado em .agents/skills/');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-planner', 'agents', 'openai.yaml')), 'openai.yaml transportado para .agents/skills/');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-coordinator', 'SKILL.md')), 'Coordenador (specman-coordinator) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-db-specialist', 'SKILL.md')), 'DB Specialist (specman-db-specialist) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-dev-senior-backend', 'SKILL.md')), 'Dev Senior Backend (specman-dev-senior-backend) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-dev-senior-frontend', 'SKILL.md')), 'Dev Senior Frontend (specman-dev-senior-frontend) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-po-product', 'SKILL.md')), 'PO / Product (specman-po-product) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-cto', 'SKILL.md')), 'CTO (specman-cto) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-release', 'SKILL.md')), 'Release (specman-release) instalado');
   check(existsSync(join(tmpProject, '_sdd', 'specs')), 'Estrutura _sdd/specs/ criada');
 
   const cfgInit = readFileSync(join(tmpProject, '.specman', 'config.toml'), 'utf8');
   check(/parallel_dispatch = false/.test(cfgInit) && /max_parallel_devs = 3/.test(cfgInit), 'config.toml contém gates de paralelismo e max_parallel_devs');
 
   // Verificar lockstep pós-transporte
-  const plannerSkill = readFileSync(join(tmpProject, '.agents', 'skills', 'sdd-planner', 'SKILL.md'), 'utf8');
-  const plannerYaml = readFileSync(join(tmpProject, '.agents', 'skills', 'sdd-planner', 'agents', 'openai.yaml'), 'utf8');
+  const plannerSkill = readFileSync(join(tmpProject, '.agents', 'skills', 'specman-planner', 'SKILL.md'), 'utf8');
+  const plannerYaml = readFileSync(join(tmpProject, '.agents', 'skills', 'specman-planner', 'agents', 'openai.yaml'), 'utf8');
   check(/^disable-model-invocation:\s*true$/m.test(plannerSkill), 'flag disable-model-invocation preservada após instalação');
   check(/allow_implicit_invocation:\s*false/m.test(plannerYaml), 'flag allow_implicit_invocation preservada após instalação');
 
@@ -121,7 +124,7 @@ try {
   check(existsSync(join(tmpProject, '.cursorrules')), 'add-engine cursor criou .cursorrules');
 
   // 7. update preservando arquivo modificado pelo usuário e atualizando SVGs intactos
-  const customSkillPath = join(tmpProject, '.agents', 'skills', 'sdd-qa', 'SKILL.md');
+  const customSkillPath = join(tmpProject, '.agents', 'skills', 'specman-qa', 'SKILL.md');
   writeFileSync(customSkillPath, readFileSync(customSkillPath, 'utf8') + '\n<!-- custom-user-note -->\n', 'utf8');
   const ghostPath = join(tmpProject, '.specman', 'assets', 'ghosts', 'mark.svg');
   rmSync(ghostPath, { force: true });
@@ -152,8 +155,10 @@ try {
   execFileSync('git', ['add', '.'], { cwd: tmpDemand, stdio: 'ignore' });
   execFileSync('git', ['commit', '-m', 'init'], { cwd: tmpDemand, stdio: 'ignore' });
 
-  writeFileSync(join(tmpDemand, 'src', 'products', 'service.ts'), 'export const list = () => [];\nexport const getById = (id: string) => id;\n', 'utf8');
   runCli(tmpDemand, ['install', '--yes']);
+  execFileSync('git', ['add', '.'], { cwd: tmpDemand, stdio: 'ignore' });
+  execFileSync('git', ['commit', '-m', 'chore: install spec-man'], { cwd: tmpDemand, stdio: 'ignore' });
+  writeFileSync(join(tmpDemand, 'src', 'products', 'service.ts'), 'export const list = () => [];\nexport const getById = (id: string) => id;\n', 'utf8');
 
   const statePath = join(tmpDemand, '.specman', 'state.json');
   const st = JSON.parse(readFileSync(statePath, 'utf8'));
@@ -219,8 +224,75 @@ try {
 
   const valOut = runCli(tmpDemand, ['validate', '--diff']);
   check(valOut.includes('Validação concluída'), 'validate --diff aprovou demanda em _sdd/specs/');
+
+  // 10. Saída --json (status, doctor, validate, gate) e gate approve
+  const statusJson = JSON.parse(runCli(tmpDemand, ['status', '--json']));
+  check(statusJson.ok === true && statusJson.active_demand?.id === 'D001-produtos', 'status --json retornou JSON válido da demanda');
+
+  const doctorJson = JSON.parse(runCli(tmpDemand, ['doctor', '--json']));
+  check(doctorJson.ok === true && doctorJson.telemetry === false && doctorJson.offline_capable === true, 'doctor --json confirmou integridade, schemas e modo offline');
+
+  const valJson = JSON.parse(runCli(tmpDemand, ['validate', '--diff', '--json']));
+  check(valJson.ok === true && valJson.demand === 'D001-produtos', 'validate --diff --json retornou resultado estruturado');
+
+  const gateApproveJson = JSON.parse(
+    runCli(tmpDemand, ['gate', 'approve', 'db_migration', '--scope', 'db/migration/V1.sql', '--note', 'OK', '--json'])
+  );
+  check(gateApproveJson.ok === true && gateApproveJson.entry.gate === 'db_migration', 'gate approve gravou gates-log.jsonl válido');
 } finally {
   rmSync(tmpDemand, { recursive: true, force: true });
+}
+
+// 11. Instalação segura em repo corporativo: --dry-run, merge delimitado e --rollback
+const tmpCorp = mkdtempSync(join(tmpdir(), 'specman-corp-'));
+try {
+  const corpRules = '# Regras da Empresa\n\nNunca commitar credenciais.\n';
+  writeFileSync(join(tmpCorp, 'AGENTS.md'), corpRules, 'utf8');
+
+  const dryJson = JSON.parse(runCli(tmpCorp, ['install', '--dry-run', '--offline', '--json', '--engines=antigravity']));
+  check(dryJson.ok === true && dryJson.dry_run === true, 'install --dry-run --json retornou plano sem gravar');
+  check(!existsSync(join(tmpCorp, '.specman')), 'install --dry-run não criou .specman/');
+  check(readFileSync(join(tmpCorp, 'AGENTS.md'), 'utf8') === corpRules, 'install --dry-run preservou AGENTS.md intacto');
+
+  const instJson = JSON.parse(runCli(tmpCorp, ['install', '--yes', '--offline', '--json', '--engines=antigravity']));
+  check(instJson.ok === true && Boolean(instJson.backup_id), 'install --yes --json criou backup e concluiu');
+  const merged = readFileSync(join(tmpCorp, 'AGENTS.md'), 'utf8');
+  check(merged.includes('Regras da Empresa') && merged.includes('<!-- spec-man:start -->') && merged.includes('<!-- spec-man:end -->'), 'install preservou AGENTS.md existente com bloco delimitado');
+
+  const rollbackJson = JSON.parse(runCli(tmpCorp, ['install', '--rollback', '--json']));
+  check(rollbackJson.ok === true, 'install --rollback --json executou com sucesso');
+  check(readFileSync(join(tmpCorp, 'AGENTS.md'), 'utf8') === corpRules, 'rollback restaurou AGENTS.md original da empresa');
+  check(!existsSync(join(tmpCorp, '.specman')), 'rollback removeu .specman/ criado na instalação');
+} finally {
+  rmSync(tmpCorp, { recursive: true, force: true });
+}
+
+// 12. SpecFactory (mode control <-> factory, factory CLI, resume, connect, modules, squad --factory)
+const tmpFactoryRoot = mkdtempSync(join(tmpdir(), 'specman-fac-e2e-'));
+try {
+  const squadFactory = runCli(tmpFactoryRoot, ['squad', '--factory', '--no-anim']);
+  check(squadFactory.includes('SPEC-FACTORY') && squadFactory.includes('PO') && squadFactory.includes('CTO'), 'squad --factory exibiu splash exclusiva da SpecFactory');
+
+  const saasDir = join(tmpFactoryRoot, 'meu-saas');
+  const facJson = JSON.parse(runCli(tmpFactoryRoot, ['factory', 'SaaS de agendamentos', '--dir', saasDir, '--autonomy', 'checkpoint', '--no-anim', '--json']));
+  check(facJson.ok === true && facJson.mode === 'factory' && /^F001-/.test(facJson.demand_id), 'factory CLI inicializou SpecFactory em pasta isolada');
+
+  const resumeJson = JSON.parse(runCli(saasDir, ['resume', '--json']));
+  check(resumeJson.ok === true && resumeJson.found === true && resumeJson.demand.stage === 'business', 'resume --json detectou automaticamente demanda ativa na fase business');
+
+  const connectJson = JSON.parse(runCli(saasDir, ['connect', 'jira', '--json']));
+  check(connectJson.ok === true && connectJson.provider === 'jira', 'connect jira --json configurou Jira em 1 passo');
+
+  const modulesJson = JSON.parse(runCli(saasDir, ['modules', '--json']));
+  check(modulesJson.ok === true && Array.isArray(modulesJson.modules), 'modules --json executou com sucesso');
+
+  const modeBackJson = JSON.parse(runCli(saasDir, ['mode', 'control', '--no-anim', '--json']));
+  check(modeBackJson.ok === true && modeBackJson.mode === 'control', 'mode control alternou de factory -> control com sucesso');
+
+  const modeForwardJson = JSON.parse(runCli(saasDir, ['mode', 'factory', '--no-anim', '--json']));
+  check(modeForwardJson.ok === true && modeForwardJson.mode === 'factory', 'mode factory alternou de control -> factory com sucesso');
+} finally {
+  rmSync(tmpFactoryRoot, { recursive: true, force: true });
 }
 
 console.log('\n' + '='.repeat(60));

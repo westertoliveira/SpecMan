@@ -1,0 +1,6 @@
+interface:
+  display_name: "SpecMan Escavador"
+  short_description: "Analisa o projeto e mapeia stack, arquitetura, padrões, testes e CI em um perfil estruturado."
+  icon_small: "./assets/icon.svg"
+policy:
+  allow_implicit_invocation: false

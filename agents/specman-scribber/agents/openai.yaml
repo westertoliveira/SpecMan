@@ -1,0 +1,6 @@
+interface:
+  display_name: "SpecMan Scribber"
+  short_description: "Cadastra e atualiza Épicos, Histórias, Tarefas e Subtarefas no Jira, Trello, GitHub, Linear e Board local."
+  icon_small: "./assets/icon.svg"
+policy:
+  allow_implicit_invocation: false

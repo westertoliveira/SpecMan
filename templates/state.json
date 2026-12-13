@@ -1,10 +1,12 @@
 {
+  "schema_version": "2.4",
   "version": "{{VERSION}}",
   "project": "",
   "user_name": "",
   "chat_language": "pt-br",
   "doc_language": "pt-br",
   "output_folder": "_sdd",
+  "mode": "control",
   "gate_mode": "task",
   "git_strategy": "story",
   "tracker": {
@@ -19,5 +21,6 @@
   "engines": [],
   "agents": [],
   "checkpoints": {},
-  "created_files": []
+  "created_files": [],
+  "merged_files": []
 }

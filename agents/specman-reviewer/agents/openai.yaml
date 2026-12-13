@@ -1,0 +1,6 @@
+interface:
+  display_name: "SpecMan Reviewer Senior"
+  short_description: "Revisa spec, código, QA e CI e prepara parecer técnico para revisão humana."
+  icon_small: "./assets/icon.svg"
+policy:
+  allow_implicit_invocation: false

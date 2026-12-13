@@ -1,0 +1,118 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://spec-man.dev/schemas/config.schema.json",
+  "title": "Spec-Man Config (parsed from config.toml)",
+  "type": "object",
+  "properties": {
+    "project": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "output_folder": { "type": "string", "minLength": 1 }
+      }
+    },
+    "mode": {
+      "type": "object",
+      "properties": {
+        "active": { "type": "string", "enum": ["control", "factory"] },
+        "allow_factory_mode": { "type": "boolean" }
+      }
+    },
+    "factory": {
+      "type": "object",
+      "properties": {
+        "autonomy": { "type": "string", "enum": ["supervised", "checkpoint", "autonomous"] },
+        "default_stack": { "type": "string" },
+        "deploy_target": { "type": "string", "enum": ["none", "docker", "vercel", "railway", "fly"] },
+        "max_phase_retries": { "type": "integer", "minimum": 1 },
+        "require_smoke_test": { "type": "boolean" },
+        "allow_existing_repo": { "type": "boolean" }
+      }
+    },
+    "user": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "chat_language": { "type": "string" },
+        "doc_language": { "type": "string" }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "properties": {
+        "requirements_design": { "type": "boolean" },
+        "tasks": { "type": "boolean" },
+        "parallel_dispatch": { "type": "boolean" },
+        "design": { "type": "boolean" },
+        "db_migration": { "type": "boolean" },
+        "execution_level": { "type": "string", "enum": ["task", "autopilot"] },
+        "pr_merge": { "type": "boolean" },
+        "max_auto_fix_retries": { "type": "integer", "minimum": 0 },
+        "auto_compact_prompt": { "type": "boolean" },
+        "delegation_mode": { "type": "string" }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "max_parallel_devs": { "type": "integer", "minimum": 1 },
+        "parallel_strategy": { "type": "string", "enum": ["auto", "worktree", "disjoint_files"] },
+        "qa_ci_scope": { "type": "string", "enum": ["task", "wave", "history"] }
+      }
+    },
+    "enforcement": {
+      "type": "object",
+      "properties": {
+        "strict_scope": { "type": "boolean" },
+        "block_secrets": { "type": "boolean" },
+        "require_migration_gate": { "type": "boolean" },
+        "require_dependency_approval": { "type": "boolean" },
+        "block_deleted_tests": { "type": "boolean" },
+        "max_diff_files": { "type": "integer", "minimum": 1 },
+        "max_diff_lines": { "type": "integer", "minimum": 1 },
+        "migration_globs": { "type": "array", "items": { "type": "string" } },
+        "dependency_files": { "type": "array", "items": { "type": "string" } },
+        "ignored_diff_globs": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "ci": {
+      "type": "object",
+      "properties": {
+        "jenkins_local": { "type": "boolean" },
+        "jenkins_url": { "type": "string" },
+        "jenkins_job": { "type": "string" },
+        "jenkins_file": { "type": "string" },
+        "auto_create_pr": { "type": "boolean" }
+      }
+    },
+    "git": {
+      "type": "object",
+      "properties": {
+        "branch_strategy": { "type": "string", "enum": ["story", "epic", "current"] },
+        "branch_prefix": { "type": "string" },
+        "atomic_commits": { "type": "boolean" },
+        "require_clean_tree": { "type": "boolean" }
+      }
+    },
+    "scribber": {
+      "type": "object",
+      "properties": {
+        "provider": { "type": "string", "enum": ["auto", "jira", "trello", "github", "linear", "local"] },
+        "sync_local_board": { "type": "boolean" },
+        "sync_mode": { "type": "string", "enum": ["checkpoints", "task"] }
+      }
+    },
+    "engines": {
+      "type": "object",
+      "properties": {
+        "installed": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "agents": {
+      "type": "object",
+      "properties": {
+        "installed": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

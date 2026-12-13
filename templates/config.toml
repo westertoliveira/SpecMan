@@ -5,6 +5,18 @@
 name = "{{PROJECT_NAME}}"
 output_folder = "{{OUTPUT_FOLDER}}"
 
+[mode]
+active = "control"                # control (padrão corporativo) | factory (SpecFactory: ideia -> produção)
+allow_factory_mode = true         # Empresas podem definir false para bloquear o modo SpecFactory neste repo
+
+[factory]
+autonomy = "checkpoint"           # supervised | checkpoint (1 gate após PO+CTO) | autonomous (zero-touch)
+default_stack = "auto"            # auto | nextjs-postgres | spring-react | node-react | python-react
+deploy_target = "docker"          # none | docker | vercel | railway | fly
+max_phase_retries = 3             # Circuit breaker contra loop infinito de erro
+require_smoke_test = true         # Obriga smoke test real (/health + fluxo core) antes de declarar pronto
+allow_existing_repo = false       # Protege repos com código existente contra execução acidental da fábrica
+
 [user]
 name = "{{USER_NAME}}"
 chat_language = "{{CHAT_LANGUAGE}}"
@@ -26,6 +38,32 @@ delegation_mode = "subagents" # Use subagentes somente quando disponíveis e per
 max_parallel_devs = 3         # Máximo de agentes implementadores simultâneos por onda
 parallel_strategy = "auto"    # auto | worktree | disjoint_files
 qa_ci_scope = "wave"          # task | wave | history (wave economiza tokens mantendo cobertura integrada)
+
+[enforcement]
+strict_scope = true               # Bloqueia arquivos alterados fora de files_scope no validate --diff
+block_secrets = true              # Bloqueia segredos/credenciais e arquivos .env/.pem/.key no diff
+require_migration_gate = true     # Exige aprovação registrada em gates-log.jsonl para migrations
+require_dependency_approval = true # Exige aprovação para novas dependências em manifestos
+block_deleted_tests = true        # Bloqueia exclusão de arquivos de teste sem exceção aprovada
+max_diff_files = 25               # Limite máximo de arquivos alterados por PR/diff
+max_diff_lines = 1200             # Limite máximo de linhas alteradas (adições + remoções)
+migration_globs = [
+  "**/migrations/**",
+  "**/db/migration/**",
+  "**/db/changelog/**",
+  "**/prisma/migrations/**",
+  "**/alembic/versions/**"
+]
+dependency_files = [
+  "package.json",
+  "pom.xml",
+  "build.gradle",
+  "build.gradle.kts",
+  "pyproject.toml",
+  "requirements.txt",
+  "go.mod",
+  "Cargo.toml"
+]
 
 [ci]
 jenkins_local = true          # Detecta Jenkinsfile / Jenkins local e executa a esteira antes do PR

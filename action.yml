@@ -1,0 +1,120 @@
+name: 'Spec-Man Deterministic Gate'
+description: 'Runs Spec-Man deterministic spec, schema, and diff enforcement checks on Pull Requests.'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  base:
+    description: 'Base git ref to compare against (defaults to PR base_ref or origin/main).'
+    required: false
+    default: ''
+  task:
+    description: 'Optional task ID (e.g. T01) to restrict files_scope validation.'
+    required: false
+    default: ''
+  phase:
+    description: 'Optional Kiro phase to validate (requirements | design | tasks).'
+    required: false
+    default: ''
+  strict:
+    description: 'Fail on all enforcement violations.'
+    required: false
+    default: 'true'
+  working-directory:
+    description: 'Directory where the Spec-Man project is located.'
+    required: false
+    default: '.'
+  specman-version:
+    description: 'spec-man npm package version to run (defaults to latest).'
+    required: false
+    default: 'latest'
+
+outputs:
+  ok:
+    description: 'Whether validation succeeded (true/false).'
+    value: ${{ steps.validate.outputs.ok }}
+  errors:
+    description: 'Number of errors found.'
+    value: ${{ steps.validate.outputs.errors }}
+  warnings:
+    description: 'Number of warnings found.'
+    value: ${{ steps.validate.outputs.warnings }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Run Spec-Man deterministic validation
+      id: validate
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        INPUT_BASE: ${{ inputs.base }}
+        INPUT_TASK: ${{ inputs.task }}
+        INPUT_PHASE: ${{ inputs.phase }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_VERSION: ${{ inputs.specman-version }}
+        PR_BASE_REF: ${{ github.base_ref }}
+      run: |
+        set +e
+        ARGS=("validate" "--diff" "--json")
+
+        BASE_REF="$INPUT_BASE"
+        if [ -z "$BASE_REF" ] && [ -n "$PR_BASE_REF" ]; then
+          BASE_REF="origin/$PR_BASE_REF"
+        fi
+        if [ -n "$BASE_REF" ]; then
+          ARGS+=("--base" "$BASE_REF")
+        fi
+        if [ -n "$INPUT_TASK" ]; then
+          ARGS+=("--task" "$INPUT_TASK")
+        fi
+        if [ -n "$INPUT_PHASE" ]; then
+          ARGS+=("--phase" "$INPUT_PHASE")
+        fi
+        if [ "$INPUT_STRICT" = "true" ]; then
+          ARGS+=("--strict")
+        fi
+
+        if [ -f "./bin/specman.js" ] && [ -f "./package.json" ] && grep -q '"name": "spec-man"' ./package.json; then
+          OUTPUT=$(node ./bin/specman.js "${ARGS[@]}")
+        else
+          OUTPUT=$(npx --yes "spec-man@${INPUT_VERSION}" "${ARGS[@]}")
+        fi
+        EXIT_CODE=$?
+
+        echo "$OUTPUT"
+
+        node -e '
+          const fs = require("fs");
+          const raw = process.argv[1];
+          let data;
+          try { data = JSON.parse(raw); } catch { process.exit(0); }
+          const ghOut = process.env.GITHUB_OUTPUT;
+          if (ghOut) {
+            fs.appendFileSync(ghOut, `ok=${Boolean(data.ok)}\n`);
+            fs.appendFileSync(ghOut, `errors=${(data.errors || []).length}\n`);
+            fs.appendFileSync(ghOut, `warnings=${(data.warnings || []).length}\n`);
+          }
+          const summary = process.env.GITHUB_STEP_SUMMARY;
+          if (summary) {
+            const lines = [
+              "## Spec-Man Deterministic Gate",
+              "",
+              `- **Status:** ${data.ok ? "✅ PASS" : "❌ FAIL"}`,
+              `- **Demand:** \`${data.demand || "none"}\``,
+              `- **Errors:** ${(data.errors || []).length}`,
+              `- **Warnings:** ${(data.warnings || []).length}`,
+              "",
+            ];
+            if ((data.errors || []).length > 0) {
+              lines.push("### Errors", ...(data.errors.map((e) => `- ❌ ${e}`)), "");
+            }
+            if ((data.warnings || []).length > 0) {
+              lines.push("### Warnings", ...(data.warnings.map((w) => `- ⚠️ ${w}`)), "");
+            }
+            fs.appendFileSync(summary, lines.join("\n"));
+          }
+        ' "$OUTPUT"
+
+        exit $EXIT_CODE

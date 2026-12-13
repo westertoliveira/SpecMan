@@ -2,9 +2,16 @@
 
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
+import { dirname, join, resolve } from 'path';
 import chalk from 'chalk';
-import { clearTerminalForLogo, renderLogo, animateSplash } from '../lib/utils/banner.js';
+import {
+  clearTerminalForLogo,
+  renderLogo,
+  renderFactoryLogo,
+  animateSplash,
+  animateFactorySplash,
+} from '../lib/utils/banner.js';
+import { detectResumableDemand } from '../lib/commands/resume.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(join(__dirname, '../package.json'), 'utf8'));
@@ -16,6 +23,11 @@ const commands = {
   update:       () => import('../lib/commands/update.js'),
   status:       () => import('../lib/commands/status.js'),
   gate:         () => import('../lib/commands/gate.js'),
+  mode:         () => import('../lib/commands/mode.js'),
+  factory:      () => import('../lib/commands/factory.js'),
+  resume:       () => import('../lib/commands/resume.js'),
+  connect:      () => import('../lib/commands/connect.js'),
+  modules:      () => import('../lib/commands/modules.js'),
   validate:     () => import('../lib/commands/validate.js'),
   doctor:       () => import('../lib/commands/doctor.js'),
   mcp:          () => import('../lib/commands/mcp.js'),
@@ -23,56 +35,80 @@ const commands = {
   uninstall:    () => import('../lib/commands/uninstall.js'),
   demo:         () => import('../lib/commands/demo.js'),
   squad:        async () => ({
-    default: async () => {
+    default: async (cmdArgs = []) => {
+      const isFactory = cmdArgs.includes('--factory');
+      const noAnim = cmdArgs.includes('--no-anim');
       clearTerminalForLogo();
-      console.log(renderLogo(chalk));
+      console.log(isFactory ? renderFactoryLogo(chalk) : renderLogo(chalk));
       console.log('');
-      await animateSplash(chalk);
+      if (!noAnim) {
+        if (isFactory) await animateFactorySplash(chalk);
+        else await animateSplash(chalk);
+      }
       console.log('');
     },
   }),
 };
 
 if (!command || command === '--help' || command === '-h') {
+  const noAnim = args.includes('--no-anim');
+  const resumable = detectResumableDemand(resolve(process.cwd()));
+  const isFactoryActive = resumable.installed && resumable.mode === 'factory';
+
   clearTerminalForLogo();
-  console.log(renderLogo(chalk) + `
+  console.log((isFactoryActive ? renderFactoryLogo(chalk) : renderLogo(chalk)) + `
 
   spec-man v${pkg.version}
 
   Uso: npx spec-man <comando>   (ou "specman <comando>")
 
   Comandos:
-    install                       Instala o spec-man e os 14 agentes no projeto atual
-                                  Opções: --yes (instalação rápida com padrões detectados)
-    status [agente]               Mostra progresso (tasks/subtasks), retomada ou report de um agente
+    install                       Instala o spec-man e os agentes specman-* no projeto atual
+                                  Opções: --yes | --dry-run | --offline | --rollback [id] | --list-backups | --json
+    mode [control|factory]        Alterna entre SpecMan (control) e SpecFactory (factory) com splash de transição
+    factory "<ideia>" [opções]    Inicia a SpecFactory (PO/SaaS → CTO → Engenharia → Smoke Test → Produção)
+                                  Opções: --dir <pasta> | --autonomy checkpoint|autonomous|supervised | --stack | --deploy
+    resume [--json]               Detecta e mostra o estágio físico da demanda em andamento para retomada automática
+    connect [jira|trello|...]     Conecta Jira, Trello, Linear ou GitHub em 1 passo (MCP + env + state + config)
+    modules [--json]              Lista módulos escavados progressivamente (_sdd/steering/modules/) e alertas de atualização
+    status [agente] [--json]      Mostra progresso (tasks/subtasks), retomada ou report de um agente
     <agente> status               Atalho: report direto do agente (ex: specman arquiteto status)
-    gate [modo]                   Consulta ou altera o gate: task (padrão) | autopilot
-    validate [--phase p] [--diff] Valida fases Kiro (requirements|design|tasks), cobertura e files_scope
-    doctor                        Verifica saúde da instalação, harnesses, Git e Scribber
+    gate [modo] [--json]          Altera gate (task|autopilot) ou registra aprovação (gate approve <gate>)
+    validate [opções]             Valida schemas, fases (business|cto|requirements|design|tasks|release) e --diff
+    doctor [--json]               Verifica saúde da instalação, schemas, modo, módulos, harnesses, Git e conectores
     mcp [list|add]                Conecta MCPs (Jira, Trello, Figma, Stitch, IntelliJ, Playwright...)
-    update [--clean]              Atualiza agentes/templates, migra v1→v2 e limpa arquivos obsoletos
+    update [--dry-run] [--clean]  Atualiza agentes, migra sdd-* → specman-* e schema preservando customizações
     add-engine                    Adiciona suporte a mais harnesses (Claude, Codex, Gemini, etc.)
-    squad                         Exibe a splashscreen animada e a galeria neon dos 14 agentes
+    squad [--factory]             Exibe a splashscreen animada e a galeria neon (SpecMan ou SpecFactory)
     demo [--fast]                 Simula uma demanda completa (spec → ondas → CI/QA/Review → PR)
-    uninstall                     Remove o spec-man do projeto com segurança
+    uninstall [--dry-run] [--json] Remove o spec-man preservando conteúdo pré-existente e customizações
 
   Comandos principais no chat da IA (após instalar):
-    /specman                        Inicia ou retoma o fluxo (requirements → design → tasks)
-    /specman status                 Mostra em que pé está, o que foi feito e o que falta
-    /specman <agente> [status]      Report ou ação direta de um agente (ex: /specman arquiteto status)
-    /specman gate task              Padrão: pausa após cada Task (resumo ✅, diff recolhível e DESFAZER)
-    /specman gate autopilot         Contínuo: executa ondas, CI, QA e Review até precisar de autorização para publicar
+    /specman                        Retoma automaticamente demanda em andamento ou inicia uma nova
+    /specman factory <ideia>        Modo SpecFactory: PO/SaaS → CTO → Engenharia → Release
+    /specman mode control|factory   Alterna entre controle rigoroso (SpecMan) e fábrica autônoma (SpecFactory)
+    /specman connect <provider>     Conecta Jira/Trello/Linear/GitHub ao fechar o plano
+    /specman status [agente]        Mostra em que pé está, o que foi feito e o que falta
+    /specman gate task|autopilot    Alterna ritmo dos gates humanos
     /specman investigate <fluxo>    Analisa fluxo em modo somente leitura (gera mapa e invariantes)
     /specman refactor <alvo>        Melhora código mantendo comportamento (baseline + CI + QA)
     /specman pr-status              Verifica checks do CI remoto e comentários de review no PR
-    /specman design-system          Catálogo de componentes e showroom dev-only
     /specman hotfix <bug>           Correção rápida com teste de regressão, CI, QA e PR
-    /specman rollback <Txx>         Reverte com segurança commits de uma tarefa/onda
-    /specman pause | resume         Pausa a demanda atual ou retoma uma pausada
     /specman sync                   Atualiza Alma e Steering (product, tech, structure e módulos)
-    /specman help                   Explica todos os 14 agentes e personas em linguagem simples
+    /specman help                   Explica todos os agentes e modos em linguagem simples
   `);
-  await animateSplash(chalk);
+
+  if (resumable.found) {
+    const d = resumable.demand;
+    console.log(chalk.hex('#facc15').bold(`  ▶ Demanda em andamento detectada: ${d.id} (modo: ${d.mode} · estágio: ${d.stage})`));
+    console.log(chalk.gray(`    Próxima ação: ${d.nextAction}`));
+    console.log(chalk.gray('    Rode "npx spec-man resume" ou abra "/specman" no chat para continuar automaticamente.\n'));
+  }
+
+  if (!noAnim) {
+    if (isFactoryActive) await animateFactorySplash(chalk);
+    else await animateSplash(chalk);
+  }
   process.exit(0);
 }
 

@@ -37,16 +37,19 @@ Você está atuando como **[Avatar] [Persona] ([Papel])** no fluxo spec-man.
 | Avatar | Persona | Gênero | Papel | `Role` sugerido | Caminho do Skill |
 | :---: | :--- | :---: | :--- | :--- | :--- |
 | `ᗣ` | **Mark** | Masc. (`o`) | Orquestrador Central | *(sessão principal)* | `specman/SKILL.md` |
-| `ᗣ` | **Alan** | Masc. (`o`) | Escavador de Contexto & Steering | `SDD Alan (Escavador)` | `sdd-escavador/SKILL.md` |
-| `ᗣ` | **Martin** | Masc. (`o`) | Arquiteto (`requirements` + `design`) | `SDD Martin (Arquiteto)` | `sdd-arquiteto/SKILL.md` |
-| `ᗣ` | **Elon** | Masc. (`o`) | Planner (`tasks` + `subtasks`) | `SDD Elon (Planner)` | `sdd-planner/SKILL.md` |
-| `ᗣ` | **Grace** | Fem. (`a`) | Scribber (Jira/Trello/Board) | `SDD Grace (Scribber)` | `sdd-scribber/SKILL.md` |
-| `ᗣ` | **Linus** | Masc. (`o`) | Coordenador de Ondas | `SDD Linus (Coordenador)` | `sdd-coordinator/SKILL.md` |
-| `ᗣ` | **Steve** | Masc. (`o`) | UX Designer | `SDD Steve (UX Designer)` | `sdd-ux-design/SKILL.md` |
-| `ᗣ` | **Dieter** | Masc. (`o`) | UI Designer | `SDD Dieter (UI Designer)` | `sdd-ui-design/SKILL.md` |
-| `ᗣ` | **Larry** | Masc. (`o`) | Especialista em Banco de Dados | `SDD Larry (DB Specialist)` | `sdd-db-specialist/SKILL.md` |
-| `ᗣ` | **Bob** | Masc. (`o`) | Dev Senior Backend (`#1`, `#2`...) | `SDD Bob #N (Dev Backend)` | `sdd-dev-senior-backend/SKILL.md` |
-| `ᗣ` | **Dan** | Masc. (`o`) | Dev Senior Frontend (`#1`, `#2`...) | `SDD Dan #N (Dev Frontend)` | `sdd-dev-senior-frontend/SKILL.md` |
-| `ᗣ` | **Margaret** | Fem. (`a`) | QA Independente | `SDD Margaret (QA)` | `sdd-qa/SKILL.md` |
-| `ᗣ` | **James** | Masc. (`o`) | Continuous Integration (CI) | `SDD James (CI)` | `sdd-ci/SKILL.md` |
-| `ᗣ` | **Guido** | Masc. (`o`) | Reviewer Senior | `SDD Guido (Reviewer)` | `sdd-reviewer/SKILL.md` |
+| `ᗣ` | **Alan** | Masc. (`o`) | Escavador de Contexto & Steering | `SDD Alan (Escavador)` | `specman-escavador/SKILL.md` |
+| `ᗣ` | **Martin** | Masc. (`o`) | Arquiteto (`requirements` + `design`) | `SDD Martin (Arquiteto)` | `specman-arquiteto/SKILL.md` |
+| `ᗣ` | **Elon** | Masc. (`o`) | Planner (`tasks` + `subtasks`) | `SDD Elon (Planner)` | `specman-planner/SKILL.md` |
+| `ᗣ` | **Grace** | Fem. (`a`) | Scribber (Jira/Trello/Board) | `SDD Grace (Scribber)` | `specman-scribber/SKILL.md` |
+| `ᗣ` | **Linus** | Masc. (`o`) | Coordenador de Ondas | `SDD Linus (Coordenador)` | `specman-coordinator/SKILL.md` |
+| `ᗣ` | **Steve** | Masc. (`o`) | UX Designer | `SDD Steve (UX Designer)` | `specman-ux-design/SKILL.md` |
+| `ᗣ` | **Dieter** | Masc. (`o`) | UI Designer | `SDD Dieter (UI Designer)` | `specman-ui-design/SKILL.md` |
+| `ᗣ` | **Larry** | Masc. (`o`) | Especialista em Banco de Dados | `SDD Larry (DB Specialist)` | `specman-db-specialist/SKILL.md` |
+| `ᗣ` | **Bob** | Masc. (`o`) | Dev Senior Backend (`#1`, `#2`...) | `SDD Bob #N (Dev Backend)` | `specman-dev-senior-backend/SKILL.md` |
+| `ᗣ` | **Dan** | Masc. (`o`) | Dev Senior Frontend (`#1`, `#2`...) | `SDD Dan #N (Dev Frontend)` | `specman-dev-senior-frontend/SKILL.md` |
+| `ᗣ` | **Margaret** | Fem. (`a`) | QA Independente | `SDD Margaret (QA)` | `specman-qa/SKILL.md` |
+| `ᗣ` | **James** | Masc. (`o`) | Continuous Integration (CI) | `SpecMan James (CI)` | `specman-ci/SKILL.md` |
+| `ᗣ` | **Guido** | Masc. (`o`) | Reviewer Senior | `SpecMan Guido (Reviewer)` | `specman-reviewer/SKILL.md` |
+| `ᗣ` | **PO / Product** | Neutro | Estrategista de Produto & SaaS *(SpecFactory)* | `SpecFactory PO` | `specman-po-product/SKILL.md` |
+| `ᗣ` | **CTO** | Neutro | Estrategista Técnico & Infra *(SpecFactory)* | `SpecFactory CTO` | `specman-cto/SKILL.md` |
+| `ᗣ` | **Release** | Neutro | DevOps, Smoke Test & Deploy *(SpecFactory)* | `SpecFactory Release` | `specman-release/SKILL.md` |

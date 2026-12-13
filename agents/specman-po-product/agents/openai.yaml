@@ -1,0 +1,6 @@
+interface:
+  display_name: "SpecFactory PO / Product"
+  short_description: "Analisa dor do cliente, ICP, monetização, modelo SaaS e recorte de MVP para a SpecFactory."
+  icon_small: "./assets/icon.svg"
+policy:
+  allow_implicit_invocation: false

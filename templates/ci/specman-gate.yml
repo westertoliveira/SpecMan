@@ -1,0 +1,23 @@
+name: Spec-Man Gate
+
+on:
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  specman-validate:
+    name: Spec-Man Deterministic Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run Spec-Man Gate
+        uses: westertoliveira/SpecMan@v2.3.0
+        with:
+          strict: 'true'

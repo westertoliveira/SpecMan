@@ -1,0 +1,6 @@
+interface:
+  display_name: "SpecFactory Release / DevOps"
+  short_description: "Empacota com Docker/CI-CD, executa smoke test real (/health) e prepara/executa deploy na SpecFactory."
+  icon_small: "./assets/icon.svg"
+policy:
+  allow_implicit_invocation: false

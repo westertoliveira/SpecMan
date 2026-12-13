@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://spec-man.dev/schemas/gates-log.schema.json",
+  "title": "Spec-Man Gate Log Entry",
+  "type": "object",
+  "required": ["timestamp", "gate", "decision"],
+  "properties": {
+    "timestamp": {
+      "type": "string",
+      "minLength": 10
+    },
+    "demand_id": {
+      "type": "string"
+    },
+    "gate": {
+      "type": "string",
+      "enum": [
+        "requirements",
+        "design",
+        "plan",
+        "task",
+        "db_migration",
+        "dependency_approval",
+        "delete_test",
+        "diff_budget",
+        "pr_merge",
+        "rollback"
+      ]
+    },
+    "decision": {
+      "type": "string",
+      "enum": ["approved", "rejected", "waived"]
+    },
+    "approved_by": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "note": {
+      "type": "string"
+    }
+  }
+}

@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "2.4.0"
+  version: "2.5.0"
   framework: spec-man
   role: orchestrator
 ---
@@ -63,17 +63,18 @@ Antes de seguir o pipeline, verifique se a mensagem do usuário traz um comando 
 14. **`mode control` | `mode factory`** *(alternância bidirecional)*
    - **`mode control`:** sempre permitido; alterna para o modo SpecMan de controle rigoroso (atualize `.specman/state.json` `mode = "control"` e `.specman/config.toml` `[mode].active = "control"`).
    - **`mode factory`:** verifique `[mode].allow_factory_mode` em `.specman/config.toml`; se `false`, recuse respeitando a trava do repositório. Se permitido, alterne para **SpecFactory** (`mode = "factory"`).
-15. **`factory <ideia>`** *(SpecFactory — da ideia à produção)*
+15. **`factory <ideia>`** *(Camada Superior de Idealização — Market [opcional] + PO + CTO → Handoff para SpecMan)*
    - Verifique `allow_factory_mode` e, em repositório com código já existente, confirme se está em pasta isolada ou explicitamente autorizado (`allow_existing_repo = true`).
-   - Crie `_sdd/specs/F00X-<slug>/idea.md` + `factory-run.json` e conduza:
-     1. **`specman-po-product` (PO / Product):** gera `business-case.md` (dor do cliente, ICP, monetização, modelo SaaS, MVP) → `npx spec-man validate --phase business`.
-     2. **`specman-cto` (CTO):** gera `cto-blueprint.md` (stack pragmática, multi-tenant, auth/billing, infra/custo) + steering inicial → `npx spec-man validate --phase cto`.
-     3. **Checkpoint (`autonomy = checkpoint`):** 1 única pausa curta para o dono aprovar produto/monetização/stack; em `autonomous`, segue direto registrando premissas em `assumptions.md`.
-     4. **Engenharia Core (`requirements → design → tasks → Ondas → CI/QA/Review + validate --diff`):** executa com auto-healing loop até `factory.max_phase_retries`.
-     5. **`specman-release` (Release / DevOps):** Dockerfile, CI/CD, `.env.example`, `RUNBOOK.md`, smoke test real (`/health` + fluxo core) e `release-report.md` → `npx spec-man validate --phase release`.
-   - Ao finalizar v1 em produção, lembre que basta rodar `/specman mode control` para assumir manutenção sob controle máximo.
-16. **`connect [jira|trello|linear|github]`** *(conexão facilitada com tracker)*
-   - Execute ou oriente `npx spec-man connect <provider>` para configurar MCP + `.specman/mcp.env.example` + `tracker.provider` em 1 passo.
+   - Crie `_sdd/specs/F00X-<slug>/idea.md` + `factory-run.json` e conduza a **Mesa de Idealização Interativa**:
+     0. *(Opcional)* **`specman-market` (Market / Challenger):** mapeia 3–5 concorrentes, riscos de morte (pre-mortem) e estratégia para os primeiros 10 clientes (`market-brief.md`).
+     1. **`specman-po-product` (PO / Product):** conduz rodadas curtas de entrevista/debate com o usuário (dor, ICP, monetização, modelo SaaS, corte de MVP) → gera `business-case.md` → `npx spec-man validate --phase business` → **🛑 aguarda aprovação humana (`npx spec-man gate approve business`)**.
+     2. **`specman-cto` (CTO):** discute stack, multi-tenant, billing, LGPD e custo de infra com o usuário → gera `cto-blueprint.md` + steering inicial → `npx spec-man validate --phase cto` → **🛑 aguarda aprovação humana (`npx spec-man gate approve cto`)**.
+     3. **Handoff direto para o fluxo existente do SpecMan:** após aprovar `business` e `cto`, segue normalmente o pipeline completo (`specman-arquiteto` → UX/UI [se frontend] → `design.md` → `specman-planner` → `specman-techlead` & Ondas → CI/QA/Security/Diff/Trace → Reviewer → PR), no ritmo escolhido (`task` ou `autopilot`).
+16. **`connect [jira|trello|linear|github|penpot|pendev|figcraft|stitch|figma]`** *(conexão facilitada)*
+   - Execute ou oriente `npx spec-man connect <provider>` para configurar MCP de backlog ou design em 1 passo.
+17. **`security` / `debugger`** *(especialistas sob demanda)*
+   - Acione **`specman-security`** automaticamente quando a spec tocar auth, RBAC, multi-tenancy, pagamentos/webhooks, PII/LGPD ou upload de arquivos (ou sob pedido direto).
+   - Acione **`specman-debugger`** em bugs difíceis/regressões para isolamento científico de causa raiz (RCA) + teste de regressão obrigatório antes do fix.
 
 ## Ao ser ativado (fluxo padrão + retomada automática)
 
@@ -101,31 +102,35 @@ Prepare os artefatos em sequência. Revisões intermediárias são opcionais; a 
    - **James (`specman-ci`):** investiga a esteira real de CI do repo (`.github/workflows`, `Jenkinsfile`, `pom.xml`, `package.json`, etc.) e registra os comandos reais em `_sdd/steering/tech.md`.
    - **Margaret (`specman-qa`):** investiga a suíte e padrões de testes existentes (`tests/`, `src/test/`, Jest/Vitest/JUnit/Playwright/etc.) e registra em `_sdd/steering/tech.md`.
 2. **Fase 1 — SÓ `requirements.md` (`Martin` — `specman-arquiteto`):**
-   - Alinha decisões abertas (`[1] a/b/c`, máx. 3 por rodada) e escreve **apenas** `_sdd/specs/<id>/requirements.md` (`RF`, `RN`, `- [ ] AC-xx.y` em EARS).
-   - **Trava obrigatória:** rode `npx spec-man validate --phase requirements`. Só abra o gate se passar sem erros.
-   - Apresente requisitos para revisão intermediária quando solicitado ou necessário.
-3. **Fase 2 — Escavação Progressiva de Módulo + SÓ `design.md` (`Martin` — `specman-arquiteto`):**
-   - **Aprendizado Progressivo (obrigatório em projetos grandes):** identifique qual(is) módulo(s) do projeto a demanda toca. Se `_sdd/steering/modules/<modulo>.md` ainda não existir (ou estiver desatualizado segundo `npx spec-man modules`), acione primeiro **Alan (`specman-escavador`)** para escavar **aquele módulo específico**, documentá-lo em `_sdd/steering/modules/<modulo>.md` (com `paths` e `last_excavated_commit`) e atualizar `_sdd/steering/modules/INDEX.md`.
-   - Escreve `_sdd/specs/<id>/design.md` (Arquitetura, Diagrama Mermaid, Estrutura de Pastas, Contratos ligados a `REQ-xx`, Estratégia de Testes no padrão descoberto por `Margaret`, ADRs e Pré-Review).
-   - **Trava obrigatória:** rode `npx spec-man validate --phase design`. Só abra o gate se passar sem erros.
-   - Apresente o design para revisão intermediária quando solicitado ou necessário.
-4. **Fase 3 — SÓ `tasks.md` (`Elon` — `specman-planner`):**
+   - Alinha decisões abertas (`[1] a/b/c`, máx. 3 por rodada) e escreve **apenas** `_sdd/specs/<id>/requirements.md` (`RF`, `RN`, `- [ ] AC-xx.y` em EARS, marcando `Envolve Frontend: Sim | Não`).
+   - **Trava obrigatória:** rode `npx spec-man validate --phase requirements`. Só avance se passar sem erros.
+3. **Fase 1.5 — UX + UI Interativo *(somente se `Envolve Frontend: Sim` — `Steve` + `Dieter`)*:**
+   - **Steve (`specman-ux-design`)** desenha jornada Mermaid, estados obrigatórios e wireframe a partir do padrão real do projeto.
+   - **Dieter (`specman-ui-design`)** extrai tokens/componentes reais do repositório e entrega o protótipo clicável (no MCP conectado **Penpot / Pen.dev / FigCraft / Stitch / Figma** e/ou `_sdd/specs/<id>/prototypes/<slug>-preview.html` multi-tela).
+   - **🛑 Gate Interativo de Design (`gates.design = true`):** o usuário revisa e itera apenas no protótipo até aprovar (`npx spec-man gate approve design`). Só então o Arquiteto trava APIs e contratos!
+4. **Fase 2 — Escavação Progressiva de Módulo + SÓ `design.md` (`Martin` — `specman-arquiteto`):**
+   - **Aprendizado Progressivo (obrigatório em projetos grandes):** identifique qual(is) módulo(s) do projeto a demanda toca. Se `_sdd/steering/modules/<modulo>.md` ainda não existir (ou estiver desatualizado segundo `npx spec-man modules`), acione primeiro **Alan (`specman-escavador`)** para escavar **aquele módulo específico**, documentá-lo em `_sdd/steering/modules/<modulo>.md` e atualizar `_sdd/steering/modules/INDEX.md`.
+   - **Segurança sob risco:** se a demanda tocar auth, RBAC, pagamentos, webhooks, multi-tenancy ou LGPD/PII, acione **`specman-security`** para anexar o Threat Model leve (STRIDE).
+   - Escreve `_sdd/specs/<id>/design.md` já batendo 100% com o protótipo aprovado (Arquitetura, Diagrama Mermaid, Estrutura de Pastas, Contratos ligados a `REQ-xx`, Estratégia de Testes e ADRs).
+   - **Trava obrigatória:** rode `npx spec-man validate --phase design`. Só avance se passar sem erros.
+5. **Fase 3 — SÓ `tasks.md` (`Elon` — `specman-planner`):**
    - Gera `_sdd/specs/<id>/tasks.md` (`Épico → História → Task → Subtask`, 100% com caixinhas `- [ ]`, blocos `Título`, `Objetivo`, `Implementação`, `Testes`, `Demo` e `Resumo do Plano`) + `backlog.json`.
    - **Trava obrigatória:** rode `npx spec-man validate --phase tasks`. Só abra o gate se passar sem erros.
-   - **Conexão facilitada com Jira/Trello/Linear/GitHub:** se o projeto ainda estiver apenas com board local (`tracker.provider = local|auto` sem MCP/CLI conectado), inclua 1 linha no Gate do Plano perguntando se o usuário quer sincronizar este plano com **Jira**, **Trello**, **Linear** ou **GitHub** — e, se sim, execute/oriente o atalho em 1 passo `npx spec-man connect <jira|trello|linear|github>`.
+   - **Conexão facilitada com Jira/Trello/Linear/GitHub:** se o projeto ainda estiver apenas com board local, inclua 1 linha no Gate do Plano oferecendo `npx spec-man connect <jira|trello|linear|github>`.
    - **🛑 APROVAÇÃO OBRIGATÓRIA DO PLANO (`tasks.md` + escolha de ritmo):** mostre o preview e pergunte em 1 linha: *"Aprovar no padrão **`task`** (pausa após cada task) ou **`autopilot`** (segue até o PR final)?"*
-5. **Grace — Scribber (`specman-scribber`):** mantém `tasks.md` atualizado e sincroniza o tracker nos checkpoints configurados, somente com autorização para escrita externa.
-6. **Execução Paralela em Ondas — Linus (`specman-coordinator`):**
-   - Dispara especialistas (`Steve`, `Dieter`, `Larry`, `Bob #1..N`, `Dan #1..N`) com contexto limpo + steering do módulo (`_sdd/steering/modules/<modulo>.md`).
-   - **Devs nunca editam `tasks.md` diretamente:** devolvem handoff em linguagem humana + `git diff --stat`; **Linus/Grace** marcam `[x]` em `tasks.md` em tempo real.
+6. **Grace — Scribber (`specman-scribber`):** mantém `tasks.md` atualizado e sincroniza o tracker nos checkpoints configurados, somente com autorização para escrita externa.
+7. **Execução Paralela em Ondas — Linus (`specman-techlead`):**
+   - Dispara especialistas (`Larry`, `Bob #1..N`, `Dan #1..N`, além de `specman-debugger` em bugs difíceis e canal `DESIGN_FEEDBACK_REQUEST` com `Steve`/`Dieter` se surgir detalhe visual) com contexto limpo + steering do módulo.
+   - **Devs nunca editam `tasks.md` diretamente:** devolvem handoff em linguagem humana + `git diff --stat`; **Linus (Tech Lead) / Grace** marcam `[x]` em `tasks.md` em tempo real.
    - **🛑 Trava de Segurança DB (`gates.db_migration = true`):** pausa se `Larry` sinalizar `critical_schema_change: true`.
-   - Ao concluir cada task, atualize `tasks.md`, `backlog.json` e `board.md` e apresente um checkpoint com checklist, resumo, testes e pendências. Se a atualização falhar, informe explicitamente. No modo `task`, pause; no `autopilot`, continue após registrar o checkpoint.
-7. **Verificação em Sequência (`James` CI → `Margaret` QA):**
+   - Ao concluir cada task, atualize `tasks.md`, `backlog.json` e `board.md` e apresente um checkpoint com checklist, resumo, testes e pendências. No modo `task`, pause; no `autopilot`, continue após registrar o checkpoint.
+8. **Verificação em Sequência (`James` CI → `Margaret` QA → `Security` [se risco] → `validate --diff` & `trace`):**
    - Primeiro **James (CI)** executa a esteira real descoberta na Fase 0 (`lint`, `typecheck`, `build`, testes, Jenkins local).
    - Só após `🟢 PASS` do CI, **Margaret (QA)** valida `AC-xx.y` (marcando `[x]` em `requirements.md`), casos de borda e segurança no padrão de testes do projeto.
+   - Execute `npx spec-man validate --diff` e `npx spec-man trace` para prova determinística e matriz de rastreabilidade.
    - Máx. `2` retries automáticos — na 2ª falha, **para e escala para o dono ou para o Arquiteto (`Martin`)**.
-8. **Fechamento — Guido (`specman-reviewer`) & PR no GitHub:**
-   - Audita `requirements.md` + `design.md` + `tasks.md` + diff + parecer CI/QA.
+9. **Fechamento — Guido (`specman-reviewer`) & PR:**
+   - Audita `requirements.md` + `design.md` + `tasks.md` + `traceability.md` + diff + parecer CI/QA/Security.
    - Apresente o parecer e solicite autorização antes de push ou abertura de PR. Mantenha os cards em PR aberto até observar o merge; revisão, aprovação e merge cabem às pessoas responsáveis.
 
 ## Handoff Compacto e Economia de Contexto

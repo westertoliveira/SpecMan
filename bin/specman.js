@@ -28,6 +28,8 @@ const commands = {
   resume:       () => import('../lib/commands/resume.js'),
   connect:      () => import('../lib/commands/connect.js'),
   modules:      () => import('../lib/commands/modules.js'),
+  trace:        () => import('../lib/commands/trace.js'),
+  hooks:        () => import('../lib/commands/hooks.js'),
   validate:     () => import('../lib/commands/validate.js'),
   doctor:       () => import('../lib/commands/doctor.js'),
   mcp:          () => import('../lib/commands/mcp.js'),
@@ -69,8 +71,10 @@ if (!command || command === '--help' || command === '-h') {
     factory "<ideia>" [opções]    Inicia a SpecFactory (PO/SaaS → CTO → Engenharia → Smoke Test → Produção)
                                   Opções: --dir <pasta> | --autonomy checkpoint|autonomous|supervised | --stack | --deploy
     resume [--json]               Detecta e mostra o estágio físico da demanda em andamento para retomada automática
-    connect [jira|trello|...]     Conecta Jira, Trello, Linear ou GitHub em 1 passo (MCP + env + state + config)
+    connect <provider> [--json]   Conecta Jira/Trello/Linear/GitHub ou Penpot/Pen.dev/FigCraft/Stitch/Figma em 1 passo
     modules [--json]              Lista módulos escavados progressivamente (_sdd/steering/modules/) e alertas de atualização
+    trace [--strict] [--json]     Gera matriz auditável REQ → AC → Task → Commit → Gate (traceability.json/.md)
+    hooks [install|uninstall|status] Instala/remove git hook pre-push local rodando validate --diff
     status [agente] [--json]      Mostra progresso (tasks/subtasks), retomada ou report de um agente
     <agente> status               Atalho: report direto do agente (ex: specman arquiteto status)
     gate [modo] [--json]          Altera gate (task|autopilot) ou registra aprovação (gate approve <gate>)

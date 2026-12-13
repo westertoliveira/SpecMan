@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Protótipo Editável — {{DEMAND_ID}} / {{STORY_ID}}</title>
+  <title>Protótipo Interativo — {{DEMAND_ID}} / {{STORY_ID}}</title>
   <style>
+    /* Dieter (UI): substitua os tokens abaixo EXATAMENTE pelos tokens reais extraídos do repositório */
     :root {
       --bg: #f8fafc;
       --surface: #ffffff;
@@ -17,75 +18,171 @@
     }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: var(--font-sans); background: #0f172a; color: var(--text); }
-    .sdd-toolbar {
-      position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 12px;
+    .specman-toolbar {
+      position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 10px;
       align-items: center; justify-content: space-between; padding: 10px 16px;
-      background: #1e293b; color: #f8fafc; border-bottom: 1px solid #334155; font-size: 13px;
+      background: #1e293b; color: #f8fafc; border-bottom: 1px solid #334155; font-size: 12px;
     }
-    .sdd-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .sdd-btn {
+    .specman-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .specman-btn {
       border: 1px solid #475569; background: #0f172a; color: #e2e8f0;
-      padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 12px;
+      padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 12px;
     }
-    .sdd-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
-    .sdd-stage { display: flex; justify-content: center; padding: 20px; min-height: calc(100vh - 52px); }
-    .sdd-frame {
+    .specman-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+    .specman-stage { display: flex; justify-content: center; padding: 20px; min-height: calc(100vh - 52px); gap: 16px; }
+    .specman-frame {
       width: 1280px; max-width: 100%; background: var(--bg); border-radius: 12px;
       overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.35); transition: width .2s ease;
     }
-    .sdd-frame[data-viewport="tablet"] { width: 768px; }
-    .sdd-frame[data-viewport="mobile"] { width: 375px; }
-    .sdd-state { display: none; padding: 24px; }
-    .sdd-state.active { display: block; }
+    .specman-frame[data-viewport="tablet"] { width: 768px; }
+    .specman-frame[data-viewport="mobile"] { width: 375px; }
+    .specman-screen { display: none; }
+    .specman-screen.active { display: block; }
+    .specman-state { display: none; padding: 24px; }
+    .specman-state.active { display: block; }
+    .specman-inspector {
+      display: none; width: 320px; max-width: 100%; background: #1e293b; color: #e2e8f0;
+      border-radius: 12px; padding: 16px; font-size: 12px; align-self: flex-start;
+      border: 1px solid #334155;
+    }
+    .specman-inspector.open { display: block; }
+    .specman-chip {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; margin: 2px;
+      background: #0f172a; border: 1px solid #475569;
+    }
+    .specman-chip.reused { border-color: #22c55e; color: #86efac; }
+    .specman-chip.new { border-color: #f59e0b; color: #fde68a; }
+    [data-component].highlight-components { outline: 2px dashed #38bdf8; outline-offset: 2px; }
   </style>
 </head>
 <body>
-  <div class="sdd-toolbar">
-    <strong>Protótipo {{STORY_ID}} — {{TITLE}} (Somente Preview)</strong>
-    <div class="sdd-group">
-      <span>Estado:</span>
-      <button class="sdd-btn active" onclick="setState('success', this)">🟢 Sucesso</button>
-      <button class="sdd-btn" onclick="setState('loading', this)">⏳ Carregando</button>
-      <button class="sdd-btn" onclick="setState('empty', this)">📭 Vazio</button>
-      <button class="sdd-btn" onclick="setState('error', this)">🔴 Erro</button>
+  <div class="specman-toolbar">
+    <strong>Protótipo {{DEMAND_ID}} — {{TITLE}}</strong>
+
+    <!-- Navegação entre múltiplas telas do fluxo -->
+    <div class="specman-group" id="screen-nav">
+      <span>Telas:</span>
+      <button class="specman-btn active" onclick="goToScreen('main', this)">1. Principal</button>
+      <button class="specman-btn" onclick="goToScreen('detail', this)">2. Detalhe / Modal</button>
     </div>
-    <div class="sdd-group">
+
+    <div class="specman-group">
+      <span>Estado:</span>
+      <button class="specman-btn active" onclick="setState('success', this)">🟢 Sucesso</button>
+      <button class="specman-btn" onclick="setState('loading', this)">⏳ Carregando</button>
+      <button class="specman-btn" onclick="setState('empty', this)">📭 Vazio</button>
+      <button class="specman-btn" onclick="setState('error', this)">🔴 Erro</button>
+    </div>
+
+    <div class="specman-group">
       <span>Tela:</span>
-      <button class="sdd-btn active" onclick="setViewport('desktop', this)">Desktop (1280)</button>
-      <button class="sdd-btn" onclick="setViewport('tablet', this)">Tablet (768)</button>
-      <button class="sdd-btn" onclick="setViewport('mobile', this)">Mobile (375)</button>
+      <button class="specman-btn active" onclick="setViewport('desktop', this)">Desktop (1280)</button>
+      <button class="specman-btn" onclick="setViewport('tablet', this)">Tablet (768)</button>
+      <button class="specman-btn" onclick="setViewport('mobile', this)">Mobile (375)</button>
+      <button class="specman-btn" onclick="toggleInspector(this)">🧩 Componentes</button>
     </div>
   </div>
 
-  <div class="sdd-stage">
-    <div id="frame" class="sdd-frame" data-viewport="desktop">
-      <section id="state-success" class="sdd-state active">
-        <!-- Dieter: preencher com os componentes e tokens reais do projeto -->
-      </section>
-      <section id="state-loading" class="sdd-state">
-        <p>Carregando...</p>
-      </section>
-      <section id="state-empty" class="sdd-state">
-        <p>Nenhum item encontrado.</p>
-      </section>
-      <section id="state-error" class="sdd-state">
-        <p>Não foi possível carregar agora. Tente novamente.</p>
-      </section>
+  <div class="specman-stage">
+    <div id="frame" class="specman-frame" data-viewport="desktop">
+      <!-- Tela 1 -->
+      <div class="specman-screen active" data-screen="main">
+        <section data-state="success" class="specman-state active">
+          <!-- Dieter: preencher espelhando o shell (sidebar/header) e componentes reais do projeto -->
+          <div data-component="components/ui/PageHeader" data-origin="reused">
+            <h2>{{TITLE}}</h2>
+            <button onclick="goToScreen('detail')">Abrir Fluxo Secundário →</button>
+          </div>
+        </section>
+        <section data-state="loading" class="specman-state"><p>Carregando dados...</p></section>
+        <section data-state="empty" class="specman-state"><p>Nenhum registro encontrado ainda.</p></section>
+        <section data-state="error" class="specman-state"><p>Não foi possível carregar agora. Tente novamente.</p></section>
+      </div>
+
+      <!-- Tela 2 -->
+      <div class="specman-screen" data-screen="detail">
+        <section data-state="success" class="specman-state active">
+          <div data-component="components/ui/Drawer" data-origin="reused">
+            <button onclick="goToScreen('main')">← Voltar</button>
+            <h3>Detalhe / Formulário</h3>
+          </div>
+        </section>
+        <section data-state="loading" class="specman-state"><p>Carregando detalhe...</p></section>
+        <section data-state="empty" class="specman-state"><p>Selecione um item.</p></section>
+        <section data-state="error" class="specman-state"><p>Erro ao carregar detalhe.</p></section>
+      </div>
     </div>
+
+    <!-- Painel de rastreabilidade de componentes do projeto -->
+    <aside id="inspector" class="specman-inspector">
+      <h4 style="margin-top:0">Componentes Mapeados</h4>
+      <div id="component-list"></div>
+    </aside>
   </div>
 
   <script>
+    let activeState = 'success';
+
+    function goToScreen(screenId, btn) {
+      document.querySelectorAll('.specman-screen').forEach((el) => {
+        el.classList.toggle('active', el.dataset.screen === screenId);
+      });
+      if (btn) {
+        btn.parentElement.querySelectorAll('.specman-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+      } else {
+        const navBtns = document.querySelectorAll('#screen-nav .specman-btn');
+        navBtns.forEach((b) => b.classList.toggle('active', b.getAttribute('onclick')?.includes(`'${screenId}'`)));
+      }
+      applyStateToActiveScreen();
+      refreshComponentInspector();
+    }
+
+    function applyStateToActiveScreen() {
+      const screen = document.querySelector('.specman-screen.active');
+      if (!screen) return;
+      screen.querySelectorAll('.specman-state').forEach((el) => {
+        el.classList.toggle('active', el.dataset.state === activeState);
+      });
+    }
+
     function setState(name, btn) {
-      document.querySelectorAll('.sdd-state').forEach((el) => el.classList.remove('active'));
-      document.getElementById('state-' + name)?.classList.add('active');
-      btn.parentElement.querySelectorAll('.sdd-btn').forEach((b) => b.classList.remove('active'));
+      activeState = name;
+      applyStateToActiveScreen();
+      btn.parentElement.querySelectorAll('.specman-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
     }
+
     function setViewport(vp, btn) {
       document.getElementById('frame').setAttribute('data-viewport', vp);
-      btn.parentElement.querySelectorAll('.sdd-btn').forEach((b) => b.classList.remove('active'));
+      btn.parentElement.querySelectorAll('.specman-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
     }
+
+    function refreshComponentInspector() {
+      const listEl = document.getElementById('component-list');
+      const nodes = document.querySelectorAll('.specman-screen.active [data-component]');
+      const reused = [];
+      const created = [];
+      nodes.forEach((n) => {
+        const name = n.dataset.component;
+        if (n.dataset.origin === 'new') created.push(name);
+        else reused.push(name);
+      });
+      listEl.innerHTML =
+        `<p><strong>Reutilizados (${reused.length}):</strong><br/>${reused.map((c) => `<span class="specman-chip reused">${c}</span>`).join('') || 'nenhum'}</p>` +
+        `<p><strong>Novos (${created.length}):</strong><br/>${created.map((c) => `<span class="specman-chip new">${c}</span>`).join('') || 'nenhum'}</p>`;
+    }
+
+    function toggleInspector(btn) {
+      const panel = document.getElementById('inspector');
+      const open = panel.classList.toggle('open');
+      btn.classList.toggle('active', open);
+      document.querySelectorAll('[data-component]').forEach((el) => el.classList.toggle('highlight-components', open));
+      if (open) refreshComponentInspector();
+    }
+
+    refreshComponentInspector();
   </script>
 </body>
 </html>

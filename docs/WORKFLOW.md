@@ -4,16 +4,19 @@ Este guia detalha como o **Spec-Man** conduz uma demanda real da descoberta inic
 
 ---
 
-## 1. Anatomia das 6 Fases
+## 1. Anatomia das Fases
+
+> **Camada Opcional de Idealização (`mode: factory`):** antes da Fase 1 de engenharia, você pode ativar `npx spec-man mode factory` ou `npx spec-man factory "<ideia>"` para conduzir rodadas de entrevista com **PO (`specman-po-product` → `business-case.md` + `gate approve business`)** e discussão técnica com **CTO (`specman-cto` → `cto-blueprint.md` + `gate approve cto`)**. Assim que o produto é aprovado, o fluxo entra normalmente nas 6 fases abaixo!
 
 | Fase | Agentes | Artefatos Gerados | Limite de Escrita |
 | :--- | :--- | :--- | :--- |
-| **1. Descoberta** | Alan, James, Margaret | `_sdd/context/project-soul.md`, `_sdd/steering/{product,tech,structure}.md` | Somente `_sdd/` e `.specman/` |
+| **0. Idealização *(opt-in)*** | PO (`specman-po-product`), CTO (`specman-cto`) | `business-case.md`, `cto-blueprint.md` + gates `business`/`cto` | Somente `_sdd/` |
+| **1. Descoberta & Módulo** | Alan, James, Margaret | `project-soul.md`, `_sdd/steering/{product,tech,structure}.md` e `modules/<mod>.md` | Somente `_sdd/` e `.specman/` |
 | **2. Especificação** | Martin (e Steve se houver UX) | `_sdd/specs/<id>/requirements.md`, `design.md` | Somente `_sdd/` |
-| **3. Planejamento** | Elon, Grace | `_sdd/specs/<id>/tasks.md`, `backlog.json`, `board.md` | Somente `_sdd/` |
+| **3. Planejamento** | Elon, Grace (+ `connect` Jira/Trello) | `_sdd/specs/<id>/tasks.md`, `backlog.json`, `board.md` | Somente `_sdd/` |
 | **4. Execução** | Linus + Steve, Dieter, Larry, Bob, Dan | Código-fonte + testes no `files_scope` da task | Branch da história (`feat/Hxx-slug`) |
-| **5. Verificação** | James (CI) → Margaret (QA) → Guido (Review) | `ci-report.md`, `qa-report.md`, `reviews/<scope>-review.md` | Testes/relatórios |
-| **6. Entrega** | Grace, Mark | `board.md` atualizado, release notes e PR aberto | Push/PR **apenas com autorização** |
+| **5. Verificação & Enforcement** | James (CI) → Margaret (QA) → `validate --diff` → Guido (Review) | `ci-report.md`, `qa-report.md`, `reviews/<scope>-review.md` | Testes/relatórios |
+| **6. Entrega** | Grace, Mark *(+ `specman-release` opcional)* | `board.md`, release notes, PR aberto (ou `Dockerfile` + smoke test) | Push/PR **apenas com autorização** |
 
 ---
 

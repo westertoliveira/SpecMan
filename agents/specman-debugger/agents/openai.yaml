@@ -1,0 +1,6 @@
+interface:
+  display_name: "SpecMan Debugger / RCA"
+  short_description: "Isola causa raiz (RCA) com evidência e teste de regressão obrigatório antes da correção mínima."
+  icon_small: "./assets/icon.svg"
+policy:
+  allow_implicit_invocation: false

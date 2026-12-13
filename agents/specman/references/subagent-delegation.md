@@ -41,7 +41,7 @@ Você está atuando como **[Avatar] [Persona] ([Papel])** no fluxo spec-man.
 | `ᗣ` | **Martin** | Masc. (`o`) | Arquiteto (`requirements` + `design`) | `SDD Martin (Arquiteto)` | `specman-arquiteto/SKILL.md` |
 | `ᗣ` | **Elon** | Masc. (`o`) | Planner (`tasks` + `subtasks`) | `SDD Elon (Planner)` | `specman-planner/SKILL.md` |
 | `ᗣ` | **Grace** | Fem. (`a`) | Scribber (Jira/Trello/Board) | `SDD Grace (Scribber)` | `specman-scribber/SKILL.md` |
-| `ᗣ` | **Linus** | Masc. (`o`) | Coordenador de Ondas | `SDD Linus (Coordenador)` | `specman-coordinator/SKILL.md` |
+| `ᗣ` | **Linus** | Masc. (`o`) | Tech Lead de Ondas | `SpecMan Linus (Tech Lead)` | `specman-techlead/SKILL.md` |
 | `ᗣ` | **Steve** | Masc. (`o`) | UX Designer | `SDD Steve (UX Designer)` | `specman-ux-design/SKILL.md` |
 | `ᗣ` | **Dieter** | Masc. (`o`) | UI Designer | `SDD Dieter (UI Designer)` | `specman-ui-design/SKILL.md` |
 | `ᗣ` | **Larry** | Masc. (`o`) | Especialista em Banco de Dados | `SDD Larry (DB Specialist)` | `specman-db-specialist/SKILL.md` |
@@ -50,6 +50,9 @@ Você está atuando como **[Avatar] [Persona] ([Papel])** no fluxo spec-man.
 | `ᗣ` | **Margaret** | Fem. (`a`) | QA Independente | `SDD Margaret (QA)` | `specman-qa/SKILL.md` |
 | `ᗣ` | **James** | Masc. (`o`) | Continuous Integration (CI) | `SpecMan James (CI)` | `specman-ci/SKILL.md` |
 | `ᗣ` | **Guido** | Masc. (`o`) | Reviewer Senior | `SpecMan Guido (Reviewer)` | `specman-reviewer/SKILL.md` |
+| `ᗣ` | **Security** | Neutro | AppSec / LGPD *(sob risco)* | `SpecMan Security (AppSec)` | `specman-security/SKILL.md` |
+| `ᗣ` | **Debugger** | Neutro | Analista de Causa Raiz (RCA) | `SpecMan Debugger (RCA)` | `specman-debugger/SKILL.md` |
+| `ᗣ` | **Market** | Neutro | Pesquisa de Mercado & Challenger *(SpecFactory)* | `SpecFactory Market` | `specman-market/SKILL.md` |
 | `ᗣ` | **PO / Product** | Neutro | Estrategista de Produto & SaaS *(SpecFactory)* | `SpecFactory PO` | `specman-po-product/SKILL.md` |
 | `ᗣ` | **CTO** | Neutro | Estrategista Técnico & Infra *(SpecFactory)* | `SpecFactory CTO` | `specman-cto/SKILL.md` |
 | `ᗣ` | **Release** | Neutro | DevOps, Smoke Test & Deploy *(SpecFactory)* | `SpecFactory Release` | `specman-release/SKILL.md` |

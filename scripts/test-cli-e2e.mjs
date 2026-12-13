@@ -60,10 +60,13 @@ try {
   check(existsSync(join(tmpProject, '.claude', 'skills', 'specman', 'SKILL.md')), 'Orquestrador (/specman) instalado em .claude/skills/');
   check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-planner', 'SKILL.md')), 'Planner (specman-planner) instalado em .agents/skills/');
   check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-planner', 'agents', 'openai.yaml')), 'openai.yaml transportado para .agents/skills/');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-coordinator', 'SKILL.md')), 'Coordenador (specman-coordinator) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-techlead', 'SKILL.md')), 'Tech Lead (specman-techlead) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-security', 'SKILL.md')), 'Security / AppSec (specman-security) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-debugger', 'SKILL.md')), 'Debugger / RCA (specman-debugger) instalado');
   check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-db-specialist', 'SKILL.md')), 'DB Specialist (specman-db-specialist) instalado');
   check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-dev-senior-backend', 'SKILL.md')), 'Dev Senior Backend (specman-dev-senior-backend) instalado');
   check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-dev-senior-frontend', 'SKILL.md')), 'Dev Senior Frontend (specman-dev-senior-frontend) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-market', 'SKILL.md')), 'Market / Challenger (specman-market) instalado');
   check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-po-product', 'SKILL.md')), 'PO / Product (specman-po-product) instalado');
   check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-cto', 'SKILL.md')), 'CTO (specman-cto) instalado');
   check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-release', 'SKILL.md')), 'Release (specman-release) instalado');
@@ -106,15 +109,15 @@ try {
   const doctorOut = runCli(tmpProject, ['doctor']);
   check(doctorOut.includes('Instalação detectada') && doctorOut.includes('Arquivos íntegros'), 'doctor validou integridade do ambiente');
 
-  // 5. mcp list e mcp add
+  // 5. mcp list e mcp add (incluindo Penpot, FigCraft e Pen.dev)
   const mcpListOut = runCli(tmpProject, ['mcp', 'list']);
-  check(mcpListOut.includes('jira') && mcpListOut.includes('trello') && mcpListOut.includes('figma') && mcpListOut.includes('stitch') && mcpListOut.includes('intellij') && mcpListOut.includes('pencil'), 'mcp list exibiu catálogo completo');
+  check(mcpListOut.includes('jira') && mcpListOut.includes('penpot') && mcpListOut.includes('figcraft') && mcpListOut.includes('stitch') && mcpListOut.includes('pencil'), 'mcp list exibiu catálogo completo com Penpot, FigCraft, Stitch e Pen.dev');
 
-  runCli(tmpProject, ['mcp', 'add', 'jira,trello,figma,stitch,intellij,pendev']);
+  runCli(tmpProject, ['mcp', 'add', 'jira,trello,figma,stitch,intellij,pendev,penpot,figcraft']);
   const claudeMcp = JSON.parse(readFileSync(join(tmpProject, '.mcp.json'), 'utf8'));
   const agyMcp = JSON.parse(readFileSync(join(tmpProject, '.agents', 'mcp_config.json'), 'utf8'));
   const opencodeMcp = JSON.parse(readFileSync(join(tmpProject, 'opencode.json'), 'utf8'));
-  check(Boolean(claudeMcp.mcpServers?.jira && claudeMcp.mcpServers?.figma && claudeMcp.mcpServers?.stitch && claudeMcp.mcpServers?.pencil && claudeMcp.mcpServers?.intellij), 'mcp add gravou .mcp.json (Claude Code) com stitch e alias pendev→pencil');
+  check(Boolean(claudeMcp.mcpServers?.jira && claudeMcp.mcpServers?.figma && claudeMcp.mcpServers?.stitch && claudeMcp.mcpServers?.pencil && claudeMcp.mcpServers?.penpot && claudeMcp.mcpServers?.figcraft && claudeMcp.mcpServers?.intellij), 'mcp add gravou .mcp.json (Claude Code) com penpot, figcraft, stitch e pendev→pencil');
   check(Boolean(agyMcp.mcpServers?.trello), 'mcp add gravou .agents/mcp_config.json (Antigravity)');
   check(Boolean(opencodeMcp.mcp?.jira), 'mcp add gravou opencode.json (OpenCode)');
   check(existsSync(join(tmpProject, '.specman', 'mcp.env.example')), 'mcp.env.example gerado sem tokens hardcoded');
@@ -239,6 +242,14 @@ try {
     runCli(tmpDemand, ['gate', 'approve', 'db_migration', '--scope', 'db/migration/V1.sql', '--note', 'OK', '--json'])
   );
   check(gateApproveJson.ok === true && gateApproveJson.entry.gate === 'db_migration', 'gate approve gravou gates-log.jsonl válido');
+
+  const traceJson = JSON.parse(runCli(tmpDemand, ['trace', '--json']));
+  check(traceJson.ok === true && traceJson.summary.ac_total === 1 && traceJson.summary.ac_covered === 1, 'trace --json gerou matriz REQ->AC->Task->Gate');
+
+  const hookInstJson = JSON.parse(runCli(tmpDemand, ['hooks', 'install', '--json']));
+  check(hookInstJson.ok === true && existsSync(join(tmpDemand, '.git', 'hooks', 'pre-push')), 'hooks install --json instalou pre-push');
+  const hookUninstJson = JSON.parse(runCli(tmpDemand, ['hooks', 'uninstall', '--json']));
+  check(hookUninstJson.ok === true && hookUninstJson.removed === true, 'hooks uninstall --json removeu pre-push limpo');
 } finally {
   rmSync(tmpDemand, { recursive: true, force: true });
 }

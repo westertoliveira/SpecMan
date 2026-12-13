@@ -17,7 +17,10 @@
   <img src="assets/ghosts/margaret.svg" width="24" height="24" alt="Margaret" />
   <img src="assets/ghosts/james.svg" width="24" height="24" alt="James" />
   <img src="assets/ghosts/guido.svg" width="24" height="24" alt="Guido" />
+  <img src="assets/ghosts/security.svg" width="24" height="24" alt="Security" />
+  <img src="assets/ghosts/debugger.svg" width="24" height="24" alt="Debugger" />
   &nbsp;·&nbsp;
+  <img src="assets/ghosts/market.svg" width="24" height="24" alt="Market / Challenger" />
   <img src="assets/ghosts/po.svg" width="24" height="24" alt="PO / Product" />
   <img src="assets/ghosts/cto.svg" width="24" height="24" alt="CTO" />
   <img src="assets/ghosts/release.svg" width="24" height="24" alt="Release / DevOps" />
@@ -25,17 +28,17 @@
 
 # SPEC-MAN & SPEC-FACTORY
 
-**Controle Determinístico para Empresas · Fábrica de Software Agêntica da Ideia à Produção**
+**Controle Determinístico para Empresas · Camada de Idealização de Produto (Market + PO + CTO)**
 
-*Squad multiagente guiado por especificações (`requirements → design → tasks`) com dois modos alternáveis (`control` ↔ `factory`), enforcement determinístico no `git diff` e suporte a 14 harnesses de IA.*
+*Squad multiagente guiado por especificações (`requirements → UX/UI interativo → design → tasks`) com modo de controle (`control`), camada opcional de idealização (`factory`), enforcement determinístico no `git diff`, rastreabilidade `trace` e suporte a 14 harnesses de IA.*
 
-[![Version](https://img.shields.io/badge/version-2.4.0-00b4d8?style=flat-square)](package.json)
+[![Version](https://img.shields.io/badge/version-2.5.0-00b4d8?style=flat-square)](package.json)
 [![Node](https://img.shields.io/badge/node-%3E%3D18.20.2-22c55e?style=flat-square)](package.json)
-[![Agents](https://img.shields.io/badge/squad-17%20agentes%20%2B%20ajuda-a855f7?style=flat-square)](#o-squad-agentes-specman-)
+[![Agents](https://img.shields.io/badge/squad-20%20agentes%20%2B%20ajuda-a855f7?style=flat-square)](#o-squad-agentes-specman-)
 [![Harnesses](https://img.shields.io/badge/harnesses-14%20suportados-f59e0b?style=flat-square)](#harnesses-suportados)
 [![License](https://img.shields.io/badge/license-MIT-38bdf8?style=flat-square)](LICENSE)
 
-[Instalação](#-instalação-rápida) · [Modo SpecFactory](#-modo-specfactory-ideia--produção) · [Fluxo de Trabalho](#-fluxo-de-trabalho) · [O Squad](#-o-squad-agentes-specman-) · [Comandos CLI](#-comandos-da-cli) · [Comandos no Chat](#-comandos-no-chat) · [Guia Detalhado](docs/WORKFLOW.md)
+[Instalação](#-instalação-rápida) · [Modo SpecFactory](#modo-specfactory-camada-de-idealização--handoff-para-specman) · [Enforcement no PR](#enforcement-determinístico-no-pr-github-action) · [Fluxo de Trabalho](#fluxo-de-trabalho) · [O Squad](#o-squad-agentes-specman-) · [Comandos CLI](#comandos-da-cli) · [Comandos no Chat](#comandos-no-chat) · [Guia Detalhado](docs/WORKFLOW.md)
 
 </div>
 
@@ -46,7 +49,7 @@
 Pedir código direto no chat funciona para scripts pequenos, mas em projetos reais vira retrabalho, diffs gigantes e perda de contexto. O **Spec-Man** combina **prova determinística** com **dois modos operacionais**:
 
 - **Modo `control` (SpecMan — padrão para empresas e manutenção):** especificação antes do código, `validate --diff` bloqueando alterações fora de `files_scope`, segredos, migrations sem gate, novas dependências sem aprovação e testes apagados, com GitHub Action pronta (`action.yml`).
-- **Modo `factory` (SpecFactory — opt-in da ideia à produção):** adiciona **PO / Product** (dor, ICP, monetização, modelo SaaS), **CTO** (stack pragmática, multi-tenant, auth/billing, infra/custo) e **Release / DevOps** (Dockerfile, CI/CD, smoke test real `/health` e deploy), reaproveitando todo o motor determinístico de engenharia.
+- **Modo `factory` (SpecFactory — camada superior de idealização):** ativa **PO / Product** (rodadas de entrevista/debate sobre dor, ICP, monetização, modelo SaaS e recorte de MVP → gate `business`) e **CTO** (discussão de stack, multi-tenant, auth/billing e custo → gate `cto`). Assim que você aprova o produto, o fluxo passa direto para toda a engenharia já existente do SpecMan (`Arquiteto → Planner → Ondas → CI/QA/Diff → Reviewer`).
 - **Aprendizado progressivo em projetos grandes:** quando uma feature toca um módulo novo, o **Escavador** mapeia apenas aquele módulo em `_sdd/steering/modules/<modulo>.md` e o CLI `specman modules` detecta quando ele fica desatualizado.
 - **Retomada automática e zero lock-in:** sempre que `/specman` inicia, detecta demandas em andamento no `state.json` e no disco para continuar automaticamente. Funciona 100% local/offline e sem telemetria em 14 harnesses.
 
@@ -79,38 +82,34 @@ npx github:westertoliveira/SpecMan demo             # Simulação completa (6 fa
 
 ---
 
-## Modo SpecFactory (Ideia → Produção)
+## Modo SpecFactory (Camada de Idealização → Handoff para SpecMan)
 
-O **SpecMan** permite alternar livremente entre **controle rigoroso (`control`)** e **fábrica de software agêntica (`factory`)**:
+O **SpecMan** permite alternar livremente entre **controle direto de engenharia (`control`)** e a **camada superior de idealização de produto (`factory`)**:
 
-| Dimensão | `control` (SpecMan — padrão) | `factory` (SpecFactory — opt-in) |
+| Dimensão | `control` (SpecMan — padrão) | `factory` (SpecFactory — camada superior) |
 | :--- | :--- | :--- |
-| **Ideal para** | Projetos corporativos, manutenção, legado, evolução com time | Criar micro-SaaS, MVPs e produtos novos do zero até produção |
-| **Pipeline** | Descoberta → Spec → Plano → Ondas → CI/QA/Review → PR | **PO/SaaS → CTO/Infra** → Spec → Plano → Ondas → CI/QA/Review → **Release/Smoke Test** |
-| **Autonomia** | `task` (pausa por task) ou `autopilot` (pausa no plano e PR) | `checkpoint` (1 pausa após PO+CTO), `autonomous` (zero-touch) ou `supervised` |
+| **Ideal para** | Projetos corporativos, manutenção, legado, demandas já definidas | Tirar uma ideia/SaaS do papel com alinhamento de produto e arquitetura antes de codar |
+| **Pipeline** | Descoberta → Spec → Plano → Ondas → CI/QA/Review → PR | **Você ↔ PO (gate `business`) → Você ↔ CTO (gate `cto`)** → *handoff para o fluxo SpecMan normal* |
+| **Decisões de produto** | Já vêm definidas na demanda | Entrevista interativa com PO e CTO — nada avança para código sem sua aprovação |
 | **Trava de segurança** | Sempre liberado | Bloqueável em repos da empresa (`allow_factory_mode = false`) e bloqueado por padrão sobre código existente |
 
-### 1. Criar um software da ideia à produção (`specman factory`)
+### 1. Iniciar a idealização de um produto (`specman factory`)
 
 ```bash
-# Padrão recomendado (autonomia checkpoint: 1 única confirmação após PO + CTO, depois zero-touch)
+# Cria pasta isolada e abre a Mesa de Idealização (PO + CTO com você)
 npx spec-man factory "SaaS de gestão de agendamentos e lembretes WhatsApp para clínicas" \
   --dir ./odonto-saas \
-  --autonomy checkpoint \
   --stack spring-react \
   --deploy docker
 
-# Modo zero-touch total (autônomo do início ao fim, registrando premissas em assumptions.md)
-npx spec-man factory "Micro-SaaS de cobrança recorrente para freelancers" \
-  --dir ./fatura-facil \
-  --autonomy autonomous \
-  --deploy railway
-
-# Simular o plano da fábrica sem gravar nada em disco
+# Simular a inicialização sem gravar nada em disco
 npx spec-man factory "Ideia de teste" --dir ./teste-saas --dry-run --json
 ```
 
-O comando cria a pasta isolada, inicializa o Git, instala os agentes `specman-*` em modo `factory`, grava `_sdd/specs/F001-<slug>/idea.md` e `factory-run.json`, e exibe a splash exclusiva da SpecFactory. Depois basta abrir seu harness na pasta criada e digitar **`/specman`** — a retomada automática inicia direto na fase **PO / Product**.
+O comando cria a pasta isolada, inicializa o Git, instala os agentes `specman-*` em modo `factory`, grava `_sdd/specs/F001-<slug>/idea.md` e `factory-run.json`, e exibe a splash exclusiva da SpecFactory. Depois basta abrir seu harness na pasta criada e digitar **`/specman`**:
+1. **Rodada com PO (`specman-po-product`):** entrevista curta sobre dor real, público-alvo, monetização e corte de MVP → `business-case.md` → você aprova (`npx spec-man gate approve business`).
+2. **Rodada com CTO (`specman-cto`):** discussão de stack, multi-tenancy, billing, LGPD e custo → `cto-blueprint.md` → você aprova (`npx spec-man gate approve cto`).
+3. **Handoff para o SpecMan:** produto validado → entra direto em **Arquiteto → Planner → Ondas → CI → QA → `validate --diff` → Reviewer** no ritmo `task` ou `autopilot` (com `specman-release` opcional no final para empacotar Docker + smoke test `/health`).
 
 ### 2. Alternar entre `control` ↔ `factory` (com splash de transição)
 
@@ -129,7 +128,7 @@ No chat da IA, os comandos equivalentes também funcionam:
 - `/specman mode factory` ou `/specman factory <ideia>`
 - `/specman mode control`
 
-> **Fluxo recomendado para produtos próprios:** construa a v1 do zero em modo **`factory`** e, assim que o SaaS entrar em produção com clientes reais, execute **`npx spec-man mode control`** no mesmo repositório para evoluir o sistema com diffs curtos, revisão humana e `validate --diff` estrito.
+> **Fluxo recomendado para produtos próprios:** use o modo **`factory`** para alinhar produto (PO) e arquitetura (CTO) antes de codar; assim que aprovar `business` e `cto`, o projeto segue o fluxo completo do SpecMan (`task` ou `autopilot`), e depois de publicado basta rodar **`npx spec-man mode control`** no mesmo repositório para manter o sistema com controle máximo.
 
 ### 3. Trava corporativa para repositórios da empresa
 
@@ -141,13 +140,40 @@ active = "control"
 allow_factory_mode = false   # Bloqueia "mode factory" e "specman factory" neste repositório
 
 [factory]
-autonomy = "checkpoint"      # supervised | checkpoint | autonomous
 default_stack = "auto"       # auto | nextjs-postgres | spring-react | node-react | python-react
 deploy_target = "docker"     # none | docker | vercel | railway | fly
-max_phase_retries = 3        # Circuit breaker contra loops infinitos
-require_smoke_test = true    # Exige smoke test real (/health + fluxo core)
+require_smoke_test = true    # Exige smoke test real (/health + fluxo core) ao empacotar
 allow_existing_repo = false  # Impede rodar factory sobre código existente sem --dir ou --allow-existing
 ```
+
+---
+
+## Enforcement Determinístico no PR (GitHub Action)
+
+Além de rodar localmente (`npx spec-man validate --diff`), o repositório inclui uma GitHub Action pronta ([action.yml](action.yml)) para bloquear PRs que violem as regras do projeto:
+
+```yaml
+name: Spec-Man Gate
+on:
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  specman-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: westertoliveira/SpecMan@main
+        with:
+          strict: 'true'
+```
+
+O check valida JSON Schemas (`state.json`, `config.toml`, `backlog.json`, `gates-log.jsonl`) e bloqueia no `git diff`: arquivo fora de `files_scope`, segredos/arquivos `.env`/`.pem`/`.key`, migrations sem gate `db_migration`, novas dependências (`package.json`, `pom.xml`, `build.gradle*`, `pyproject.toml`, `go.mod`, `Cargo.toml`) sem `dependency_approval`, diff acima do orçamento e testes apagados sem `delete_test`.
 
 ---
 
@@ -155,22 +181,22 @@ allow_existing_repo = false  # Impede rodar factory sobre código existente sem 
 
 ```mermaid
 flowchart LR
-    F0["(Opcional: Factory)<br/>PO/SaaS → CTO"] -.-> A
-    A["1. Descoberta & Módulo<br/>Alan · James · Margaret"] --> B["2. Especificação<br/>Martin"]
+    F0["(Opcional: mode factory)<br/>Market → PO (business) → CTO (cto)"] -.->|"Handoff aprovado"| A
+    A["1. Requirements<br/>Martin (+ Escavação de Módulo)"] -->|"Envolve Frontend"| UX["1.5. UX + UI Interativo<br/>Penpot · Pen.dev · FigCraft · Stitch<br/>ou HTML Multi-Tela · Gate Design"]
+    A -->|"Backend only"| B
+    UX --> B["2. Design Técnico<br/>Martin (+ Security se risco)"]
     B --> C["3. Planejamento<br/>Elon · Grace (+ Jira/Trello)"]
     C --> G{"Gate do Plano"}
-    G -->|Aprovado| D["4. Ondas Paralelas<br/>Linus + Especialistas"]
-    D --> E["5. Verificação & Enforcement<br/>CI → QA → validate --diff → Review"]
-    E -->|"mode: control"| P["6. PR para Revisão Humana"]
-    E -->|"mode: factory"| R["6. Release / DevOps<br/>Docker · Smoke Test · Deploy"]
+    G -->|Aprovado| D["4. Ondas Paralelas<br/>Linus (Tech Lead) + Devs/Debugger"]
+    D --> E["5. Prova & Entrega<br/>CI → QA → validate --diff → trace → Review → PR"]
 ```
 
-1. **Descoberta + Escavação Progressiva de Módulo:** **Alan** mapeia a *Alma do Projeto* e, sempre que uma demanda toca um módulo ainda não documentado, escava apenas aquele módulo em `_sdd/steering/modules/<modulo>.md` (rastreado por `npx spec-man modules`).
-2. **Especificação:** **Martin** gera `requirements.md` (`REQ-xx` / `AC-xx.y`) e `design.md` (arquitetura, Mermaid e contratos).
-3. **Planejamento + Conexão Jira/Trello:** **Elon** fatia o plano em `Épico → História → Task → Subtask` (`tasks.md` + `backlog.json`). No Gate do Plano, oferece conexão em 1 passo com Jira, Trello, Linear ou GitHub (`npx spec-man connect <provider>`).
-4. **Execução em Ondas:** **Linus** coordena **Steve**, **Dieter**, **Larry**, **Bob** e **Dan** sem conflito de `files_scope`.
-5. **Verificação & Enforcement Determinístico:** **James** (CI), **Margaret** (QA), **Guido** (Review) e `npx spec-man validate --diff` bloqueando violações reais de escopo, segredos, migrations sem gate, novas dependências e testes apagados.
-6. **Entrega:** em `control`, solicita autorização para push/PR (nunca aprova nem faz merge); em `factory`, **Release / DevOps** empacota com Docker/CI-CD e roda smoke test real (`/health` + fluxo core).
+1. **Idealização *(opcional — `mode: factory`)*:** **Market / Challenger** *(opcional)* mapeia concorrência e pre-mortem; **PO** entrevista e fecha `business-case.md` (`gate approve business`); **CTO** discute stack/SaaS/custo e fecha `cto-blueprint.md` (`gate approve cto`).
+2. **Requirements + Escavação Progressiva de Módulo:** **Martin** escreve `requirements.md` (`REQ-xx`/`AC-xx.y`) e **Alan** mapeia módulos novos em `_sdd/steering/modules/<modulo>.md` (`npx spec-man modules`).
+3. **UX + UI Interativo *(quando `Envolve Frontend: Sim` — ANTES de `design.md` e `Planner`)*:** **Steve** e **Dieter** extraem tokens e componentes reais do projeto e demonstram o fluxo em **Penpot**, **Pen.dev/OpenPencil**, **FigCraft (ArtCraft)**, **Google Stitch**, **Figma** ou no **protótipo HTML multi-tela clicável** (com 4 estados, 3 viewports e painel de componentes reutilizados vs. novos) até você aprovar (`gate approve design`).
+4. **Design Técnico & Segurança sob Risco:** **Martin** fecha `design.md` já batendo 100% com o protótipo aprovado; quando há auth, pagamentos, multi-tenancy ou LGPD/PII, **`specman-security`** anexa Threat Model leve (STRIDE).
+5. **Planejamento + Tech Lead em Ondas:** **Elon** fatia `tasks.md` + `backlog.json` (oferecendo `npx spec-man connect <jira|trello|linear|github>`); **Linus (`specman-techlead`)** coordena ondas paralelas com **DB**, **Backend**, **Frontend** e **`specman-debugger`** (RCA para bugs difíceis).
+6. **Prova Determinística & Entrega:** **CI**, **QA**, `npx spec-man validate --diff`, `npx spec-man trace` (`REQ → AC → Task → Commit → Gate`) e **Guido (Reviewer)** antes de pedir autorização para push/PR (`npx spec-man hooks install` protege também no `pre-push` local).
 
 > Veja o passo a passo detalhado em **[docs/WORKFLOW.md](docs/WORKFLOW.md)**.
 
@@ -178,7 +204,7 @@ flowchart LR
 
 ## O Squad (Agentes `specman-*`)
 
-### Núcleo de Engenharia (14 Agentes — ativos em `control` e `factory`)
+### Núcleo de Engenharia (16 Agentes — ativos em `control` e `factory`)
 
 | | ID do Agente | Papel | Responsabilidade Principal |
 | :---: | :--- | :--- | :--- |
@@ -187,23 +213,26 @@ flowchart LR
 | <img src="assets/ghosts/martin.svg" width="20" height="20" alt="Martin"> | `specman-arquiteto` (**Martin**) | Arquiteto | Escreve `requirements.md`, `design.md` e report de `status` |
 | <img src="assets/ghosts/elon.svg" width="20" height="20" alt="Elon"> | `specman-planner` (**Elon**) | Planner | Fatia em `Épico → História → Task → Subtask` com `files_scope` |
 | <img src="assets/ghosts/grace.svg" width="20" height="20" alt="Grace"> | `specman-scribber` (**Grace**) | Scribber | Atualiza `board.md` e sincroniza Jira, Trello, GitHub ou Linear |
-| <img src="assets/ghosts/linus.svg" width="20" height="20" alt="Linus"> | `specman-coordinator` (**Linus**) | Coordenador | Agrupa tasks sem conflito em ondas e coordena os especialistas |
-| <img src="assets/ghosts/steve.svg" width="20" height="20" alt="Steve"> | `specman-ux-design` (**Steve**) | UX Design | Fluxos, estados (`loading`/`empty`/`error`/`success`) e wireframes |
-| <img src="assets/ghosts/dieter.svg" width="20" height="20" alt="Dieter"> | `specman-ui-design` (**Dieter**) | UI Design | Design System, tokens e protótipos HTML responsivos |
+| <img src="assets/ghosts/linus.svg" width="20" height="20" alt="Linus"> | `specman-techlead` (**Linus**) | Tech Lead | Orquestra ondas paralelas sem conflito, destrava devs e integra entregas |
+| <img src="assets/ghosts/steve.svg" width="20" height="20" alt="Steve"> | `specman-ux-design` (**Steve**) | UX Design | Jornadas, estados, wireframes e inspeção real (antes do `design.md`) |
+| <img src="assets/ghosts/dieter.svg" width="20" height="20" alt="Dieter"> | `specman-ui-design` (**Dieter**) | UI Design | Tokens reais, protótipo HTML multi-tela e MCPs Penpot/Pen.dev/FigCraft/Stitch/Figma |
 | <img src="assets/ghosts/larry.svg" width="20" height="20" alt="Larry"> | `specman-db-specialist` (**Larry**) | DB Specialist | Modelagem, migrations reversíveis, índices e segurança de dados |
 | <img src="assets/ghosts/bob.svg" width="20" height="20" alt="Bob"> | `specman-dev-senior-backend` (**Bob**) | Backend | APIs, regras de negócio, contratos e testes backend |
-| <img src="assets/ghosts/dan.svg" width="20" height="20" alt="Dan"> | `specman-dev-senior-frontend` (**Dan**) | Frontend | Componentes, telas, acessibilidade e testes E2E |
+| <img src="assets/ghosts/dan.svg" width="20" height="20" alt="Dan"> | `specman-dev-senior-frontend` (**Dan**) | Frontend | Componentes, telas a partir do protótipo aprovado, acessibilidade e E2E |
+| <img src="assets/ghosts/security.svg" width="20" height="20" alt="Security"> | `specman-security` (**Security**) | AppSec / LGPD | Threat Model leve (STRIDE) e auditoria OWASP/IDOR sob gatilho de risco |
+| <img src="assets/ghosts/debugger.svg" width="20" height="20" alt="Debugger"> | `specman-debugger` (**Debugger**) | Causa Raiz (RCA) | Depuração científica e teste de regressão obrigatório antes do fix |
 | <img src="assets/ghosts/margaret.svg" width="20" height="20" alt="Margaret"> | `specman-qa` (**Margaret**) | QA | Valida todos os `AC-xx.y`, casos de borda e regressão |
 | <img src="assets/ghosts/james.svg" width="20" height="20" alt="James"> | `specman-ci` (**James**) | CI / Esteira | Executa lint, typecheck, build, testes e pipelines locais |
-| <img src="assets/ghosts/guido.svg" width="20" height="20" alt="Guido"> | `specman-reviewer` (**Guido**) | Reviewer | Audita spec, segurança, diff e emite parecer técnico para o PR |
+| <img src="assets/ghosts/guido.svg" width="20" height="20" alt="Guido"> | `specman-reviewer` (**Guido**) | Reviewer | Audita spec, rastreabilidade, segurança, diff e emite parecer para o PR |
 
-### Camada SpecFactory (3 Agentes — acionados no modo `factory`)
+### Camada SpecFactory (4 Agentes — idealização & empacotamento)
 
 | | ID do Agente | Papel | Responsabilidade Principal |
 | :---: | :--- | :--- | :--- |
-| <img src="assets/ghosts/po.svg" width="20" height="20" alt="PO"> | `specman-po-product` (**PO**) | Produto & SaaS | Dor do cliente, ICP, monetização, pricing, métricas e recorte MVP (`business-case.md`) |
-| <img src="assets/ghosts/cto.svg" width="20" height="20" alt="CTO"> | `specman-cto` (**CTO**) | Estratégia Técnica | Stack pragmática, multi-tenant, auth/billing, infra e estimativa de custo (`cto-blueprint.md`) |
-| <img src="assets/ghosts/release.svg" width="20" height="20" alt="Release"> | `specman-release` (**Release**) | DevOps & Deploy | Dockerfile, CI/CD, `.env.example`, `RUNBOOK.md` e smoke test real `/health` (`release-report.md`) |
+| <img src="assets/ghosts/market.svg" width="20" height="20" alt="Market"> | `specman-market` (**Market**) | Challenger *(opcional)* | Concorrência real, pre-mortem (riscos de morte) e primeiros 10 clientes (`market-brief.md`) |
+| <img src="assets/ghosts/po.svg" width="20" height="20" alt="PO"> | `specman-po-product` (**PO**) | Produto & SaaS | Entrevista de dor, ICP, monetização, pricing e recorte MVP (`business-case.md`) |
+| <img src="assets/ghosts/cto.svg" width="20" height="20" alt="CTO"> | `specman-cto` (**CTO**) | Estratégia Técnica | Discussão de stack, multi-tenant, auth/billing, infra e custo (`cto-blueprint.md`) |
+| <img src="assets/ghosts/release.svg" width="20" height="20" alt="Release"> | `specman-release` (**Release**) | DevOps *(opcional)* | Dockerfile, CI/CD, `.env.example`, `RUNBOOK.md` e smoke test `/health` (`release-report.md`) |
 
 ---
 
@@ -215,12 +244,14 @@ Todos os comandos principais suportam **`--json`** para automação e CI, e **`-
 | :--- | :--- |
 | `specman install [--yes] [--dry-run] [--offline] [--rollback]` | Instala com preview de diff, merge delimitado em `AGENTS.md`/`CLAUDE.md` e backup/rollback |
 | `specman mode [control\|factory]` | Consulta ou alterna entre SpecMan (`control`) e SpecFactory (`factory`) com splash de transição |
-| `specman factory "<ideia>" [--dir p] [--autonomy m] [--stack s]` | Inicializa a SpecFactory da ideia à produção em pasta isolada (`--dry-run` e `--json` suportados) |
-| `specman resume [--json]` | Detecta demanda ativa/em disco, informa estágio físico e próxima ação para retomada automática |
-| `specman connect [jira\|trello\|linear\|github]` | Conecta tracker em 1 passo (MCP nos harnesses + `.specman/mcp.env.example` + `state.json`/`config.toml`) |
+| `specman factory "<ideia>" [--dir p] [--stack s] [--deploy d]` | Abre a camada de idealização (PO + CTO com você) em pasta isolada (`--dry-run` e `--json` suportados) |
+| `specman resume [--json]` | Detecta demanda ativa/em disco, informa estágio físico (`business_approval`, `cto_approval`, `design`...) e próxima ação |
+| `specman connect <provider> [--json]` | Conecta backlog (`jira`, `trello`, `linear`, `github`) ou design (`penpot`, `pendev`, `figcraft`, `stitch`, `figma`) em 1 passo |
 | `specman modules [--json]` | Lista módulos escavados em `_sdd/steering/modules/` e alerta quais tiveram commits desde a escavação |
+| `specman trace [--strict] [--json]` | Gera e valida matriz auditável `REQ → AC → Task → Commit → Gate` (`traceability.json` e `traceability.md`) |
+| `specman hooks [install\|uninstall\|status]` | Instala/remove git hook `pre-push` local rodando `validate --diff` sem sobrescrever hooks existentes |
 | `specman validate [--phase p] [--diff] [--base ref] [--task Txx]` | Valida JSON Schemas, fases (`business\|cto\|requirements\|design\|tasks\|release`) e enforcement no diff |
-| `specman gate [task\|autopilot]` / `gate approve <gate>` | Alterna ritmo de gate ou registra aprovação auditável (`db_migration`, `dependency_approval`, `delete_test`, `diff_budget`) |
+| `specman gate [task\|autopilot]` / `gate approve <gate>` | Alterna ritmo de gate ou registra aprovação auditável (`business`, `cto`, `db_migration`, `dependency_approval`, `delete_test`, `diff_budget`) |
 | `specman status [agente] [--json]` | Report consolidado do Arquiteto (ou filtrado por agente) com árvore, entregas e diff Git |
 | `specman doctor [--json]` | Verifica manifesto SHA-256, JSON Schemas, modo ativo, módulos mapeados, Git e conectores |
 | `specman update [--dry-run] [--clean]` | Atualiza skills/templates, migra `sdd-*` → `specman-*` e schema preservando customizações |
@@ -235,8 +266,8 @@ Todos os comandos principais suportam **`--json`** para automação e CI, e **`-
 | Comando no Chat | O que faz |
 | :--- | :--- |
 | `/specman` | **Retoma automaticamente** demanda em andamento (ou inicia uma nova) |
-| `/specman factory <ideia>` | Dispara o fluxo **SpecFactory** (`PO → CTO → Engenharia → Release`) |
-| `/specman mode control \| factory` | Alterna entre controle rigoroso (`control`) e fábrica autônoma (`factory`) |
+| `/specman factory <ideia>` | Abre a camada de idealização (`Você ↔ PO → gate business → Você ↔ CTO → gate cto`) e entrega para o fluxo SpecMan |
+| `/specman mode control \| factory` | Alterna entre controle direto de engenharia (`control`) e camada de idealização (`factory`) |
 | `/specman connect <provider>` | Conecta Jira, Trello, Linear ou GitHub diretamente do chat |
 | `/specman status [agente]` | Report completo do Arquiteto (ou filtrado por agente) com árvore e diff |
 | `/specman gate task \| autopilot` | Alterna entre pausar a cada task ou seguir contínuo até o PR |

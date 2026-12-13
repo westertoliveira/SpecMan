@@ -6,6 +6,8 @@ import { join } from 'path';
 import { switchProjectMode } from '../../lib/commands/mode.js';
 import { bootstrapFactoryRun } from '../../lib/commands/factory.js';
 import { runValidation } from '../../lib/commands/validate.js';
+import { recordGateDecision } from '../../lib/commands/gate.js';
+import { detectResumableDemand } from '../../lib/commands/resume.js';
 
 function createInstalledProject(dir, { allowFactory = true, mode = 'control' } = {}) {
   mkdirSync(join(dir, '.specman'), { recursive: true });
@@ -111,8 +113,10 @@ test('bootstrapFactoryRun protege repo existente, suporta --dry-run e inicializa
     assert.equal(existsSync(join(newDir, '_sdd', 'specs', real.demand_id, 'idea.md')), true);
     assert.equal(existsSync(join(newDir, '_sdd', 'specs', real.demand_id, 'factory-run.json')), true);
 
-    // 4. Validação determinística das fases business, cto e release
+    // 4. Validação determinística das fases business -> gate business -> cto -> gate cto -> handoff para SpecMan
     const specDir = join(newDir, '_sdd', 'specs', real.demand_id);
+    const stateObj = JSON.parse(readFileSync(join(newDir, '.specman', 'state.json'), 'utf8'));
+
     assert.equal(runValidation(newDir, { phase: 'business' }).ok, false);
     writeFileSync(
       join(specDir, 'business-case.md'),
@@ -120,6 +124,10 @@ test('bootstrapFactoryRun protege repo existente, suporta --dry-run e inicializa
       'utf8'
     );
     assert.equal(runValidation(newDir, { phase: 'business' }).ok, true);
+    assert.equal(detectResumableDemand(newDir).demand.stage, 'business_approval');
+
+    recordGateDecision(newDir, stateObj, { gateName: 'business', decision: 'approved', note: 'MVP fechado' });
+    assert.equal(detectResumableDemand(newDir).demand.stage, 'cto');
 
     assert.equal(runValidation(newDir, { phase: 'cto' }).ok, false);
     writeFileSync(
@@ -127,7 +135,15 @@ test('bootstrapFactoryRun protege repo existente, suporta --dry-run e inicializa
       '# CTO Blueprint\n## Stack\nSpring Boot + React.\n## Auth, Tenant & Billing\nJWT + tenant_id + Stripe sandbox.\n## Infra & Custo\nDocker/Fly.io.\n```mermaid\nflowchart LR\nA-->B\n```\n',
       'utf8'
     );
-    assert.equal(runValidation(newDir, { phase: 'cto' }).ok, true);
+    assert.equal(runValidation(newDir, { phase: 'cto', strict: true }).ok, true);
+    assert.equal(detectResumableDemand(newDir).demand.stage, 'cto_approval');
+
+    // Antes de aprovar gate cto, validate --phase requirements --strict bloqueia
+    writeFileSync(join(specDir, 'requirements.md'), '# Req\n### REQ-01\n- [ ] AC-01.1: ok\n', 'utf8');
+    assert.equal(runValidation(newDir, { phase: 'requirements', strict: true }).ok, false);
+
+    recordGateDecision(newDir, stateObj, { gateName: 'cto', decision: 'approved', note: 'Stack aprovada' });
+    assert.equal(runValidation(newDir, { phase: 'requirements', strict: true }).ok, true);
 
     assert.equal(runValidation(newDir, { phase: 'release' }).ok, false);
     writeFileSync(

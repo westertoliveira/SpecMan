@@ -26,7 +26,7 @@ doc_language = "{{DOC_LANGUAGE}}"
 requirements_design = false   # Revisão intermediária opcional de requisitos e design
 tasks = true                  # Aprovação obrigatória do plano antes da implementação
 parallel_dispatch = false     # Opcional: se true, Linus pede confirmação antes de cada onda paralela
-design = false                # Opcional: gate extra após Steve/Dieter (quando autopilot = false)
+design = true                 # Gate interativo de UX/UI após requirements.md quando a demanda envolve frontend
 db_migration = true           # Trava de segurança: pausa se Larry sinalizar mudança crítica de schema
 execution_level = "{{GATE_MODE}}"   # task (padrão) | autopilot (alterável a qualquer momento)
 pr_merge = true               # Autorização obrigatória antes de push ou abertura de PR

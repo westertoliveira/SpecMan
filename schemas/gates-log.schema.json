@@ -15,6 +15,8 @@
     "gate": {
       "type": "string",
       "enum": [
+        "business",
+        "cto",
         "requirements",
         "design",
         "plan",

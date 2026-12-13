@@ -13,17 +13,20 @@ import { ENGINES } from '../../lib/installer/detector.js';
 
 const antigravity = ENGINES.find((e) => e.id === 'antigravity');
 
-test('migrateLegacyAgentIds renomeia todos os sdd-* para specman-* sem duplicatas', () => {
+test('migrateLegacyAgentIds renomeia sdd-* e specman-coordinator para specman-techlead sem duplicatas', () => {
   const { agents, renamed } = migrateLegacyAgentIds([
     'specman',
     'sdd-arquiteto',
+    'sdd-coordinator',
+    'specman-coordinator',
     'sdd-qa',
     'specman-qa',
     'sdd-planner',
   ]);
-  assert.deepEqual(agents, ['specman', 'specman-arquiteto', 'specman-qa', 'specman-planner']);
-  assert.equal(renamed.length, 3);
-  assert.equal(Object.keys(LEGACY_AGENT_ID_MAP).length, 13);
+  assert.deepEqual(agents, ['specman', 'specman-arquiteto', 'specman-techlead', 'specman-qa', 'specman-planner']);
+  assert.equal(renamed.length, 5);
+  assert.equal(LEGACY_AGENT_ID_MAP['specman-coordinator'], 'specman-techlead');
+  assert.equal(LEGACY_AGENT_ID_MAP['sdd-coordinator'], 'specman-techlead');
 });
 
 test('migrateLegacyAgentSkills remove pastas sdd-* intactas e migra customizações do usuário para specman-*', () => {

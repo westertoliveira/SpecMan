@@ -64,7 +64,7 @@ flowchart TD
 - **Entrega:** Board sincronizado, cards atribuídos ao dono do projeto e release notes.
 
 ### <img src="../assets/ghosts/linus.svg" width="20" height="20" alt="Linus"> Linus · Coordenador (`#ef4444`)
-- **Skill:** `agents/specman-coordinator/SKILL.md`
+- **Skill:** `agents/specman-techlead/SKILL.md`
 - **Quando atua:** Fase 4 (execução em ondas).
 - **Limites:** Garante isolamento de `files_scope` entre especialistas, cria branch conforme estratégia Git (`story`/`epic`/`current`) e marca `[x]` em `tasks.md` após o handoff de cada dev.
 

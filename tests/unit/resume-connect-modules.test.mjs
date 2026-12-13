@@ -71,6 +71,28 @@ test('connectTracker conecta Jira/Trello em 1 passo (MCP + env + state.json + co
     assert.equal(state.tracker.provider, 'trello');
     assert.ok(state.mcps.includes('trello'));
     assert.match(readFileSync(join(dir, '.specman', 'config.toml'), 'utf8'), /provider = "trello"/);
+
+    // Conecta MCPs de Design (Penpot, FigCraft ArtCraft e Pen.dev/OpenPencil) sem sobrescrever tracker
+    const penpot = connectTracker(dir, 'penpot');
+    assert.equal(penpot.ok, true);
+    assert.equal(penpot.kind, 'design');
+    assert.equal(penpot.provider, 'penpot');
+
+    const figcraft = connectTracker(dir, 'figcraft');
+    assert.equal(figcraft.ok, true);
+    assert.equal(figcraft.provider, 'figcraft');
+
+    const pendev = connectTracker(dir, 'pendev');
+    assert.equal(pendev.ok, true);
+    assert.equal(pendev.provider, 'pencil');
+
+    const claudeMcp = JSON.parse(readFileSync(join(dir, '.mcp.json'), 'utf8'));
+    assert.deepEqual(claudeMcp.mcpServers.penpot.args, ['-y', '@penpot/mcp']);
+    assert.equal(claudeMcp.mcpServers.figcraft.command, 'figcraft-cli');
+    assert.deepEqual(claudeMcp.mcpServers.pencil.args, ['-y', '@open-pencil/mcp']);
+
+    const stateAfter = JSON.parse(readFileSync(join(dir, '.specman', 'state.json'), 'utf8'));
+    assert.equal(stateAfter.tracker.provider, 'trello');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

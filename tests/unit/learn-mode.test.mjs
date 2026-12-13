@@ -16,7 +16,7 @@ import {
   sealSolution,
   setLearnLevel,
 } from '../../lib/commands/learn.js';
-import { renderLogo } from '../../lib/utils/banner.js';
+import { animateSplash, renderLogo } from '../../lib/utils/banner.js';
 import { runValidation } from '../../lib/commands/validate.js';
 
 function initRepo(dir) {
@@ -524,14 +524,35 @@ test('error-notebook, concept-map, revisão de erro antigo antes do conceito nov
   }
 });
 
-test('renderLogo exibe os 21 agentes em grade unificada 7x3 sem rótulos de camadas ou esteira', async () => {
+test('renderLogo exibe os 21 agentes em grade unificada 7x3 sem rótulos de camadas ou esteira e animateSplash não quebra linha', async () => {
   const { default: chalk } = await import('chalk');
   const out = renderLogo(chalk, { columns: 100 });
   assert.match(out, /SPEC-MAN/);
+  assert.match(out, /21 Agentes/);
   assert.match(out, /Orchestrator/);
   assert.match(out, /Mentor/);
   assert.match(out, /Market/);
   assert.doesNotMatch(out, /CAMADA FACTORY/i);
   assert.doesNotMatch(out, /CAMADA SPECS/i);
   assert.doesNotMatch(out, /entrada na esteira/i);
+  assert.doesNotMatch(out, /Specs & DesigTasks/);
+
+  // Simula TTY de 80 colunas e verifica que nenhuma linha da animação ultrapassa 78 cols (zero wrap)
+  const chunks = [];
+  const fakeStream = { isTTY: true, columns: 80, write: (s) => chunks.push(String(s)) };
+  const prevCi = process.env.CI;
+  const prevNoColor = process.env.NO_COLOR;
+  delete process.env.CI;
+  delete process.env.NO_COLOR;
+  try {
+    await animateSplash(chalk, fakeStream);
+  } finally {
+    if (prevCi !== undefined) process.env.CI = prevCi;
+    if (prevNoColor !== undefined) process.env.NO_COLOR = prevNoColor;
+  }
+  const written = chunks.join('');
+  const lines = written.split('\n').map((l) => l.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replace(/\r/g, ''));
+  for (const line of lines) {
+    assert.ok(line.length <= 78, `Linha da animação excedeu 78 cols (${line.length}): "${line}"`);
+  }
 });

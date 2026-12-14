@@ -27,19 +27,19 @@ projeto/
 └── tests/
 ```
 
-## 4. Banco de Dados & Migrations (`Larry` — quando aplicável)
+## 4. Banco de Dados & Migrations (`DB Specialist` — quando aplicável)
 > _Atende: REQ-01 (AC-01.1)_ | **Mudança destrutiva/crítica:** Não / Sim
 - **Tabelas / Coleções afetadas:** ...
 - **Índices / Constraints:** ...
 - **Estratégia de rollback:** ...
 
-## 5. Contratos de API & Backend (`Bob`)
+## 5. Contratos de API & Backend (`Backend Dev`)
 > _Atende: REQ-01 (AC-01.1, AC-01.2)_
 - **Endpoints / Eventos / Interfaces:**
   - `POST /recurso` — Request / Response / Erros (`400`, `401`, `422`)
 - **Arquivos-modelo (Ancoragem):** espelhar `<caminho-do-modulo-vizinho>`
 
-## 6. UX / UI & Frontend (`Steve` + `Dieter` + `Dan` — quando aplicável)
+## 6. UX / UI & Frontend (`UX Design` + `UI Design` + `Frontend Dev` — quando aplicável)
 > _Atende: REQ-02 (AC-02.1)_
 - **Estados obrigatórios:** Carregando · Vazio · Erro · Sucesso
 - **Componentes reutilizados (`components-catalog.md`):** ...

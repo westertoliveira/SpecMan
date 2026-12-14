@@ -1,5 +1,5 @@
 interface:
-  display_name: "SpecMan Bob (Dev Senior Backend)"
+  display_name: "SpecMan Backend Dev"
   short_description: "Implementa APIs, regras de negócio e integrações com Clean Code, SOLID, testes e execução paralela segura."
   icon_small: "./assets/icon.svg"
 policy:

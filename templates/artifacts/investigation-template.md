@@ -1,6 +1,6 @@
 # Investigação de Fluxo — {{TITLE}}
 
-> **Modo:** Somente Leitura (nenhum arquivo alterado) | **Data:** {{DATE}} | **Responsáveis:** `Alan` (Escavador) + `Martin` (Arquiteto)
+> **Modo:** Somente Leitura (nenhum arquivo alterado) | **Data:** {{DATE}} | **Responsáveis:** `Detective` (Escavador) + `Architect` (Arquiteto)
 
 ## 1. Resumo em Linguagem Simples
 - **Fluxo analisado:** ...

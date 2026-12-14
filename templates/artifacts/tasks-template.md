@@ -2,7 +2,7 @@
 
 > **Modo de Gate:** `{{GATE_MODE}}` (`task` = pausa por tarefa | `autopilot` = só para no PR final)
 > **Legenda:** `[ ]` Pendente · `[-]` Em progresso · `[x]` Implementação concluída · `[!]` Bloqueado. QA e entrega são acompanhados separadamente.
-> **Sincronizado por Grace (Scribber):** `tasks.md` em tempo real · Trello/Jira nos checkpoints (`{{PROVIDER}}`)
+> **Sincronizado por Scribber:** `tasks.md` em tempo real · Trello/Jira nos checkpoints (`{{PROVIDER}}`)
 
 ## Progresso Geral
 - **Requisitos cobertos:** `REQ-01`, `REQ-02`
@@ -12,7 +12,7 @@
 
 ## Onda 1 — Épico E01 → História H01 (Execução Paralela sem Conflito)
 
-- [ ] **Task 1 (T01): [Nome da funcionalidade única]** · `Bob (Backend)` · `Card: -`
+- [ ] **Task 1 (T01): [Nome da funcionalidade única]** · `Backend Dev` · `Card: -`
   - **Objetivo:** O que passa a existir e funcionar ao concluir esta task.
   - **Requirements:** `REQ-01` (`AC-01.1`, `AC-01.2`) · **Design:** `design.md#5-contratos-de-api--backend`
   - **Escopo de arquivos:** `src/...`
@@ -25,7 +25,7 @@
 
 ## Onda 2 — após T01
 
-- [ ] **Task 2 (T02): [Nome da funcionalidade única]** · `Dan (Frontend)` · `depends_on: [T01]` · `Card: -`
+- [ ] **Task 2 (T02): [Nome da funcionalidade única]** · `Frontend Dev` · `depends_on: [T01]` · `Card: -`
   - **Objetivo:** O que a tela/fluxo passa a entregar ao usuário.
   - **Requirements:** `REQ-02` (`AC-02.1`) · **Design:** `design.md#6-ux--ui--frontend`
   - **Escopo de arquivos:** `src/ui/...`
@@ -39,14 +39,14 @@
 ---
 
 ## Verificação & Entrega (CI → QA → Review humano)
-- [ ] **CI (`James`):** Lint + Typecheck + Build + Testes + Jenkinsfile (`🟢 PASS` / `🔴 FAIL`)
-- [ ] **QA (`Margaret`):** Todos os `AC-xx.y` verificados + casos de borda + segurança
-- [ ] **Review (`Guido`):** Auditoria (`requirements` + `design` + `tasks` + diff transparente) e abertura do PR
+- [ ] **CI (`CI / Pipeline`):** Lint + Typecheck + Build + Testes + Jenkinsfile (`🟢 PASS` / `🔴 FAIL`)
+- [ ] **QA (`QA Engineer`):** Todos os `AC-xx.y` verificados + casos de borda + segurança
+- [ ] **Review (`Reviewer`):** Auditoria (`requirements` + `design` + `tasks` + diff transparente) e abertura do PR
 - [ ] **PR:** Link do PR + `release-notes.md`; revisão e merge cabem às pessoas responsáveis
 
 ---
 
 ## Resumo do Plano
 - **Hierarquia:** `X Épico(s)` · `Y História(s)` · `Z Task(s)` · `W Subtask(s)`
-- **Ordem de execução:** Onda 1 (...) → Onda 2 (...) → CI (`James`) → QA (`Margaret`) → Review (`Guido`)
+- **Ordem de execução:** Onda 1 (...) → Onda 2 (...) → CI (`CI / Pipeline`) → QA (`QA Engineer`) → Review (`Reviewer`)
 - **Entrega final esperada:** *(1–2 frases simples descrevendo o resultado completo funcionando)*

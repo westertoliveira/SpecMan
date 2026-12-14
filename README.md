@@ -3,20 +3,20 @@
 <p>
   <img src="assets/ghosts/specman.svg" width="36" height="36" alt="Spec-Man" />
   &nbsp;&nbsp;
-  <img src="assets/ghosts/mark.svg" width="24" height="24" alt="Mark" />
-  <img src="assets/ghosts/alan.svg" width="24" height="24" alt="Alan" />
-  <img src="assets/ghosts/martin.svg" width="24" height="24" alt="Martin" />
-  <img src="assets/ghosts/elon.svg" width="24" height="24" alt="Elon" />
-  <img src="assets/ghosts/grace.svg" width="24" height="24" alt="Grace" />
-  <img src="assets/ghosts/linus.svg" width="24" height="24" alt="Linus" />
-  <img src="assets/ghosts/steve.svg" width="24" height="24" alt="Steve" />
-  <img src="assets/ghosts/dieter.svg" width="24" height="24" alt="Dieter" />
-  <img src="assets/ghosts/larry.svg" width="24" height="24" alt="Larry" />
-  <img src="assets/ghosts/bob.svg" width="24" height="24" alt="Bob" />
-  <img src="assets/ghosts/dan.svg" width="24" height="24" alt="Dan" />
-  <img src="assets/ghosts/margaret.svg" width="24" height="24" alt="Margaret" />
-  <img src="assets/ghosts/james.svg" width="24" height="24" alt="James" />
-  <img src="assets/ghosts/guido.svg" width="24" height="24" alt="Guido" />
+  <img src="assets/ghosts/mark.svg" width="24" height="24" alt="Orchestrator" />
+  <img src="assets/ghosts/alan.svg" width="24" height="24" alt="Detective" />
+  <img src="assets/ghosts/martin.svg" width="24" height="24" alt="Architect" />
+  <img src="assets/ghosts/elon.svg" width="24" height="24" alt="Planner" />
+  <img src="assets/ghosts/grace.svg" width="24" height="24" alt="Scribber" />
+  <img src="assets/ghosts/linus.svg" width="24" height="24" alt="Tech Lead" />
+  <img src="assets/ghosts/steve.svg" width="24" height="24" alt="UX Design" />
+  <img src="assets/ghosts/dieter.svg" width="24" height="24" alt="UI Design" />
+  <img src="assets/ghosts/larry.svg" width="24" height="24" alt="DB Specialist" />
+  <img src="assets/ghosts/bob.svg" width="24" height="24" alt="Backend Dev" />
+  <img src="assets/ghosts/dan.svg" width="24" height="24" alt="Frontend Dev" />
+  <img src="assets/ghosts/margaret.svg" width="24" height="24" alt="QA Engineer" />
+  <img src="assets/ghosts/james.svg" width="24" height="24" alt="CI / Pipeline" />
+  <img src="assets/ghosts/guido.svg" width="24" height="24" alt="Reviewer" />
   <img src="assets/ghosts/security.svg" width="24" height="24" alt="Security" />
   <img src="assets/ghosts/debugger.svg" width="24" height="24" alt="Debugger" />
   <img src="assets/ghosts/mentor.svg" width="24" height="24" alt="Mentor" />
@@ -209,21 +209,21 @@ O check valida JSON Schemas (`state.json`, `config.toml`, `backlog.json`, `gates
 ```mermaid
 flowchart LR
     F0["(Opcional: mode factory)<br/>Market → PO (business) → CTO (cto)"] -.->|"Handoff aprovado"| A
-    A["1. Requirements<br/>Martin (+ Escavação de Módulo)"] -->|"Envolve Frontend"| UX["1.5. UX + UI Interativo<br/>Penpot · Pen.dev · FigCraft · Stitch<br/>ou HTML Multi-Tela · Gate Design"]
+    A["1. Requirements<br/>Architect (+ Escavação de Módulo)"] -->|"Envolve Frontend"| UX["1.5. UX + UI Interativo<br/>Penpot · Pen.dev · FigCraft · Stitch<br/>ou HTML Multi-Tela · Gate Design"]
     A -->|"Backend only"| B
-    UX --> B["2. Design Técnico<br/>Martin (+ Security se risco)"]
-    B --> C["3. Planejamento<br/>Elon · Grace (+ Jira/Trello)"]
+    UX --> B["2. Design Técnico<br/>Architect (+ Security se risco)"]
+    B --> C["3. Planejamento<br/>Planner · Scribber (+ Jira/Trello)"]
     C --> G{"Gate do Plano"}
-    G -->|Aprovado| D["4. Ondas Paralelas<br/>Linus (Tech Lead) + Devs/Debugger"]
+    G -->|Aprovado| D["4. Ondas Paralelas<br/>Tech Lead + Devs/Debugger"]
     D --> E["5. Prova & Entrega<br/>CI → QA → validate --diff → trace → Review → PR"]
 ```
 
 1. **Idealização *(opcional — `mode: factory`)*:** **Market** (obrigatório na fase `business`) coleta dor, entrevistas, fontes externas e critério de matar em `evidence.md`; **Product Owner** fecha `business-case.md` (`gate approve business`); **CTO** discute stack/SaaS/custo e fecha `cto-blueprint.md` (`gate approve cto`) gerando `handoff-factory.md`.
-2. **Requirements + Escavação Progressiva de Módulo:** **Martin** escreve `requirements.md` (`REQ-xx`/`AC-xx.y`) e **Alan** mapeia módulos novos em `_sdd/steering/modules/<modulo>.md` (`npx spec-man modules`).
-3. **UX + UI Interativo *(quando `Envolve Frontend: Sim` — ANTES de `design.md` e `Planner`)*:** **Steve** e **Dieter** extraem tokens e componentes reais do projeto e demonstram o fluxo em **Penpot**, **Pen.dev/OpenPencil**, **FigCraft (ArtCraft)**, **Google Stitch**, **Figma** ou no **protótipo HTML multi-tela clicável** (com 4 estados, 3 viewports e painel de componentes reutilizados vs. novos) até você aprovar (`gate approve design`).
-4. **Design Técnico & Segurança sob Risco:** **Martin** fecha `design.md` já batendo 100% com o protótipo aprovado; quando há auth, pagamentos, multi-tenancy ou LGPD/PII, **`specman-security`** anexa Threat Model leve (STRIDE).
-5. **Planejamento + Tech Lead em Ondas:** **Elon** fatia `tasks.md` + `backlog.json` (oferecendo `npx spec-man connect <jira|trello|linear|github>`); **Linus (`specman-techlead`)** coordena ondas paralelas com **DB**, **Backend**, **Frontend** e **`specman-debugger`** (RCA para bugs difíceis).
-6. **Prova Determinística & Entrega:** **CI**, **QA**, `npx spec-man validate --diff`, `npx spec-man trace` (`REQ → AC → Task → Commit → Gate`) e **Guido (Reviewer)** antes de pedir autorização para push/PR (`npx spec-man hooks install` protege também no `pre-push` local).
+2. **Requirements + Escavação Progressiva de Módulo:** **Architect** escreve `requirements.md` (`REQ-xx`/`AC-xx.y`) e **Detective** mapeia módulos novos em `_sdd/steering/modules/<modulo>.md` (`npx spec-man modules`).
+3. **UX + UI Interativo *(quando `Envolve Frontend: Sim` — ANTES de `design.md` e `Planner`)*:** **UX Design** e **UI Design** extraem tokens e componentes reais do projeto e demonstram o fluxo em **Penpot**, **Pen.dev/OpenPencil**, **FigCraft (ArtCraft)**, **Google Stitch**, **Figma** ou no **protótipo HTML multi-tela clicável** (com 4 estados, 3 viewports e painel de componentes reutilizados vs. novos) até você aprovar (`gate approve design`).
+4. **Design Técnico & Segurança sob Risco:** **Architect** fecha `design.md` já batendo 100% com o protótipo aprovado; quando há auth, pagamentos, multi-tenancy ou LGPD/PII, **`specman-security`** anexa Threat Model leve (STRIDE).
+5. **Planejamento + Tech Lead em Ondas:** **Planner** fatia `tasks.md` + `backlog.json` (oferecendo `npx spec-man connect <jira|trello|linear|github>`); **Tech Lead (`specman-techlead`)** coordena ondas paralelas com **DB**, **Backend**, **Frontend** e **`specman-debugger`** (RCA para bugs difíceis).
+6. **Prova Determinística & Entrega:** **CI**, **QA**, `npx spec-man validate --diff`, `npx spec-man trace` (`REQ → AC → Task → Commit → Gate`) e **Reviewer** antes de pedir autorização para push/PR (`npx spec-man hooks install` protege também no `pre-push` local).
 
 > Veja o passo a passo detalhado em **[docs/WORKFLOW.md](docs/WORKFLOW.md)**.
 

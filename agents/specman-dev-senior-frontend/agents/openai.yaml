@@ -1,5 +1,5 @@
 interface:
-  display_name: "SpecMan Dan (Dev Senior Frontend)"
+  display_name: "SpecMan Frontend Dev"
   short_description: "Implementa UI com componentes reais do projeto, estados completos, acessibilidade e comunicação direta com UX e UI."
   icon_small: "./assets/icon.svg"
 policy:

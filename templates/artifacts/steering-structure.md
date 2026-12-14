@@ -1,6 +1,6 @@
 # Structure Steering — {{PROJECT_NAME}}
 
-> Máx. 45 linhas · Mantido por `Alan` (`/sdd sync`)
+> Máx. 45 linhas · Mantido por `Detective` (`/sdd sync`)
 
 ## Estilo Arquitetural
 - (Ex.: Camadas / Hexagonal / Modular Monolith / Feature-Sliced)

@@ -13,12 +13,12 @@
 
 | `backlog.json` | Coluna / Status nos Quadros (Jira, Trello, GH, Linear, `board.md`) | Quando entra |
 | :--- | :--- | :--- |
-| `backlog` | **Backlog** | Planejado pelo **Elon (Planner)** |
-| `specification` | **Especificação** *(desenhado pelo Arquiteto)* | Spec criada/aprovada pelo **Martin (Arquiteto)** |
-| `in_progress` | **Em Progresso** | Agentes (**Steve/Dieter/Larry/Bob/Dan**) trabalhando |
+| `backlog` | **Backlog** | Planejado pelo **Planner** |
+| `specification` | **Especificação** *(desenhado pelo Arquiteto)* | Spec criada/aprovada pelo **Architect** |
+| `in_progress` | **Em Progresso** | Agentes (**UX Design/UI Design/DB Specialist/Backend Dev / Frontend Dev**) trabalhando |
 | `ready_for_test` | **Pronto para Testes** | Dev concluiu a tarefa e gerou resumo |
-| `in_qa` | **QA** | **Margaret (QA)** validando + **James (CI/Jenkins)** |
-| `in_review` | **Review** | **Guido (Reviewer Senior)** auditando |
+| `in_qa` | **QA** | **QA Engineer** validando + **CI / Pipeline (CI/Jenkins)** |
+| `in_review` | **Review** | **Reviewer (Reviewer Senior)** auditando |
 | `pr_open` | **PR Aberto** | Pull Request criado no GitHub aguardando merge |
 | `done` | **Concluído** | Merge aprovado e entregue |
 | `blocked` | **Bloqueado** | Falha em QA/CI/Jenkins ou aguardando decisão humana |

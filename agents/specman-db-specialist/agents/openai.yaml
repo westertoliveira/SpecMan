@@ -1,5 +1,5 @@
 interface:
-  display_name: "SpecMan Larry (DB Specialist)"
+  display_name: "SpecMan DB Specialist"
   short_description: "Modela schemas, migrations reversíveis, índices, constraints e queries seguras com plano de impacto."
   icon_small: "./assets/icon.svg"
 policy:

@@ -9,6 +9,6 @@
 - [x] `CA-01` — ...
 
 ## Validação e Qualidade
-- **QA Independente (Margaret):** 🟢 Aprovado (casos de borda e segurança conferidos)
-- **CI / Jenkins Local (James):** 🟢 PASS (lint, build e testes aprovados)
+- **QA Independente (QA Engineer):** 🟢 Aprovado (casos de borda e segurança conferidos)
+- **CI / Jenkins Local (CI / Pipeline):** 🟢 PASS (lint, build e testes aprovados)
 - **Pull Request:** {{PR_URL}}

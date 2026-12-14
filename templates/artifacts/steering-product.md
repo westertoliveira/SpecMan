@@ -1,6 +1,6 @@
 # Product Steering — {{PROJECT_NAME}}
 
-> Máx. 45 linhas · Mantido por `Alan` (`/sdd sync`)
+> Máx. 45 linhas · Mantido por `Detective` (`/sdd sync`)
 
 ## Propósito
 - **O que o produto faz:** ...

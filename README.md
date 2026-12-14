@@ -27,11 +27,11 @@
   <img src="assets/ghosts/release.svg" width="24" height="24" alt="Release / DevOps" />
 </p>
 
-# SPEC-MAN & SPEC-FACTORY
+# SPEC-MAN · SPEC-FACTORY · SPEC-LEARN
 
-**Controle Determinístico para Empresas · Camada de Idealização de Produto (Market + PO + CTO)**
+**3 Modos Especializados: Desenvolvimento com IA · Idealização de Produtos · Aprendizado Guiado Progressivo**
 
-*Squad multiagente guiado por especificações com **3 trilhas proporcionais ao risco** (`lite` para bugfix/ajuste em 1 task, `control` para features/risco e `factory` para produto novo com evidência), roteador `specman start` (GitFlow), enforcement determinístico no `git diff`, rastreabilidade `trace` e suporte a 14 harnesses de IA.*
+*Squad multiagente guiado por especificações separado em **3 modos de primeira classe**: **1) `SpecMan` (`control`)** para desenvolvimento com IA (trilhas `lite` e `control`, GitFlow, enforcement determinístico no `git diff`, rastreabilidade `trace`), **2) `SpecMan Factory` (`factory` / `specman-factory`)** para idealização e desenvolvimento de produtos com IA (`Market → PO → CTO → Handoff → SpecMan → Release`) e **3) `SpecLearn` (`learn` / `--learn` / `speclearn`)** para aprendizado guiado progressivo por fases sem overengineering — com suporte a 14 harnesses de IA.*
 
 [![Version](https://img.shields.io/badge/version-2.8.0-00b4d8?style=flat-square)](package.json)
 [![Node](https://img.shields.io/badge/node-%3E%3D18.20.2-22c55e?style=flat-square)](package.json)
@@ -47,11 +47,11 @@
 
 ## Por que Spec-Man?
 
-Pedir código direto no chat funciona para scripts pequenos, mas em projetos reais vira retrabalho, diffs gigantes e perda de contexto. O **Spec-Man** combina **prova determinística** com **dois modos operacionais**:
+Pedir código direto no chat funciona para scripts pequenos, mas em projetos reais vira retrabalho, diffs gigantes e perda de contexto. O **Spec-Man** organiza tudo em **3 modos claros** (alternáveis a qualquer momento com `specman mode control|factory|learn`, exibindo o splash e apenas os agentes daquele modo):
 
-- **Modo `control` (SpecMan — padrão para empresas e manutenção):** especificação antes do código, `validate --diff` bloqueando alterações fora de `files_scope`, segredos, migrations sem gate, novas dependências sem aprovação e testes apagados, com GitHub Action pronta (`action.yml`).
-- **Modo `factory` (SpecFactory — camada superior de idealização com pensamento de negócio):** **fábrica 100% autônoma não é objetivo** — o humano decide o modelo de negócio, enquanto **Market** (`evidence.md` separando Fatos observados, Hipóteses e Lacunas), **Product Owner** (`business-case.md` com oferta, escada de preço ancorada no gasto atual, distribuição, conta simples e critério de matar/pivotar) e **CTO** (`cto-blueprint.md` exigindo custo e prazo de distribuição antes do gate `cto`) organizam evidência, opções e trade-offs. Com os gates humanos `business` e `cto` aprovados, o `handoff-factory.md` (`BIZ-01`, `MET-01`, `PRC-01`, `EVT-01`, `KILL-01`) passa direto para o SpecMan Control.
-- **Modo Learn (`--learn`) & Adaptação de Projetos (`--from`):** o **Planner** fatia as tasks igual ao `control`, e o **Mentor (`specman-mentor`)** gera lessons didáticas em `.md` por task (`beginner` bem detalhado por padrão com passo a passo e código-fonte completo comentado em português dentro do `.md`, `guided` com `TODO(learn)` ou `practice` lacrada) — escrevendo **somente em `_sdd/learn/**`** e nunca no código do aluno. Com `--from <pasta|repo-git> --stack <alvo> --learn`, inspeciona um projeto de referência (somente leitura) em `_sdd/references/source-analysis.md` e conduz todo o fluxo (**Factory → Arquiteto → Planner → Mentor**) adaptando para a nova stack.
+- **Modo 1 — `SpecMan` (`control` · `specman` · `/specman`):** **fluxo de desenvolvimento com IA.** Especificação antes do código (`lite` para 1 task rápida ou `control` para features/risco), `validate --diff` bloqueando alterações fora de `files_scope`, segredos, migrations sem gate, novas dependências sem aprovação e testes apagados, com GitHub Action pronta (`action.yml`).
+- **Modo 2 — `SpecMan Factory` (`factory` · `specman-factory` · `/specman-factory`):** **fluxo de idealização e desenvolvimento de produtos com IA.** O humano decide o modelo de negócio, enquanto **Market** (`evidence.md`), **Product Owner** (`business-case.md` com oferta, escada de preço ancorada, distribuição, conta simples e kill/pivot) e **CTO** (`cto-blueprint.md` com custo e prazo de distribuição) organizam evidência e trade-offs antes de passar o `handoff-factory.md` para o SpecMan.
+- **Modo 3 — `SpecLearn` (`learn` / `--learn` · `speclearn` · `/speclearn`):** **fluxo de aprendizado guiado com IA.** Passe um **projeto, tema, tecnologia ou demanda** (ex.: `speclearn "microsserviços com Spring Boot" --stack java-spring` ou `specman --learn "..."`) e o **Mentor (Professor)** cria um **Roadmap Progressivo por Fases** sem overengineering (`Fase 1: Base real funcionando → Fase 2: Evolução real → Fase 3: Produção`), entregando no chat e em `_sdd/learn/phases/phase-01/guide.md`: pré-requisitos verificáveis, dependências, árvore de pastas, código completo por arquivo, testes práticos ponta a ponta, diagrama de fluxo visual, caderno de erros, checkpoint com evidência e fixação — escrevendo **somente no chat e em `_sdd/learn/**`** (nunca no código do aluno). Também combina com `start --learn`, `factory --learn` e `--from <pasta|repo>`.
 - **Aprendizado progressivo em projetos grandes:** quando uma feature toca um módulo novo, o **Escavador** mapeia apenas aquele módulo em `_sdd/steering/modules/<modulo>.md` e o CLI `specman modules` detecta quando ele fica desatualizado.
 - **Retomada automática e zero lock-in:** sempre que `/specman` inicia, detecta demandas em andamento no `state.json` e no disco para continuar automaticamente. Funciona 100% local/offline e sem telemetria em 14 harnesses.
 
@@ -76,7 +76,8 @@ Quer testar as splashscreens neon e uma simulação antes de instalar?
 
 ```bash
 npx github:westertoliveira/SpecMan squad            # Galeria neon animada do SpecMan (control)
-npx github:westertoliveira/SpecMan squad --factory  # Splash exclusiva da SpecFactory
+npx github:westertoliveira/SpecMan squad --factory  # Splash exclusiva da SpecMan Factory
+npx github:westertoliveira/SpecMan squad --learn    # Splash do SpecLearn (Mentor Professor ensinando o Pac-Man!)
 npx github:westertoliveira/SpecMan demo             # Simulação completa (6 fases → PR #42)
 ```
 

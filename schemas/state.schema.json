@@ -40,11 +40,11 @@
     },
     "mode": {
       "type": "string",
-      "enum": ["control", "factory"]
+      "enum": ["control", "factory", "learn"]
     },
     "track": {
       "type": "string",
-      "enum": ["lite", "control", "factory"]
+      "enum": ["lite", "control", "factory", "learn"]
     },
     "demand_type": {
       "type": "string",
@@ -64,6 +64,14 @@
     "learn_level": {
       "type": "string",
       "enum": ["beginner", "guided", "practice"]
+    },
+    "learn_input_kind": {
+      "type": "string",
+      "enum": ["topic", "technology", "project", "demand"]
+    },
+    "current_phase": {
+      "type": "integer",
+      "minimum": 1
     },
     "stack": {
       "type": "string"

@@ -8,11 +8,14 @@ import {
   clearTerminalForLogo,
   renderArcadeHeader,
   renderFactoryHeader,
+  renderLearnHeader,
   renderLogo,
   renderFactoryLogo,
+  renderLearnLogo,
   animateSplash,
   animateSquadEntrance,
   animateFactorySplash,
+  animateLearnSplash,
 } from '../lib/utils/banner.js';
 import { detectResumableDemand } from '../lib/commands/resume.js';
 import { shouldShowIntro } from '../lib/commands/intro.js';
@@ -46,52 +49,74 @@ const commands = {
   squad:        async () => ({
     default: async (cmdArgs = []) => {
       const isFactory = cmdArgs.includes('--factory');
+      const isLearn = cmdArgs.includes('--learn');
+      const targetMode = isLearn ? 'learn' : (isFactory ? 'factory' : 'control');
       const noAnim = cmdArgs.includes('--no-anim');
       clearTerminalForLogo();
       const canAnimate = !noAnim && process.stdout.isTTY && !process.env.CI && !process.env.NO_COLOR;
       if (canAnimate) {
-        console.log(isFactory ? renderFactoryHeader(chalk) : renderArcadeHeader(chalk));
+        const header = targetMode === 'learn'
+          ? renderLearnHeader(chalk)
+          : (targetMode === 'factory' ? renderFactoryHeader(chalk) : renderArcadeHeader(chalk));
+        console.log(header);
         console.log('');
-        if (isFactory) await animateFactorySplash(chalk);
+        if (targetMode === 'learn') await animateLearnSplash(chalk);
+        else if (targetMode === 'factory') await animateFactorySplash(chalk);
         else await animateSplash(chalk);
-        await animateSquadEntrance(chalk, process.stdout, { factory: isFactory });
+        await animateSquadEntrance(chalk, process.stdout, { mode: targetMode });
       } else {
-        console.log(isFactory ? renderFactoryLogo(chalk) : renderLogo(chalk));
+        const logo = targetMode === 'learn'
+          ? renderLearnLogo(chalk)
+          : (targetMode === 'factory' ? renderFactoryLogo(chalk) : renderLogo(chalk));
+        console.log(logo);
       }
       console.log('');
     },
   }),
 };
 
+if (command === '--learn') {
+  const mod = await commands.learn();
+  await mod.default(args);
+  process.exit(0);
+}
+
 if (!command || command === '--help' || command === '-h') {
   const noAnim = args.includes('--no-anim');
   const cwd = resolve(process.cwd());
   const resumable = detectResumableDemand(cwd);
-  const isFactoryActive = resumable.installed && resumable.mode === 'factory';
+  const activeMode = resumable.installed ? (resumable.mode || 'control') : 'control';
   const showIntro = !noAnim && shouldShowIntro(cwd);
 
   clearTerminalForLogo();
-  console.log((isFactoryActive ? renderFactoryLogo(chalk) : renderLogo(chalk)) + `
+  const activeLogo = activeMode === 'learn'
+    ? renderLearnLogo(chalk)
+    : (activeMode === 'factory' ? renderFactoryLogo(chalk) : renderLogo(chalk));
+  console.log(activeLogo + `
 
-  spec-man v${pkg.version}
+  spec-man v${pkg.version}  ·  3 Modos: SpecMan (control) · SpecMan Factory (factory) · SpecLearn (learn / --learn)
 
-  Uso: npx spec-man <comando>   (ou "specman <comando>")
+  Uso:
+    npx spec-man <comando>           (ou "specman <comando>")
+    npx specman-factory "<ideia>"    (Modo 2: idealização e produto com IA)
+    npx speclearn "<tema|projeto>"   (ou "specman --learn \"<tema|projeto>\"")
 
   Comandos:
     start "<demanda>"             Triagem automática (lite|control), GitFlow e criação da demanda
                                   Opções: --track lite|control|factory | --learn | --stack <s1> | --level <l> | --from <pasta|repo> | --yes | --json
-    learn [status|level|generate|error|hint|checkpoint|complete|review|solution]  Modo Learn: lessons detalhadas, caderno de erros e fixação
+    --learn "<assunto>"           Atalho direto para o Modo 3 (SpecLearn): passe projeto, tema, tecnologia ou demanda
+    learn [assunto|phase|status|level|generate|error|hint|checkpoint|complete|review|solution]  Modo SpecLearn progressivo por fases
     install                       Instala o spec-man e os agentes specman-* no projeto atual
-                                  Opções: --yes | --dry-run | --offline | --rollback [id] | --list-backups | --json
-    mode [control|factory]        Alterna entre SpecMan (control) e SpecFactory (factory) com splash de transição
-    factory "<ideia>" [opções]    Inicia a SpecFactory (Market → PO → CTO → Engenharia → Smoke Test → Produção)
+                                  Opções: --mode=control|factory|learn | --yes | --dry-run | --offline | --rollback [id] | --list-backups | --json
+    mode [control|factory|learn]  Alterna entre SpecMan (control), SpecMan Factory (factory) e SpecLearn (learn) com splash
+    factory "<ideia>" [opções]    Inicia a SpecMan Factory (Market → PO → CTO → Engenharia → Smoke Test → Produção)
                                   Opções: --dir <pasta> | --from <pasta|repo> | --learn | --level <l> | --stack | --deploy
-    resume [--json]               Detecta e mostra o estágio físico da demanda em andamento para retomada automática
+    resume [--json]               Detecta e mostra o estágio físico da demanda/sessão em andamento para retomada automática
     connect <provider> [--json]   Conecta Jira/Trello/Linear/GitHub ou Penpot/Pen.dev/FigCraft/Stitch/Figma em 1 passo
     modules [--json]              Lista módulos escavados progressivamente (_sdd/steering/modules/) e alertas de atualização
     trace [--strict] [--json]     Gera matriz auditável REQ → AC → Task → Commit → Gate (traceability.json/.md)
     hooks [install|uninstall|status] Instala/remove git hook pre-push local rodando validate --diff
-    intro [on|off|status]         Exibe a intro animada (esteira vs idealização) ou ativa/desativa ao iniciar
+    intro [on|off|status] [--control|--factory|--learn] Exibe a intro animada ou ativa/desativa ao iniciar
     status [agente] [--json]      Mostra progresso (tasks/subtasks), retomada ou report de um agente
     <agente> status               Atalho: report direto do agente (ex: specman arquiteto status)
     gate [modo] [--json]          Altera gate (task|autopilot) ou registra aprovação (gate approve <gate>)
@@ -100,14 +125,15 @@ if (!command || command === '--help' || command === '-h') {
     mcp [list|add]                Conecta MCPs (Jira, Trello, Figma, Stitch, IntelliJ, Playwright...)
     update [--dry-run] [--clean]  Atualiza agentes, migra sdd-* → specman-* e schema preservando customizações
     add-engine                    Adiciona suporte a mais harnesses (Claude, Codex, Gemini, etc.)
-    squad [--factory]             Exibe a splashscreen animada e a galeria neon (SpecMan ou SpecFactory)
+    squad [--factory|--learn]     Exibe a splashscreen animada e a galeria neon (SpecMan, SpecFactory ou SpecLearn)
     demo [--factory] [--fast]     Simula uma demanda (Control ou Factory → SpecMan → PR)
     uninstall [--dry-run] [--json] Remove o spec-man preservando conteúdo pré-existente e customizações
 
   Comandos principais no chat da IA (após instalar):
-    /specman                        Retoma automaticamente demanda em andamento ou inicia uma nova
-    /specman factory <ideia>        Modo SpecFactory: PO/SaaS → CTO → Engenharia → Release
-    /specman mode control|factory   Alterna entre controle rigoroso (SpecMan) e fábrica autônoma (SpecFactory)
+    /specman                        Modo 1 (SpecMan): retoma demanda ou inicia desenvolvimento guiado por specs
+    /specman-factory <ideia>        Modo 2 (SpecMan Factory): Market → PO → CTO → Engenharia → Release
+    /speclearn <assunto>            Modo 3 (SpecLearn / /specman --learn): aprendizado guiado progressivo por fases
+    /specman mode control|factory|learn  Alterna entre os 3 modos a qualquer momento
     /specman connect <provider>     Conecta Jira/Trello/Linear/GitHub ao fechar o plano
     /specman status [agente]        Mostra em que pé está, o que foi feito e o que falta
     /specman gate task|autopilot    Alterna ritmo dos gates humanos
@@ -116,18 +142,20 @@ if (!command || command === '--help' || command === '-h') {
     /specman pr-status              Verifica checks do CI remoto e comentários de review no PR
     /specman hotfix <bug>           Correção rápida com teste de regressão, CI, QA e PR
     /specman sync                   Atualiza Alma e Steering (product, tech, structure e módulos)
-    /specman help                   Explica todos os agentes e modos em linguagem simples
+    /specman help                   Explica todos os agentes e os 3 modos em linguagem simples
   `);
 
   if (resumable.found) {
     const d = resumable.demand;
-    console.log(chalk.hex('#facc15').bold(`  ▶ Demanda em andamento detectada: ${d.id} (modo: ${d.mode} · estágio: ${d.stage})`));
+    console.log(chalk.hex('#facc15').bold(`  ▶ Sessão/demanda em andamento detectada: ${d.id} (modo: ${d.mode} · estágio: ${d.stage})`));
     console.log(chalk.gray(`    Próxima ação: ${d.nextAction}`));
-    console.log(chalk.gray('    Rode "npx spec-man resume" ou abra "/specman" no chat para continuar automaticamente.\n'));
+    const resumeHint = d.mode === 'learn' ? '/speclearn' : (d.mode === 'factory' ? '/specman-factory' : '/specman');
+    console.log(chalk.gray(`    Rode "npx spec-man resume" ou abra "${resumeHint}" no chat para continuar automaticamente.\n`));
   }
 
   if (showIntro) {
-    if (isFactoryActive) await animateFactorySplash(chalk);
+    if (activeMode === 'learn') await animateLearnSplash(chalk);
+    else if (activeMode === 'factory') await animateFactorySplash(chalk);
     else await animateSplash(chalk);
   }
   process.exit(0);

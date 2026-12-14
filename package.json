@@ -4,7 +4,9 @@
   "description": "Multi-agent Specification-Driven Development (SDD) CLI with deterministic diff enforcement, unforgeable human gates, traceable factory ideation, and 14 AI harnesses",
   "bin": {
     "specman": "bin/specman.js",
-    "spec-man": "bin/specman.js"
+    "spec-man": "bin/specman.js",
+    "specman-factory": "bin/specman-factory.js",
+    "speclearn": "bin/speclearn.js"
   },
   "type": "module",
   "scripts": {

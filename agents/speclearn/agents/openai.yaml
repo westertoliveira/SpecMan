@@ -1,0 +1,6 @@
+interface:
+  display_name: "SpecLearn (Aprendizado Guiado)"
+  short_description: "Modo 3: Aprendizado guiado progressivo por fases (projeto, tema, tecnologia ou demanda) sem overengineering."
+  icon_small: "./assets/icon.svg"
+policy:
+  allow_implicit_invocation: false

@@ -10,6 +10,7 @@ Sempre que `/specman` for ativado com uma demanda em andamento (`active_demand` 
    - Linha 2: Progresso atual (`X/Y tasks concluídas`, bloqueios se houver)
    - Linha 3: Próxima ação imediata *(+ dica curta: "digite `pause` ou `nova <demanda>` para trocar")*
 3. **Sequência de retomada sem repetir trabalho concluído:**
+   - Em modo `learn` (SpecLearn): leia `_sdd/learn/progress.json`, `_sdd/learn/roadmap.md` e `_sdd/learn/phases/phase-XX/guide.md` e continue exatamente da fase/lição atual (ou avance com `speclearn phase next` se o checkpoint da fase atual já passou).
    - Em modo `factory`: se faltar `business-case.md` → `specman-po-product`; se faltar `cto-blueprint.md` → `specman-cto`.
    - Se faltarem `requirements.md`, `design.md` (incluindo escavação do módulo alvo se faltante) ou `tasks.md`, gere os artefatos ausentes.
    - Se o plano (`tasks.md`) não estiver aprovado (em modo `control` ou `factory` `supervised`), apresente-o para aprovação + ofereça conexão Jira/Trello/Linear/GitHub (`npx spec-man connect`).

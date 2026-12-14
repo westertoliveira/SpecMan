@@ -1,6 +1,31 @@
-# SpecMan — Modo Learn
+# SpecLearn — Modo 3: Aprendizado Guiado Progressivo com IA
 
-> *`lite` entrega rápido, `control` entrega com prova, `factory` decide o que construir, `learn` faz você aprender construindo.*
+> *`SpecMan` (`control`) desenvolve com prova · `SpecMan Factory` (`factory`) idealiza e constrói produtos · `SpecLearn` (`learn` / `--learn`) faz você aprender construindo, fase a fase, sem overengineering.*
+
+## 0. Entrada Direta no SpecLearn (Projeto, Tema, Tecnologia ou Demanda)
+
+Você não precisa abrir Jira, GitFlow ou `business-case` para estudar. Passe diretamente o **projeto, tema, tecnologia ou demanda** que quer aprender:
+
+```bash
+# Via binário dedicado speclearn (ou npx spec-man --learn)
+speclearn "microsserviços com Spring Boot" --stack java-spring --dir ./estudo-microsservicos
+npx spec-man --learn "REST API com Quarkus" --stack quarkus
+npx spec-man mode learn                                   # alterna o repo para SpecLearn com splash do Mentor + Pac-Man
+speclearn phase                                           # lista as fases evolutivas (Fase 1 → Fase 2 → Fase 3)
+speclearn phase next                                      # evolui o mesmo projeto da Fase 1 para a Fase 2!
+```
+
+No chat da IA: `/speclearn <projeto|tema|tecnologia|demanda>` ou `/specman --learn <assunto>`.
+
+### Pedagogia Anti-Overengineering por Fases
+Em vez de empilhar 4 microsserviços, Kafka, Docker e Kubernetes antes de dominar a base, o **Mentor (Professor)** cria `_sdd/learn/roadmap.md` + `_sdd/learn/phases/phase-01/guide.md` e apresenta a **Fase 1 completa no chat**:
+1. **Recorte explícito:** *O que vamos construir agora* · *Você aprenderá* · *O que fica de fora nesta fase e por quê* (ex.: *"Sem Kafka. Sem Docker. Sem Kubernetes. Primeiro o básico."*).
+2. **Pré-requisitos verificáveis:** ferramentas, versões e comandos reais (`java -version`, `mvn -version`).
+3. **Componentes passo a passo:** bootstrap (ex.: `start.spring.io`), dependências explicadas, **árvore de pastas ASCII** e **código completo e limpo de cada arquivo na ordem natural de construção** (ex.: `Entity → Repository → Service → Controller → application.properties`).
+4. **Teste prático ponta a ponta + Diagrama visual do fluxo** (ex.: `Order Service → Product Service → Busca produto → Retorna preço → Cria pedido`).
+5. **Marco de conquista (`✅`) + Próximo passo natural** (ex.: evoluir para PostgreSQL + Docker Compose + API Gateway + Eureka na **Fase 2** via `speclearn phase next`).
+
+---
 
 ## 1. Divisão de Papéis (Planner × Mentor × Humano)
 

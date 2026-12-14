@@ -14,8 +14,18 @@
     "mode": {
       "type": "object",
       "properties": {
-        "active": { "type": "string", "enum": ["control", "factory"] },
-        "allow_factory_mode": { "type": "boolean" }
+        "active": { "type": "string", "enum": ["control", "factory", "learn"] },
+        "allow_factory_mode": { "type": "boolean" },
+        "allow_learn_mode": { "type": "boolean" }
+      }
+    },
+    "learn": {
+      "type": "object",
+      "properties": {
+        "default_level": { "type": "string", "enum": ["beginner", "guided", "practice"] },
+        "teaching_style": { "type": "string", "enum": ["progressive_phases", "task_lessons"] },
+        "inline_chat_lesson": { "type": "boolean" },
+        "allow_scaffold": { "type": "boolean" }
       }
     },
     "factory": {

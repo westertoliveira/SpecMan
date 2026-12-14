@@ -6,8 +6,15 @@ name = "{{PROJECT_NAME}}"
 output_folder = "{{OUTPUT_FOLDER}}"
 
 [mode]
-active = "control"                # control (padrão corporativo) | factory (SpecFactory: ideia -> produção)
-allow_factory_mode = true         # Empresas podem definir false para bloquear o modo SpecFactory neste repo
+active = "control"                # control (SpecMan) | factory (SpecMan Factory) | learn (SpecLearn)
+allow_factory_mode = true         # Empresas podem definir false para bloquear o modo SpecMan Factory neste repo
+allow_learn_mode = true           # Permite ativar o modo SpecLearn (aprendizado guiado progressivo)
+
+[learn]
+default_level = "beginner"              # beginner (detalhado por fases) | guided (TODO) | practice (lacrado)
+teaching_style = "progressive_phases"   # progressive_phases (Fase 1 -> Fase 2 -> Fase 3) | task_lessons
+inline_chat_lesson = true               # Apresenta a aula didática completa no chat além de salvar em _sdd/learn/
+allow_scaffold = false                  # Padrão hands-on puro (Mentor escreve somente em _sdd/learn/**)
 
 [factory]
 autonomy = "checkpoint"           # supervised | checkpoint (1 gate após PO+CTO) | autonomous (zero-touch)

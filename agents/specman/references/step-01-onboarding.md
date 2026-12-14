@@ -12,5 +12,6 @@
    - **Contexto/Steering:** se `_sdd/steering/` ou `_sdd/context/project-soul.md` ainda não existir, acione **Detective (`specman-escavador`)** diretamente (sem pedir permissão) para mapear o projeto (`existing` ou `greenfield`). Se já existir, apenas reutilize.
    - **Pasta da feature:** crie `_sdd/specs/D00X-<slug-curto>/` (ou `F00X-<slug-curto>/` no modo `factory`), salve `active_demand` em `.specman/state.json` e registre em `timeline.jsonl`.
    - **Escavação Progressiva de Módulo (projetos existentes grandes):** se a demanda apontar para um módulo específico sem `_sdd/steering/modules/<modulo>.md` atualizado, acione **Detective (`specman-escavador`)** para mapear e documentar **apenas aquele módulo** antes do `design.md`.
-   - **No modo `factory`:** acione primeiro `specman-po-product` (`business-case.md`) e `specman-cto` (`cto-blueprint.md`), depois siga para o Arquiteto.
+   - **No modo `factory`:** acione primeiro `specman-market` (`evidence.md`), `specman-po-product` (`business-case.md`) e `specman-cto` (`cto-blueprint.md`), depois siga para o Arquiteto.
+   - **No modo `learn` (SpecLearn):** delegue diretamente para `speclearn/SKILL.md` (Mentor Professor), sem exigir Jira/GitFlow, entregando o Roadmap em Fases (anti-overengineering) e a Fase 1 completa no chat e em `_sdd/learn/phases/phase-01/guide.md`.
    - **No modo `control`:** acione **Architect (`specman-arquiteto`)** diretamente (máx. 2–3 perguntas curtas `[1] a / b / c` apenas se houver decisão real em aberto).

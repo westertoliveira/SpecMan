@@ -28,8 +28,14 @@ checkpoint: "{{CHECKPOINT}}"
 ## 3. Arquivos Desta Task e Função de Cada Um
 {{FILES_SCOPE_LIST}}
 
+- **Estrutura de pastas esperada (árvore):**
+```text
+# Mostre a árvore de pastas afetadas nesta lição (ex.: src/ ├── controller/ ├── service/ └── repository/)
+```
+
 ## 4. Configuração Explicada
 > Na primeira vez em que qualquer dependência, variável ou arquivo de configuração aparecer, explique **o que faz** e **por que está aqui**.
+- **Pré-requisitos verificáveis (quando aplicável):** ferramentas/versões e comando de verificação (`--version`).
 - **Dependências / arquivos de configuração tocados:** explique cada chave, import ou script usado nesta task.
 - **Comando de preparo (se aplicável):** `{{SETUP_CMD}}`
 
@@ -56,7 +62,11 @@ Execute exatamente na raiz do projeto:
 ```bash
 {{RUN_CMD}}
 ```
-- **Saída esperada:** descreva o que aparece no terminal quando tudo deu certo.
+- **Teste prático (payload / comando real):** indique a chamada exata (HTTP/CLI) e a **saída esperada** no terminal quando tudo deu certo.
+- **Fluxo visual:**
+```text
+Entrada ──▶ Processamento ({{CONCEPT}}) ──▶ Saída verificada
+```
 
 ## 8. Preveja Antes de Rodar
 Antes de executar o comando acima, pare 30 segundos e preveja:

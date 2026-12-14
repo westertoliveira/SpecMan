@@ -6,10 +6,53 @@
   "required": ["demand_id", "current_lesson", "lessons"],
   "properties": {
     "demand_id": { "type": "string", "minLength": 1 },
+    "session_mode": {
+      "type": "string",
+      "enum": ["standalone", "control", "factory"]
+    },
+    "input_kind": {
+      "type": "string",
+      "enum": ["topic", "technology", "project", "demand"]
+    },
+    "topic": { "type": "string" },
     "stack": { "type": "string" },
     "level": {
       "type": "string",
       "enum": ["beginner", "guided", "practice"]
+    },
+    "current_phase": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["phase", "title", "status"],
+        "properties": {
+          "phase": { "type": "integer", "minimum": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "status": {
+            "type": "string",
+            "enum": ["planned", "in_progress", "completed"]
+          },
+          "lesson_id": { "type": "string" },
+          "includes": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "excludes": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "learning_outcomes": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "guide_path": { "type": "string" },
+          "next_evolution": { "type": "string" }
+        }
+      }
     },
     "profile": {
       "type": "object",

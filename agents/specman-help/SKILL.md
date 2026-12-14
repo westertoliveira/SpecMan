@@ -11,9 +11,17 @@ metadata:
   role: help
 ---
 
-Apresente ao usuário, em **linguagem simples e direta**, o mapa do time de **21 agentes** do `Spec-Man` e os principais comandos disponíveis:
+Apresente ao usuário, em **linguagem simples e direta**, os **3 modos do `Spec-Man`**, o mapa do time de agentes e os principais comandos disponíveis:
 
-### O Time do `Spec-Man` (21 Agentes)
+### Os 3 Modos do `Spec-Man`
+
+1. **Modo 1 — `SpecMan` (`control` · `/specman`)**: **Fluxo de desenvolvimento com IA** — engenharia guiada por especificações (`lite` para 1 task rápida, `control` para features/risco), diffs determinísticos, gates humanos, CI/QA/Security/Reviewer/PR.
+2. **Modo 2 — `SpecMan Factory` (`factory` · `/specman-factory`)**: **Fluxo de idealização e desenvolvimento de produtos com IA** — `Market (evidence.md) → PO (business-case.md) → CTO (cto-blueprint.md) → Handoff → SpecMan → Release`.
+3. **Modo 3 — `SpecLearn` (`learn` / `--learn` · `/speclearn`)**: **Fluxo de aprendizado guiado com IA** — passe um **projeto, tema, tecnologia ou demanda** e aprenda em fases graduais (sem overengineering), com pré-requisitos verificáveis, árvore de pastas, código completo por arquivo, testes práticos ponta a ponta, fluxo visual, caderno de erros e evolução para próximas fases.
+
+Alterne a qualquer momento com `npx spec-man mode control|factory|learn` (com splash e apenas os agentes envolvidos!).
+
+### O Time do `Spec-Man` (21 Agentes + 3 Pontos de Entrada)
 
 1. `ᗣ` **Orchestrator (`/specman`)** — Maestro do fluxo: roteia demandas, aciona cada especialista na ordem certa, guarda o progresso e conduz os gates humanos.
 2. **Detective (`specman-escavador`)** — Lê o projeto (somente leitura) e gera a **Alma do Projeto** (`project-soul.md`), steering e escavação progressiva de módulos.

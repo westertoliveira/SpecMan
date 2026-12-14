@@ -60,10 +60,12 @@ Antes de seguir o pipeline, verifique se a mensagem do usuário traz um comando 
    - **Architect (`specman-arquiteto`)** gera `design.md` + `tasks.md` definindo as **invariantes que não podem quebrar** → **aprovação do plano** → **Backend Dev / Frontend Dev** aplicam o refactor → **CI / Pipeline** → **QA Engineer** → **Reviewer** → **🛑 autorização para publicar PR**.
 13. **`pr-status`** *(acompanhamento pós-PR)*
    - Execute `gh pr view` e `gh pr checks` na branch atual, liste checks pendentes/falhos e comentários de review, e ofereça corrigir apontamentos até o PR ficar verde para merge.
-14. **`mode control` | `mode factory`** *(alternância bidirecional)*
-   - **`mode control`:** sempre permitido; alterna para o modo SpecMan de controle rigoroso (atualize `.specman/state.json` `mode = "control"` e `.specman/config.toml` `[mode].active = "control"`).
-   - **`mode factory`:** verifique `[mode].allow_factory_mode` em `.specman/config.toml`; se `false`, recuse respeitando a trava do repositório. Se permitido, alterne para **SpecFactory** (`mode = "factory"`).
-15. **`factory <ideia>`** *(Camada Superior de Idealização — Market + PO + CTO → Handoff para SpecMan)*
+14. **`mode control` | `mode factory` | `mode learn`** *(alternância entre os 3 modos)*
+   - **`mode control` (SpecMan):** sempre permitido; alterna para o modo de desenvolvimento com IA (atualize `.specman/state.json` `mode = "control"` e `.specman/config.toml` `[mode].active = "control"`).
+   - **`mode factory` (SpecMan Factory):** verifique `[mode].allow_factory_mode` em `.specman/config.toml`; se `false`, recuse respeitando a trava do repositório. Se permitido, alterne para **SpecMan Factory** (`mode = "factory"`).
+   - **`mode learn` (SpecLearn):** verifique `[mode].allow_learn_mode` em `.specman/config.toml`; se permitido, alterne para **SpecLearn** (`mode = "learn"`, `learn_mode = true`) e conduza via `speclearn/SKILL.md`.
+15. **`factory <ideia>`** *(Modo 2 — SpecMan Factory: Market + PO + CTO → Handoff para SpecMan)*
+   - Delegue para `specman-factory/SKILL.md` (ou siga o mesmo pipeline aqui):
    - Verifique `allow_factory_mode` e, em repositório com código já existente, confirme se está em pasta isolada ou explicitamente autorizado (`allow_existing_repo = true`).
    - Crie `_sdd/specs/F00X-<slug>/idea.md` + `factory-run.json` e conduza a **Mesa de Idealização Interativa**:
      1. **`specman-market` (Obrigatório na v2.6):** coleta com o usuário evidência real em `evidence.md` (dor observada, entrevistas/fontes externas, concorrentes, teste de preço, 10 clientes e critério de matar/pivotar) → `npx spec-man validate --phase business`.
@@ -83,16 +85,17 @@ Antes de seguir o pipeline, verifique se a mensagem do usuário traz um comando 
       - Apresente a proposta em 1 gate curto: `[1] Seguir em LITE (fluxo menor: brief.md + Dev + QA + Reviewer)` vs `[2] Subir para CONTROL (spec completa)`.
       - **Na trilha `lite`:** o próprio Dev preenche `_sdd/specs/<seq>-<id>/brief.md` (Delta `ADDED/MODIFIED/REMOVED` ou Bugfix em 3 seções: *Atual / Esperado / O que não pode mudar*, Decisão Técnica curta, `files_scope` e Teste de Regressão); o **Architect** só entra sob gatilho arquitetural. O **Scribber** registra 1 card no Jira/Trello (se conectado) e atualiza `_sdd/HISTORY.md` (`#001`, `#002`...). Se mexer em componente compartilhado do Design System ou fluxo crítico, escale para `control`.
       - **Regras da casa:** respeite `_sdd/constitution.md` em toda trilha. Artefato só existe se alguém usa para decidir.
-19. **`learn <demanda>` / `hint` / `checkpoint` / `review` / `solution` (Modo Learn)**
-    - Ativado por `--learn` (`state.json`: `learn_mode: true`). Combina com `lite` ou `control` (ou após `factory` via `handoff-factory.md`).
-    - **Regra absoluta:** `Backend Dev` e `Frontend Dev` ficam desativados; entra **`specman-mentor`**, que é **100% somente leitura** no código-fonte e escreve apenas em `_sdd/learn/**`. Quem digita o código é o humano.
-    - Use `npx spec-man learn status|hint|checkpoint|review|solution` para acompanhar progresso, revelar dicas (níveis 1–3) ou revelar a `solution.md` lacrada por SHA-256.
+19. **`--learn <assunto>` / `learn <assunto>` / `phase` / `hint` / `checkpoint` / `review` / `solution` (Modo 3 — SpecLearn)**
+    - **SpecLearn standalone (`/specman --learn "<projeto|tema|tecnologia|demanda>"` ou `/speclearn`):** carregue e siga `speclearn/SKILL.md` diretamente — sem exigir Jira/GitFlow/business-case — entregando **Roadmap em Fases anti-overengineering** + **Fase 1 completa e didática no chat e em `_sdd/learn/phases/phase-01/guide.md`** (pré-requisitos verificáveis, dependências, árvore de pastas, código completo por arquivo, testes práticos, diagrama de fluxo visual e ponte para a Fase 2).
+    - **Combinado com `lite`/`control`/`factory` (`start --learn` ou `factory --learn`):** `Backend Dev` e `Frontend Dev` ficam desativados; entra **`specman-mentor`**, que é **100% somente leitura** no código-fonte e escreve apenas em `_sdd/learn/**`. Quem digita o código é o humano.
+    - Use `speclearn status|phase|level|hint|checkpoint|error|complete|review|solution` (ou `npx spec-man learn ...`) para acompanhar progresso, evoluir fases (`phase next`), revelar dicas (1–3) ou revelar `solution.md` lacrada por SHA-256.
 
 ## Ao ser ativado (fluxo padrão + retomada automática)
 
 Ao iniciar uma nova conversa com Spec-Man, apresente uma vez o painel textual compacto de acordo com o modo ativo (`mode` em `.specman/state.json`):
-- **Modo `control` (SpecMan):** `ᗧ · · ᗣ ᗣ ᗣ ᗣ` — SpecMan (controle rigoroso, 14 agentes de engenharia).
-- **Modo `factory` (SpecFactory):** `⚙ · · ᗣ PO · ᗣ CTO · ᗣ ENG · ᗣ RELEASE` — SpecFactory (da ideia à produção).
+- **Modo `control` (SpecMan):** `ᗧ · · ᗣ ᗣ ᗣ ᗣ` — SpecMan (desenvolvimento com IA, specs, diffs e gates).
+- **Modo `factory` (SpecMan Factory):** `⚙ · · ᗣ MARKET · ᗣ PO · ᗣ CTO · ᗣ ENG · ᗣ RELEASE` — SpecMan Factory (idealização e produto com IA).
+- **Modo `learn` (SpecLearn):** `🎓 · · ᗣ MENTOR (Professor) · FASES · PRÁTICA · FIXAÇÃO` — SpecLearn (aprendizado guiado progressivo).
 Em interfaces sem suporte a animação, use o painel estático; não repita o painel a cada mensagem.
 
 1. Leia `.specman/state.json` e `.specman/config.toml` (mesclando overrides de `.specman/config.user.toml` se existir).

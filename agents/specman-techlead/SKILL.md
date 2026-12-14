@@ -34,15 +34,17 @@ Leia `_sdd/specs/<id>/backlog.json` (ou `_sdd/specs/<id>/backlog.json` em demand
 
 ## 2. Roteamento por Especialidade (`specialty`)
 
-| `specialty` no `backlog.json` | Agente / Persona | `Role` no Subagente |
+> **Regra de numeração:** use apenas `<Papel>` quando houver 1 subagente da especialidade na onda; quando houver **2 ou mais subagentes da mesma especialidade em paralelo**, numere `<Papel> #1`, `<Papel> #2`... (vale para qualquer especialidade).
+
+| `specialty` no `backlog.json` | Papel | `Role` no Subagente |
 | :--- | :--- | :--- |
-| `ux` | **UX Design** (`specman-ux-design`) | `SpecMan UX Design` |
-| `ui` | **UI Design** (`specman-ui-design`) | `SpecMan UI Design` |
-| `database` | **DB Specialist** (`specman-db-specialist`) | `SpecMan DB Specialist` |
-| `backend` / `fullstack` / legado | **Backend Dev #, #2, #3...** (`specman-dev-senior-backend`) | `SpecMan Backend Dev #` |
-| `frontend` | **Frontend Dev #, #2...** (`specman-dev-senior-frontend`) | `SpecMan Frontend Dev #` |
-| `security` / risco alto | **Security** (`specman-security`) | `SpecMan Security (AppSec)` |
-| `debug` / `rca` | **Debugger** (`specman-debugger`) | `SpecMan Debugger (RCA)` |
+| `ux` | **UX Design** (`specman-ux-design`) | `SpecMan UX Design` *(ou `#N` se paralelo)* |
+| `ui` | **UI Design** (`specman-ui-design`) | `SpecMan UI Design` *(ou `#N` se paralelo)* |
+| `database` | **DB Specialist** (`specman-db-specialist`) | `SpecMan DB Specialist` *(ou `#N` se paralelo)* |
+| `backend` / `fullstack` / legado | **Backend Dev** (`specman-dev-senior-backend`) | `SpecMan Backend Dev` *(ou `#N` se paralelo)* |
+| `frontend` | **Frontend Dev** (`specman-dev-senior-frontend`) | `SpecMan Frontend Dev` *(ou `#N` se paralelo)* |
+| `security` / risco alto | **Security** (`specman-security`) | `SpecMan Security (AppSec)` *(ou `#N` se paralelo)* |
+| `debug` / `rca` | **Debugger** (`specman-debugger`) | `SpecMan Debugger (RCA)` *(ou `#N` se paralelo)* |
 
 ## 3. 🛑 Gate de Despacho Paralelo (`parallel_dispatch = true`)
 

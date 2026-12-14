@@ -54,7 +54,7 @@ const commands = {
         console.log('');
         if (isFactory) await animateFactorySplash(chalk);
         else await animateSplash(chalk);
-        await animateSquadEntrance(chalk);
+        await animateSquadEntrance(chalk, process.stdout, { factory: isFactory });
       } else {
         console.log(isFactory ? renderFactoryLogo(chalk) : renderLogo(chalk));
       }

@@ -16,7 +16,7 @@ import {
   sealSolution,
   setLearnLevel,
 } from '../../lib/commands/learn.js';
-import { animateSplash, animateSquadEntrance, renderLogo } from '../../lib/utils/banner.js';
+import { animateSplash, animateSquadEntrance, renderFactoryLogo, renderLogo } from '../../lib/utils/banner.js';
 import { runValidation } from '../../lib/commands/validate.js';
 
 function initRepo(dir) {
@@ -524,38 +524,60 @@ test('error-notebook, concept-map, revisão de erro antigo antes do conceito nov
   }
 });
 
-test('renderLogo exibe os 21 agentes em grade unificada 7x3 sem rótulos de camadas ou esteira e animateSplash não quebra linha', async () => {
+test('renderLogo exibe apenas os 17 agentes de execução e renderFactoryLogo exibe todos os 21 em grade 7x3 sem wrap', async () => {
   const { default: chalk } = await import('chalk');
   const out = renderLogo(chalk, { columns: 100 });
   assert.match(out, /SPEC-MAN/);
-  assert.match(out, /21 Agentes/);
+  assert.match(out, /17 Agentes/);
   assert.match(out, /Orchestrator/);
   assert.match(out, /Mentor/);
-  assert.match(out, /Market/);
+  assert.doesNotMatch(out, /Market/);
+  assert.doesNotMatch(out, /Product Owner/);
+  assert.doesNotMatch(out, /Release/);
   assert.doesNotMatch(out, /CAMADA FACTORY/i);
   assert.doesNotMatch(out, /CAMADA SPECS/i);
   assert.doesNotMatch(out, /entrada na esteira/i);
   assert.doesNotMatch(out, /Specs & DesigTasks/);
 
-  // Simula TTY de 80 colunas e verifica que nenhuma linha da animação ultrapassa 78 cols (zero wrap)
-  const chunks = [];
-  const fakeStream = { isTTY: true, columns: 80, write: (s) => chunks.push(String(s)) };
+  const factoryOut = renderFactoryLogo(chalk, { columns: 104 });
+  assert.match(factoryOut, /SPEC-FACTORY/);
+  assert.match(factoryOut, /21 Agentes/);
+  assert.match(factoryOut, /Orchestrator/);
+  assert.match(factoryOut, /Mentor/);
+  assert.match(factoryOut, /Market/);
+  assert.match(factoryOut, /Product Owner/);
+  assert.match(factoryOut, /Release/);
+
+  // Simula TTY e verifica que modo normal mostra só execução e modo factory mostra todos, sem wrap
+  const normalChunks = [];
+  const factoryChunks = [];
+  const fakeStream = { isTTY: true, columns: 80, write: (s) => normalChunks.push(String(s)) };
   const prevCi = process.env.CI;
   const prevNoColor = process.env.NO_COLOR;
   delete process.env.CI;
   delete process.env.NO_COLOR;
   try {
     await animateSplash(chalk, fakeStream);
-    await animateSquadEntrance(chalk, { isTTY: true, columns: 100, write: (s) => chunks.push(String(s)) }, { frameMs: 1 });
+    await animateSquadEntrance(chalk, { isTTY: true, columns: 100, write: (s) => normalChunks.push(String(s)) }, { frameMs: 1 });
+    await animateSquadEntrance(chalk, { isTTY: true, columns: 100, write: (s) => factoryChunks.push(String(s)) }, { frameMs: 1, factory: true });
   } finally {
     if (prevCi !== undefined) process.env.CI = prevCi;
     if (prevNoColor !== undefined) process.env.NO_COLOR = prevNoColor;
   }
-  const written = chunks.join('');
-  assert.match(written, /Orchestrator/);
-  assert.match(written, /Release/);
-  const lines = written.split('\n').map((l) => l.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replace(/\r/g, ''));
-  for (const line of lines) {
-    assert.ok(line.length <= 100, `Linha da animação excedeu 100 cols (${line.length}): "${line}"`);
+  const normalWritten = normalChunks.join('');
+  assert.match(normalWritten, /Orchestrator/);
+  assert.doesNotMatch(normalWritten, /Market/);
+  assert.doesNotMatch(normalWritten, /Release/);
+
+  const factoryWritten = factoryChunks.join('');
+  assert.match(factoryWritten, /Orchestrator/);
+  assert.match(factoryWritten, /Market/);
+  assert.match(factoryWritten, /Release/);
+
+  for (const written of [normalWritten, factoryWritten]) {
+    const lines = written.split('\n').map((l) => l.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replace(/\r/g, ''));
+    for (const line of lines) {
+      assert.ok(line.length <= 100, `Linha da animação excedeu 100 cols (${line.length}): "${line}"`);
+    }
   }
 });

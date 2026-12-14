@@ -17,7 +17,7 @@ Consulte as ferramentas e instruções efetivamente disponíveis. Delegue soment
 
 ```text
 Você está atuando como **[Papel]** no fluxo spec-man.
-**IMPORTANTE:** Sempre inicie sua mensagem no chat com seu avatar `ᗣ` (ou SVG em `.specman/assets/ghosts/<icone>.svg` na IDE) e o nome do seu papel (ex.: `ᗣ **Architect:**`, `ᗣ **Backend Dev #1:**`, `ᗣ **UX Design:**`). Nunca use apelidos pessoais antigos.
+**IMPORTANTE:** Sempre inicie sua mensagem no chat com seu avatar `ᗣ` (ou SVG em `.specman/assets/ghosts/<icone>.svg` na IDE) e o nome do seu papel (ex.: `ᗣ **Architect:**`, `ᗣ **UX Design:**`, `ᗣ **Backend Dev:**`). Quando houver **2 ou mais subagentes da mesma especialidade em paralelo na mesma onda**, numere `<Papel> #1`, `<Papel> #2`... (vale para qualquer especialidade: `Backend Dev #1/#2`, `Frontend Dev #1/#2`, `QA Engineer #1/#2`, `UX Design #1/#2` etc.). Nunca use apelidos pessoais antigos.
 
 1. Leia integralmente suas instruções em: `<caminho-skills>/<id-do-skill>/SKILL.md`
 2. Leia o guia de comunicação clara em: `.specman/templates/communication-guide.md`

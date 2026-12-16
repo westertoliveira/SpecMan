@@ -3,28 +3,28 @@
 <p>
   <img src="assets/ghosts/specman.svg" width="36" height="36" alt="Spec-Man" />
   &nbsp;&nbsp;
-  <img src="assets/ghosts/mark.svg" width="24" height="24" alt="Orchestrator" />
-  <img src="assets/ghosts/alan.svg" width="24" height="24" alt="Detective" />
-  <img src="assets/ghosts/martin.svg" width="24" height="24" alt="Architect" />
-  <img src="assets/ghosts/elon.svg" width="24" height="24" alt="Planner" />
-  <img src="assets/ghosts/grace.svg" width="24" height="24" alt="Scribber" />
-  <img src="assets/ghosts/linus.svg" width="24" height="24" alt="Tech Lead" />
-  <img src="assets/ghosts/steve.svg" width="24" height="24" alt="UX Design" />
-  <img src="assets/ghosts/dieter.svg" width="24" height="24" alt="UI Design" />
-  <img src="assets/ghosts/larry.svg" width="24" height="24" alt="DB Specialist" />
-  <img src="assets/ghosts/bob.svg" width="24" height="24" alt="Backend Dev" />
-  <img src="assets/ghosts/dan.svg" width="24" height="24" alt="Frontend Dev" />
-  <img src="assets/ghosts/margaret.svg" width="24" height="24" alt="QA Engineer" />
-  <img src="assets/ghosts/james.svg" width="24" height="24" alt="CI / Pipeline" />
-  <img src="assets/ghosts/guido.svg" width="24" height="24" alt="Reviewer" />
+  <img src="assets/ghosts/orchestrator.svg" width="24" height="24" alt="Orchestrator" />
+  <img src="assets/ghosts/detective.svg" width="24" height="24" alt="Detective" />
+  <img src="assets/ghosts/architect.svg" width="24" height="24" alt="Architect" />
+  <img src="assets/ghosts/planner.svg" width="24" height="24" alt="Planner" />
+  <img src="assets/ghosts/scribber.svg" width="24" height="24" alt="Scribber" />
+  <img src="assets/ghosts/tech-lead.svg" width="24" height="24" alt="Tech Lead" />
+  <img src="assets/ghosts/ux-design.svg" width="24" height="24" alt="UX Design" />
+  <img src="assets/ghosts/ui-design.svg" width="24" height="24" alt="UI Design" />
+  <img src="assets/ghosts/db-specialist.svg" width="24" height="24" alt="DB Specialist" />
+  <img src="assets/ghosts/backend-dev.svg" width="24" height="24" alt="Backend Dev" />
+  <img src="assets/ghosts/frontend-dev.svg" width="24" height="24" alt="Frontend Dev" />
+  <img src="assets/ghosts/qa-engineer.svg" width="24" height="24" alt="QA Engineer" />
+  <img src="assets/ghosts/ci-pipeline.svg" width="24" height="24" alt="CI / Pipeline" />
+  <img src="assets/ghosts/reviewer.svg" width="24" height="24" alt="Reviewer" />
   <img src="assets/ghosts/security.svg" width="24" height="24" alt="Security" />
   <img src="assets/ghosts/debugger.svg" width="24" height="24" alt="Debugger" />
   <img src="assets/ghosts/mentor.svg" width="24" height="24" alt="Mentor" />
   &nbsp;·&nbsp;
-  <img src="assets/ghosts/market.svg" width="24" height="24" alt="Market / Challenger" />
-  <img src="assets/ghosts/po.svg" width="24" height="24" alt="PO / Product" />
+  <img src="assets/ghosts/market.svg" width="24" height="24" alt="Market" />
+  <img src="assets/ghosts/product-owner.svg" width="24" height="24" alt="Product Owner" />
   <img src="assets/ghosts/cto.svg" width="24" height="24" alt="CTO" />
-  <img src="assets/ghosts/release.svg" width="24" height="24" alt="Release / DevOps" />
+  <img src="assets/ghosts/release.svg" width="24" height="24" alt="Release" />
 </p>
 
 # SPEC-MAN · SPEC-FACTORY · SPEC-LEARN
@@ -35,7 +35,7 @@
 
 [![Version](https://img.shields.io/badge/version-2.8.0-00b4d8?style=flat-square)](package.json)
 [![Node](https://img.shields.io/badge/node-%3E%3D18.20.2-22c55e?style=flat-square)](package.json)
-[![Agents](https://img.shields.io/badge/squad-21%20agentes%20%2B%20ajuda-a855f7?style=flat-square)](#o-squad-agentes-specman-)
+[![Agents](https://img.shields.io/badge/squad-24%20skills%20(21%20pap%C3%A9is%20%2B%203%20entradas)-a855f7?style=flat-square)](#o-squad-agentes-specman-)
 [![Harnesses](https://img.shields.io/badge/harnesses-14%20suportados-f59e0b?style=flat-square)](#harnesses-suportados)
 [![License](https://img.shields.io/badge/license-MIT-38bdf8?style=flat-square)](LICENSE)
 
@@ -232,26 +232,28 @@ flowchart LR
 
 ## O Squad (Agentes `specman-*`)
 
+> **24 skills = 21 papéis + 3 pontos de entrada.** Além dos papéis abaixo, os pontos de entrada são `specman` (`/specman`), `specman-factory` (`/specman-factory`) e `speclearn` (`/speclearn`). Cada skill segue o contrato `Cabeçalho do Agente` + `Etapas` + `Atividades por Etapa` + `Checklists do Escopo` + `Entregas` + `Situações Especiais` + `Estilo de Comunicação` (ver `docs/AGENTS.md`).
+
 ### Núcleo de Engenharia & Learn (17 Agentes — ativos em `control`, `factory` e `learn`)
 
 | | ID do Agente | Papel | Responsabilidade Principal |
 | :---: | :--- | :--- | :--- |
-| <img src="assets/ghosts/mark.svg" width="20" height="20" alt="Orchestrator"> | `specman` (**Orchestrator**) | SpecMan Core | Ponto de entrada (`/specman`), auto-retomada, modos e gates |
-| <img src="assets/ghosts/alan.svg" width="20" height="20" alt="Detective"> | `specman-escavador` (**Detective**) | Discovery | Extrai *Alma*, steering e escavação progressiva de módulos |
-| <img src="assets/ghosts/martin.svg" width="20" height="20" alt="Architect"> | `specman-arquiteto` (**Architect**) | Specs & Design | Escreve `requirements.md`, `design.md` e report de `status` |
-| <img src="assets/ghosts/elon.svg" width="20" height="20" alt="Planner"> | `specman-planner` (**Planner**) | Tasks & Scope | Fatia em `Épico → História → Task → Subtask` com `files_scope` |
-| <img src="assets/ghosts/grace.svg" width="20" height="20" alt="Scribber"> | `specman-scribber` (**Scribber**) | Tracker Sync | Atualiza `board.md` e sincroniza Jira, Trello, GitHub ou Linear |
-| <img src="assets/ghosts/linus.svg" width="20" height="20" alt="Tech Lead"> | `specman-techlead` (**Tech Lead**) | Waves & Gate | Orquestra ondas paralelas sem conflito, destrava devs e integra entregas |
-| <img src="assets/ghosts/steve.svg" width="20" height="20" alt="UX Design"> | `specman-ux-design` (**UX Design**) | Flows & Wire | Jornadas, estados, wireframes e inspeção real (antes do `design.md`) |
-| <img src="assets/ghosts/dieter.svg" width="20" height="20" alt="UI Design"> | `specman-ui-design` (**UI Design**) | Tokens & UI | Tokens reais, protótipo HTML multi-tela e MCPs Penpot/Pen.dev/FigCraft/Stitch/Figma |
-| <img src="assets/ghosts/larry.svg" width="20" height="20" alt="DB Specialist"> | `specman-db-specialist` (**DB Specialist**) | Schema & SQL | Modelagem, migrations reversíveis, índices e segurança de dados |
-| <img src="assets/ghosts/bob.svg" width="20" height="20" alt="Backend Dev"> | `specman-dev-senior-backend` (**Backend Dev**) | API & Domain | APIs, regras de negócio, contratos e testes backend |
-| <img src="assets/ghosts/dan.svg" width="20" height="20" alt="Frontend Dev"> | `specman-dev-senior-frontend` (**Frontend Dev**) | UI & State | Componentes, telas a partir do protótipo aprovado, acessibilidade e E2E |
+| <img src="assets/ghosts/orchestrator.svg" width="20" height="20" alt="Orchestrator"> | `specman` (**Orchestrator**) | SpecMan Core | Ponto de entrada (`/specman`), auto-retomada, modos e gates |
+| <img src="assets/ghosts/detective.svg" width="20" height="20" alt="Detective"> | `specman-escavador` (**Detective**) | Discovery | Extrai *Alma*, steering e escavação progressiva de módulos |
+| <img src="assets/ghosts/architect.svg" width="20" height="20" alt="Architect"> | `specman-arquiteto` (**Architect**) | Specs & Design | Escreve `requirements.md`, `design.md` e report de `status` |
+| <img src="assets/ghosts/planner.svg" width="20" height="20" alt="Planner"> | `specman-planner` (**Planner**) | Tasks & Scope | Fatia em `Épico → História → Task → Subtask` com `files_scope` |
+| <img src="assets/ghosts/scribber.svg" width="20" height="20" alt="Scribber"> | `specman-scribber` (**Scribber**) | Tracker Sync | Atualiza `board.md` e sincroniza Jira, Trello, GitHub ou Linear |
+| <img src="assets/ghosts/tech-lead.svg" width="20" height="20" alt="Tech Lead"> | `specman-techlead` (**Tech Lead**) | Waves & Gate | Orquestra ondas paralelas sem conflito, destrava devs e integra entregas |
+| <img src="assets/ghosts/ux-design.svg" width="20" height="20" alt="UX Design"> | `specman-ux-design` (**UX Design**) | Flows & Wire | Jornadas, estados, wireframes e inspeção real (antes do `design.md`) |
+| <img src="assets/ghosts/ui-design.svg" width="20" height="20" alt="UI Design"> | `specman-ui-design` (**UI Design**) | Tokens & UI | Tokens reais, protótipo HTML multi-tela e MCPs Penpot/Pen.dev/FigCraft/Stitch/Figma |
+| <img src="assets/ghosts/db-specialist.svg" width="20" height="20" alt="DB Specialist"> | `specman-db-specialist` (**DB Specialist**) | Schema & SQL | Modelagem, migrations reversíveis, índices e segurança de dados |
+| <img src="assets/ghosts/backend-dev.svg" width="20" height="20" alt="Backend Dev"> | `specman-dev-senior-backend` (**Backend Dev**) | API & Domain | APIs, regras de negócio, contratos e testes backend |
+| <img src="assets/ghosts/frontend-dev.svg" width="20" height="20" alt="Frontend Dev"> | `specman-dev-senior-frontend` (**Frontend Dev**) | UI & State | Componentes, telas a partir do protótipo aprovado, acessibilidade e E2E |
 | <img src="assets/ghosts/security.svg" width="20" height="20" alt="Security"> | `specman-security` (**Security**) | AppSec / LGPD | Threat Model leve (STRIDE) e auditoria OWASP/IDOR sob gatilho de risco |
 | <img src="assets/ghosts/debugger.svg" width="20" height="20" alt="Debugger"> | `specman-debugger` (**Debugger**) | Root Cause | Depuração científica e teste de regressão obrigatório antes do fix |
-| <img src="assets/ghosts/margaret.svg" width="20" height="20" alt="QA Engineer"> | `specman-qa` (**QA Engineer**) | Tests & Edge | Valida todos os `AC-xx.y`, casos de borda e regressão |
-| <img src="assets/ghosts/james.svg" width="20" height="20" alt="CI / Pipeline"> | `specman-ci` (**CI / Pipeline**) | Checks & Diff | Executa lint, typecheck, build, testes e pipelines locais |
-| <img src="assets/ghosts/guido.svg" width="20" height="20" alt="Reviewer"> | `specman-reviewer` (**Reviewer**) | Audit & PR | Audita spec, rastreabilidade, segurança, diff e emite parecer para o PR |
+| <img src="assets/ghosts/qa-engineer.svg" width="20" height="20" alt="QA Engineer"> | `specman-qa` (**QA Engineer**) | Tests & Edge | Valida todos os `AC-xx.y`, casos de borda e regressão |
+| <img src="assets/ghosts/ci-pipeline.svg" width="20" height="20" alt="CI / Pipeline"> | `specman-ci` (**CI / Pipeline**) | Checks & Diff | Executa lint, typecheck, build, testes e pipelines locais |
+| <img src="assets/ghosts/reviewer.svg" width="20" height="20" alt="Reviewer"> | `specman-reviewer` (**Reviewer**) | Audit & PR | Audita spec, rastreabilidade, segurança, diff e emite parecer para o PR |
 | <img src="assets/ghosts/mentor.svg" width="20" height="20" alt="Mentor"> | `specman-mentor` (**Mentor**) | Learn Guide | Transforma cada task do Planner em lesson `.md` didática (escreve só em `_sdd/learn/**`, nunca no código) |
 
 ### Camada SpecFactory (4 Agentes — idealização & empacotamento)
@@ -259,7 +261,7 @@ flowchart LR
 | | ID do Agente | Papel | Responsabilidade Principal |
 | :---: | :--- | :--- | :--- |
 | <img src="assets/ghosts/market.svg" width="20" height="20" alt="Market"> | `specman-market` (**Market**) | Challenger | Evidência obrigatória (`evidence.md`), concorrência, pre-mortem e primeiros 10 clientes |
-| <img src="assets/ghosts/po.svg" width="20" height="20" alt="Product Owner"> | `specman-po-product` (**Product Owner**) | Product / SaaS | Entrevista de dor, ICP, monetização, pricing e recorte MVP (`business-case.md`) |
+| <img src="assets/ghosts/product-owner.svg" width="20" height="20" alt="Product Owner"> | `specman-po-product` (**Product Owner**) | Product / SaaS | Entrevista de dor, ICP, monetização, pricing e recorte MVP (`business-case.md`) |
 | <img src="assets/ghosts/cto.svg" width="20" height="20" alt="CTO"> | `specman-cto` (**CTO**) | Tech / Infra | Discussão de stack, multi-tenant, auth/billing, infra e custo (`cto-blueprint.md`) |
 | <img src="assets/ghosts/release.svg" width="20" height="20" alt="Release"> | `specman-release` (**Release**) | DevOps / MVP | Dockerfile, CI/CD, `.env.example`, `RUNBOOK.md` e smoke test `/health` (`release-report.md`) |
 
@@ -282,7 +284,7 @@ Todos os comandos principais suportam **`--json`** para automação e CI, e **`-
 | `specman trace [--strict] [--json]` | Gera e valida matriz auditável `REQ → AC → Task → Commit → Gate` (`traceability.json` e `traceability.md`) |
 | `specman hooks [install\|uninstall\|status]` | Instala/remove git hook `pre-push` local rodando `validate --diff` sem sobrescrever hooks existentes |
 | `specman validate [--phase p] [--diff] [--base ref] [--task Txx]` | Valida JSON Schemas, fases (`business\|cto\|requirements\|design\|tasks\|release`) e enforcement no diff |
-| `specman gate [task\|autopilot]` / `gate approve <gate>` | Alterna ritmo de gate ou registra aprovação auditável (`business`, `cto`, `design`, `policy`, `db_migration`, `dependency_approval`, `delete_test`, `diff_budget`) |
+| `specman gate [task\|autopilot]` / `gate approve <gate>` | Alterna ritmo de gate ou registra aprovação auditável (`business`, `cto`, `requirements`, `design`, `plan`, `policy`, `db_migration` são humanos/interativos; `dependency_approval`, `delete_test`, `diff_budget` são técnicos) |
 | `specman status [agente] [--json]` | Report consolidado do Arquiteto (ou filtrado por agente) com árvore, entregas e diff Git |
 | `specman doctor [--json]` | Verifica manifesto SHA-256, JSON Schemas, modo ativo, módulos mapeados, Git e conectores |
 | `specman update [--dry-run] [--clean]` | Atualiza skills/templates, migra `sdd-*` → `specman-*` e schema preservando customizações |

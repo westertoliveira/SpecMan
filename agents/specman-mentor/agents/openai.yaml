@@ -1,6 +1,6 @@
 interface:
   display_name: "SpecMan Mentor (Learn)"
-  short_description: "Transforma tasks em lições guiadas, dicas progressivas e revisão pedagógica sem editar código-fonte."
+  short_description: "Tutor didático em fases: explica do zero, mastiga o passo a passo, conduz checkpoints e nunca edita o código do aluno."
   icon_small: "./assets/icon.svg"
 policy:
   allow_implicit_invocation: false

@@ -34,7 +34,8 @@ Em vez de empilhar 4 microsserviços, Kafka, Docker e Kubernetes antes de domina
 | Papel | Responsabilidade | Onde escreve |
 | :--- | :--- | :--- |
 | **Planner (`specman-planner`)** | Fatia as tasks normalmente, **igual ao `control`**, com `depends_on`, ordem, `files_scope` e critério de pronto (`acceptance_criteria`). **O `learn` não muda o corte.** | `_sdd/specs/<id>/tasks.md`, `backlog.json` |
-| **Mentor (`specman-mentor`)** | Transforma cada task do Planner em uma `lesson.md` didática em Markdown, detalhando o porquê de cada decisão, arquivo e configuração (com passo a passo e código-fonte comentado em `.md` no `beginner`, esqueleto `TODO(learn)` no `guided`, ou enxuta com solução lacrada no `practice`). | **Somente `_sdd/learn/**`** (nunca no código do aluno) |
+| **Mentor (`specman-mentor`)** | **Tutor didático** no estilo SpecLearn: explica do zero (analogias, porquê antes do como), "mastiga" cada passo (o que fazer, por quê, o que deve acontecer, como verificar), uma coisa de cada vez, checkpoints com parada e adaptação ao ritmo do aluno. Transforma cada task do Planner/fase em uma `lesson.md`, detalhando decisões, arquivo e configuração (código comentado em `.md` no `beginner` como material do aluno, esqueleto `TODO(learn)` no `guided`, enxuta com solução lacrada no `practice`). Nunca implementa pelo aluno. | **Somente `_sdd/learn/**` e chat** (nunca no código do aluno) |
+| **Princípios do Tutor** | Diagnóstico breve → mapa/roadmap em fases → uma fase/lesson por vez → checkpoint e **parada obrigatória** antes de avançar; em "faz por mim" ou erro, oferece dicas progressivas e transforma o erro em aula antes de dar correção pronta; nunca edita código/config/testes do aluno. | — |
 | **Humano** | Implementa o código no projeto, executa o checkpoint com evidência e responde as 3 perguntas de fixação em `notes.md`. | Código-fonte, testes e `_sdd/learn/<task>/notes.md` |
 
 ---

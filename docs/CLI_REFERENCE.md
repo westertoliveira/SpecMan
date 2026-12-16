@@ -84,7 +84,7 @@ npx spec-man intro [on|off|status] [--factory|--control]
 ---
 
 ### `gate [task | autopilot]` e `gate approve|reject|waive <gate>`
-Consulta/altera o ritmo humano ou registra aprovação auditável em `_sdd/specs/<id>/gates-log.jsonl` (cadeia SHA-256 + `artifact_sha256` + `git_user`). Gates humanos (`business`, `cto`, `design`, `policy`) exigem terminal interativo real e confirmação digitada (`APROVAR <GATE>`).
+Consulta/altera o ritmo humano ou registra aprovação auditável em `_sdd/specs/<id>/gates-log.jsonl` (cadeia SHA-256 + `artifact_sha256` + `git_user`). Gates humanos (`business`, `cto`, `requirements`, `design`, `plan`, `policy`, `db_migration`) exigem terminal interativo real e confirmação digitada (`APROVAR <GATE>`). Gate `design` vincula protótipo/UI/design-system por SHA-256; gate `plan` vincula `tasks.md` + `backlog.json`; alterações posteriores invalidam o gate automaticamente.
 
 Gates suportados: `business`, `cto`, `requirements`, `design`, `plan`, `task`, `db_migration`, `dependency_approval`, `delete_test`, `diff_budget`, `policy`, `pr_merge`, `rollback`.
 

@@ -55,7 +55,7 @@ try {
   check(existsSync(join(tmpProject, '.specman', 'config.toml')), 'config.toml criado em .specman/');
   check(existsSync(join(tmpProject, '.specman', '_config', 'files-manifest.json')), 'files-manifest.json SHA-256 criado');
   check(existsSync(join(tmpProject, '.specman', 'assets', 'ghosts', 'specman.svg')), 'specman.svg instalado em .specman/assets/ghosts/');
-  check(readFileSync(join(tmpProject, '.specman', 'assets', 'ghosts', 'mark.svg'), 'utf8').includes('width="18" height="18"'), 'avatares SVG instalados no tamanho compacto 18×18');
+  check(readFileSync(join(tmpProject, '.specman', 'assets', 'ghosts', 'orchestrator.svg'), 'utf8').includes('width="18" height="18"'), 'avatares SVG instalados no tamanho compacto 18×18');
   check(existsSync(join(tmpProject, 'CLAUDE.md')), 'CLAUDE.md criado');
   check(existsSync(join(tmpProject, 'AGENTS.md')), 'AGENTS.md criado');
   check(readFileSync(join(tmpProject, 'AGENTS.md'), 'utf8').includes('.agents/skills/specman/SKILL.md'), 'instrução compartilhada aponta para a skill Spec-Man');
@@ -132,7 +132,7 @@ try {
   // 7. update preservando arquivo modificado pelo usuário e atualizando SVGs intactos
   const customSkillPath = join(tmpProject, '.agents', 'skills', 'specman-qa', 'SKILL.md');
   writeFileSync(customSkillPath, readFileSync(customSkillPath, 'utf8') + '\n<!-- custom-user-note -->\n', 'utf8');
-  const ghostPath = join(tmpProject, '.specman', 'assets', 'ghosts', 'mark.svg');
+  const ghostPath = join(tmpProject, '.specman', 'assets', 'ghosts', 'orchestrator.svg');
   rmSync(ghostPath, { force: true });
   runCli(tmpProject, ['update', '--yes']);
   const afterUpdate = readFileSync(customSkillPath, 'utf8');
@@ -204,7 +204,7 @@ try {
             description: 'Serviço CRUD vertical de produtos',
             acceptance_criteria: ['AC-01.1'],
             specialty: 'backend',
-            assigned_agents: ['Bob'],
+            assigned_agents: ['Backend Dev'],
             spec_refs: ['REQ-01', 'AC-01.1'],
             files_scope: ['src/products/service.ts'],
             status: 'done',
@@ -242,9 +242,21 @@ try {
   check(valJson.ok === true && valJson.demand === 'D001-produtos', 'validate --diff --json retornou resultado estruturado');
 
   const gateApproveJson = JSON.parse(
-    runCli(tmpDemand, ['gate', 'approve', 'db_migration', '--scope', 'db/migration/V1.sql', '--note', 'OK', '--json'])
+    runCli(tmpDemand, ['gate', 'approve', 'dependency_approval', '--scope', 'redis', '--note', 'OK', '--json'])
   );
-  check(gateApproveJson.ok === true && gateApproveJson.entry.gate === 'db_migration', 'gate approve gravou gates-log.jsonl válido');
+  check(gateApproveJson.ok === true && gateApproveJson.entry.gate === 'dependency_approval', 'gate approve gravou gates-log.jsonl válido');
+
+  let blockedDbGate = false;
+  try {
+    execFileSync(process.execPath, [BIN, 'gate', 'approve', 'db_migration', '--scope', 'db/migration/V1.sql', '--json'], {
+      cwd: tmpDemand,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  } catch (err) {
+    blockedDbGate = err.status === 1 && String(err.stdout).includes('terminal interativo');
+  }
+  check(blockedDbGate, 'gate humano db_migration bloqueia aprovação fora de terminal interativo');
 
   const traceJson = JSON.parse(runCli(tmpDemand, ['trace', '--json']));
   check(traceJson.ok === true && traceJson.summary.ac_total === 1 && traceJson.summary.ac_covered === 1, 'trace --json gerou matriz REQ->AC->Task->Gate');

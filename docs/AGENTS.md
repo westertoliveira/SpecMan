@@ -1,6 +1,8 @@
 # Guia Completo dos Agentes — Spec-Man & SpecFactory
 
-O **Spec-Man** organiza **21 agentes + Guia de Ajuda** (`22` skills) com papéis em inglês padronizados, limites rígidos de escrita e ativação proporcional à trilha (`lite`, `control` ou `factory`) e ao modo **`learn`**.
+O **Spec-Man** organiza **24 skills** (**21 papéis + 3 pontos de entrada**: `specman`, `specman-factory` e `speclearn`) com papéis em inglês padronizados, limites rígidos de escrita, cabeçalho operacional e checklists próprios por escopo, e ativação proporcional à trilha (`lite`, `control` ou `factory`) e ao modo **`learn`**.
+
+> **Contrato dos agentes:** cada `agents/<id>/SKILL.md` traz `Cabeçalho do Agente` (ID, papel, camada, modos, gatilhos, pré-condições, entradas, limite de escrita, entregas, gate de saída e handoff) e as seções `Etapas`, `Atividades por Etapa`, `Checklists do Escopo`, `Entregas`, `Situações Especiais` e `Estilo de Comunicação`. A fonte única de metadados é `lib/agents/registry.js`, validada por `scripts/verify-skills.mjs` (incluído em `npm run verify`).
 
 ---
 
@@ -83,6 +85,6 @@ flowchart TD
 
 ```bash
 npx spec-man status                   # Report completo do Architect + árvore + diff
-npx spec-man status backend-developer # Tasks, subtasks e diff do Backend Dev (aceita alias "bob")
+npx spec-man status backend-developer # Tasks, subtasks e diff do Backend Dev (aceita alias "backend")
 npx spec-man status qa                # Report focado no QA Engineer
 ```

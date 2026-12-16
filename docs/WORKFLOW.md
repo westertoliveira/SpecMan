@@ -43,11 +43,13 @@ Ao iniciar uma demanda (`npx spec-man start "<demanda>"` ou `/specman start`), o
 
 ## 4. Granularidade Vertical (`control`) & Gates
 
-- **Épico → História → Task → Subtask:** tasks coesas com `files_scope` isolado e subtasks verticais verificáveis.
+- **Épico → História → Task → Subtask:** tasks coesas com `files_scope` isolado (incluindo caminhos de teste) e subtasks verticais verificáveis.
+- **Escritor único de estado:** durante a execução, apenas Tech Lead e Scribber alteram `tasks.md`/`backlog.json`; devs/DB devolvem progresso e subtasks no handoff. Na Fase 0, CI e QA retornam achados e o Detective consolida `steering/tech.md`.
+- **UX/UI sem duplicação:** fluxos/Design System/protótipo-base são aprovados no gate `design` antes de `design.md`/Planner; tasks `specialty: ux/ui` só entram no backlog para refinamento/cobertura de História ainda não contemplada pelo protótipo aprovado.
 - **Gates:**
-  - `npx spec-man gate task` *(padrão)*: pausa após cada task com resumo, diff e opção `DESFAZER`.
+  - `npx spec-man gate task` *(padrão)*: pausa após cada task (em onda paralela com `qa_ci_scope = wave`, checkpoint ao final da onda) com resumo, diff e opção `DESFAZER`.
   - `npx spec-man gate autopilot`: contínuo após aprovação do plano até pedir autorização para abrir o PR.
-  - Gates humanos (`business`, `cto`, `design`, `policy`) só podem ser aprovados interativamente via `npx spec-man gate approve <gate>` e gravam cadeia SHA-256 em `gates-log.jsonl`.
+  - Gates humanos (`business`, `cto`, `requirements`, `design`, `plan`, `policy`, `db_migration`) só podem ser aprovados interativamente via `npx spec-man gate approve <gate>` e gravam cadeia SHA-256 + hash do artefato em `gates-log.jsonl`. A aprovação do plano usa `npx spec-man gate approve plan` (não a flag `approved` isolada); `design` vincula protótipo/UI/design-system; `plan` vincula `tasks.md` + `backlog.json`; qualquer edição posterior invalida o gate.
 
 ---
 

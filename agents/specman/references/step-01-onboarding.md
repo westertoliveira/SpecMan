@@ -7,7 +7,7 @@
    - Se houver demanda em andamento e o usuário não pediu explicitamente uma nova demanda (`nova <descrição>` ou `factory <ideia>`), **retome automaticamente** seguindo `references/step-02-resume.md`.
 2. **Se NÃO houver demanda em andamento e o usuário ainda não informou a demanda (digitou apenas `/specman`):**
    - Responda em **1 única linha**:
-     > `ᗣ **Orchestrator:** Qual demanda, problema, bug ou melhoria vamos construir? (Modo: \`<mode>\` · Gate: \`<gate_mode>\`)`
+     > `👻 **Orchestrator:** Qual demanda, problema, bug ou melhoria vamos construir? (Modo: \`<mode>\` · Gate: \`<gate_mode>\`)`
 3. **Assim que a demanda (ou arquivo de requisitos) for informada:**
    - **Contexto/Steering:** se `_sdd/steering/` ou `_sdd/context/project-soul.md` ainda não existir, acione **Detective (`specman-escavador`)** diretamente (sem pedir permissão) para mapear o projeto (`existing` ou `greenfield`). Se já existir, apenas reutilize.
    - **Pasta da feature:** crie `_sdd/specs/D00X-<slug-curto>/` (ou `F00X-<slug-curto>/` no modo `factory`), salve `active_demand` em `.specman/state.json` e registre em `timeline.jsonl`.

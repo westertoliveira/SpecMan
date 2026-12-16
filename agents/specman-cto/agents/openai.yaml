@@ -1,6 +1,0 @@
-interface:
-  display_name: "SpecFactory CTO"
-  short_description: "Define stack pragmática, arquitetura SaaS (multi-tenant, auth, billing), infra e custo na SpecFactory."
-  icon_small: "./assets/icon.svg"
-policy:
-  allow_implicit_invocation: false

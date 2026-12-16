@@ -34,11 +34,11 @@ allow_factory_mode = false
    ```bash
    npx spec-man start "corrigir cor do botão salvar na tela de perfil"
    ```
-   - **1 task sem risco crítico (`lite`):** cria `brief.md` único + registra em `_sdd/HISTORY.md` (`#001, #002...`) + branch GitFlow → **Dev → QA → Reviewer → PR**.
+   - **1 task sem risco crítico (`lite`):** cria `brief.md` único + registra em `.specman/HISTORY.md` (`#001, #002...`) + branch GitFlow → **Dev → QA → Reviewer → PR**.
    - **2+ tasks ou gatilho de risco (`control`):** ativa `Architect`, `Planner` (se >1 task) e especialistas por gatilho (`Security`, `UX/UI`, `DB`).
    - Se uma tarefa `lite` exceder `5` arquivos / `250` linhas ou tocar `auth`/`payment`/`migration`/`design-system`, o `validate --diff` **bloqueia e exige escalonamento para `control`**.
 2. **Requirements → *(UX/UI se tiver frontend)* → Design → Tasks** *(na trilha `control`)*: cada fase passa por `validate --phase`.
-3. **Execução:** `specman-techlead` coordena ondas dentro do `files_scope`; no gate `task` (padrão) você revisa cada tarefa antes de avançar.
+3. **Execução:** `specman` coordena ondas dentro do `files_scope`; no gate `task` (padrão) você revisa cada tarefa antes de avançar.
 4. **Hook local + CI no PR:**
    ```bash
    npx spec-man hooks install           # valida antes de cada git push

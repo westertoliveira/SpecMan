@@ -6,7 +6,6 @@ import { tmpdir } from 'os';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import install from '../../lib/commands/install.js';
-import { bootstrapFactoryRun } from '../../lib/commands/factory.js';
 import { startDemand } from '../../lib/commands/start.js';
 import { runValidation } from '../../lib/commands/validate.js';
 import { detectResumableDemand } from '../../lib/commands/resume.js';
@@ -27,7 +26,7 @@ function initRepo(dir) {
   execFileSync('git', ['commit', '-m', 'chore: init'], { cwd: dir, stdio: 'ignore' });
 }
 
-test('inspectSourceProject detecta stack de pasta local e gera _sdd/references/source-analysis.md sem alterar origem', () => {
+test('inspectSourceProject detecta stack de pasta local e gera .specman/references/source-analysis.md sem alterar origem', () => {
   const dest = mkdtempSync(join(tmpdir(), 'specman-src-local-'));
   try {
     assert.equal(isGitSourceRef('https://github.com/org/repo'), true);
@@ -38,7 +37,7 @@ test('inspectSourceProject detecta stack de pasta local e gera _sdd/references/s
     assert.equal(res.ok, true, res.error);
     assert.equal(res.kind, 'local');
     assert.ok(res.detected_stack.some((s) => /Java/i.test(s)));
-    assert.equal(res.analysis_path, '_sdd/references/source-analysis.md');
+    assert.equal(res.analysis_path, '.specman/references/source-analysis.md');
 
     const analysisText = readFileSync(join(dest, res.analysis_path), 'utf8');
     assert.match(analysisText, /Java/i);
@@ -76,56 +75,11 @@ test('inspectSourceProject clona repositório Git via file:// temporariamente, e
     assert.equal(res.kind, 'git');
     assert.ok(res.detected_stack.includes('Python'));
     assert.ok(res.detected_stack.includes('FastAPI'));
-    assert.equal(existsSync(join(dest, '_sdd', 'references', 'source-analysis.md')), true);
-    const md = readFileSync(join(dest, '_sdd', 'references', 'source-analysis.md'), 'utf8');
+    assert.equal(existsSync(join(dest, '.specman', 'references', 'source-analysis.md')), true);
+    const md = readFileSync(join(dest, '.specman', 'references', 'source-analysis.md'), 'utf8');
     assert.match(md, /FastAPI/);
     assert.match(md, /rust/);
     assert.match(md, /app\/main\.py/);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test('bootstrapFactoryRun com --from e --learn inicializa fluxo completo Factory + Learn (beginner) adaptado para stack-alvo', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'specman-fac-adapt-'));
-  try {
-    const targetDir = join(root, 'orders-quarkus');
-    const res = await bootstrapFactoryRun({
-      targetDir,
-      from: NODE_FIXTURE,
-      stack: 'quarkus',
-      learn: true,
-      deployTarget: 'docker',
-      engines: ['claude-code'],
-    });
-    assert.equal(res.ok, true, res.error);
-    assert.equal(res.mode, 'factory');
-    assert.equal(res.learn_mode, true);
-    assert.equal(res.learn_level, 'beginner');
-    assert.ok(res.source_analysis && res.source_analysis.ok);
-    assert.equal(existsSync(join(targetDir, '_sdd', 'references', 'source-analysis.md')), true);
-    assert.equal(existsSync(join(targetDir, '_sdd', 'learn', 'curriculum.md')), true);
-    assert.equal(existsSync(join(targetDir, '_sdd', 'learn', 'error-notebook.md')), true);
-    assert.equal(existsSync(join(targetDir, '_sdd', 'learn', 'concept-map.md')), true);
-
-    const ideaText = readFileSync(join(targetDir, '_sdd', 'specs', res.demand_id, 'idea.md'), 'utf8');
-    assert.match(ideaText, /Projeto de Referência/);
-    assert.match(ideaText, /quarkus/);
-    assert.match(ideaText, /source-analysis\.md/);
-
-    const state = JSON.parse(readFileSync(join(targetDir, '.specman', 'state.json'), 'utf8'));
-    assert.equal(state.mode, 'factory');
-    assert.equal(state.learn_mode, true);
-    assert.equal(state.learn_level, 'beginner');
-    assert.equal(state.stack, 'quarkus');
-    assert.ok(state.source_ref);
-
-    // Validação determinística e resume funcionam de ponta a ponta
-    const valRes = runValidation(targetDir);
-    assert.equal(valRes.ok, true, valRes.errors.join('; '));
-    const resumed = detectResumableDemand(targetDir);
-    assert.equal(resumed.found, true);
-    assert.equal(resumed.demand.stage, 'business');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -151,7 +105,7 @@ test('startDemand com --from e --learn extrai source-analysis.md e inicia modo L
     assert.equal(started.learn_level, 'beginner');
     assert.equal(started.stack, 'go');
     assert.ok(started.source_analysis && started.source_analysis.ok);
-    assert.equal(existsSync(join(tmp, '_sdd', 'references', 'source-analysis.md')), true);
+    assert.equal(existsSync(join(tmp, '.specman', 'references', 'source-analysis.md')), true);
 
     const valRes = runValidation(tmp);
     assert.equal(valRes.ok, true, valRes.errors.join('; '));

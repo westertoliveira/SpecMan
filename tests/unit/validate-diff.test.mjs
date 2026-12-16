@@ -29,7 +29,7 @@ function setupSpecmanDemand(dir, { filesScope, approvedDeps = [], maxDiffFiles =
       version: '2.3.0',
       project: 'fixture-app',
       user_name: 'Lead',
-      output_folder: '_sdd',
+      output_folder: '.specman',
       gate_mode: 'task',
       git_strategy: 'story',
       active_demand: 'D001-orders',
@@ -44,7 +44,7 @@ function setupSpecmanDemand(dir, { filesScope, approvedDeps = [], maxDiffFiles =
     'utf8'
   );
 
-  const specDir = join(dir, '_sdd', 'specs', 'D001-orders');
+  const specDir = join(dir, '.specman', 'specs', 'D001-orders');
   mkdirSync(specDir, { recursive: true });
   writeFileSync(
     join(specDir, 'requirements.md'),
@@ -93,7 +93,7 @@ function setupSpecmanDemand(dir, { filesScope, approvedDeps = [], maxDiffFiles =
     }, null, 2),
     'utf8'
   );
-  execFileSync('git', ['add', '.specman', '_sdd'], { cwd: dir, stdio: 'ignore' });
+  execFileSync('git', ['add', '.specman', '.specman'], { cwd: dir, stdio: 'ignore' });
   execFileSync('git', ['commit', '-m', 'chore: setup specman demand'], { cwd: dir, stdio: 'ignore' });
 }
 

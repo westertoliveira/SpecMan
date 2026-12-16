@@ -14,20 +14,25 @@ import updateCommand from '../../lib/commands/update.js';
 
 const antigravity = ENGINES.find((e) => e.id === 'antigravity');
 
-test('migrateLegacyAgentIds renomeia sdd-* e specman-coordinator para specman-techlead sem duplicatas', () => {
+test('migrateLegacyAgentIds renomeia sdd-* e agentes aposentados v3 (24 -> 9) sem duplicatas', () => {
   const { agents, renamed } = migrateLegacyAgentIds([
     'specman',
     'sdd-arquiteto',
     'sdd-coordinator',
     'specman-coordinator',
+    'specman-techlead',
     'sdd-qa',
-    'specman-qa',
+    'specman-ci',
     'sdd-planner',
+    'specman-ux-design',
+    'specman-ui-design',
   ]);
-  assert.deepEqual(agents, ['specman', 'specman-arquiteto', 'specman-techlead', 'specman-qa', 'specman-planner']);
-  assert.equal(renamed.length, 5);
-  assert.equal(LEGACY_AGENT_ID_MAP['specman-coordinator'], 'specman-techlead');
-  assert.equal(LEGACY_AGENT_ID_MAP['sdd-coordinator'], 'specman-techlead');
+  assert.deepEqual(agents, ['specman', 'specman-arquiteto', 'specman-qa', 'specman-planner', 'specman-designer']);
+  assert.equal(renamed.length, 9);
+  assert.equal(LEGACY_AGENT_ID_MAP['specman-coordinator'], 'specman');
+  assert.equal(LEGACY_AGENT_ID_MAP['specman-techlead'], 'specman');
+  assert.equal(LEGACY_AGENT_ID_MAP['specman-ux-design'], 'specman-designer');
+  assert.equal(LEGACY_AGENT_ID_MAP['specman-ci'], 'specman-qa');
 });
 
 test('migrateLegacyAgentSkills remove pastas sdd-* intactas e migra customizações do usuário para specman-*', () => {
@@ -87,7 +92,7 @@ test('Migração end-to-end v2.2.0 -> v2.6.0 via update --yes preserva customiza
         version: '2.2.0',
         project: 'corp-legacy',
         user_name: 'Lead',
-        output_folder: '_sdd',
+        output_folder: '.specman',
         gate_mode: 'history',
         git_strategy: 'story',
         engines: ['antigravity'],
@@ -128,20 +133,22 @@ test('Migração end-to-end v2.2.0 -> v2.6.0 via update --yes preserva customiza
     process.chdir(dir);
     await updateCommand(['--yes']);
 
-    // sdd-coordinator migrado para specman-techlead preservando customização
+    // sdd-coordinator migrado para specman preservando customização
     assert.equal(existsSync(join(dir, '.agents', 'skills', 'sdd-coordinator')), false);
     assert.equal(existsSync(join(dir, '.agents', 'skills', 'sdd-arquiteto')), false);
-    const techleadSkill = join(dir, '.agents', 'skills', 'specman-techlead', 'SKILL.md');
-    assert.equal(existsSync(techleadSkill), true);
-    const techleadText = readFileSync(techleadSkill, 'utf8');
-    assert.ok(techleadText.includes('name: specman-techlead'));
-    assert.ok(techleadText.includes('<!-- custom-corp-v22 -->'));
+    const orchestratorSkill = join(dir, '.agents', 'skills', 'specman', 'SKILL.md');
+    assert.equal(existsSync(orchestratorSkill), true);
+    const orchestratorText = readFileSync(orchestratorSkill, 'utf8');
+    assert.ok(orchestratorText.includes('name: specman'));
+    assert.ok(orchestratorText.includes('<!-- custom-corp-v22 -->'));
 
     // state.json migrado
     const nextState = JSON.parse(readFileSync(join(dir, '.specman', 'state.json'), 'utf8'));
     assert.equal(nextState.gate_mode, 'autopilot');
     assert.equal(nextState.mode, 'control');
-    assert.ok(nextState.agents.includes('specman-techlead'));
+    assert.ok(nextState.agents.includes('specman'));
+    assert.ok(nextState.agents.includes('specman-designer'));
+    assert.equal(nextState.agents.includes('specman-techlead'), false);
   } finally {
     process.chdir(prevCwd);
     rmSync(dir, { recursive: true, force: true });

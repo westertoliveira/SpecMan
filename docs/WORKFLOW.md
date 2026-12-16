@@ -1,61 +1,44 @@
-# Guia Detalhado do Fluxo Spec-Man (`v2.8.0+`)
+# Guia Detalhado do Fluxo Spec-Man (10 Agentes · 7 Fases · 3 Mecanismos)
 
-O **Spec-Man** usa **burocracia proporcional ao risco**, mantendo o mesmo núcleo determinístico (`validate --diff`, `files_scope`, CI, QA e Reviewer) em **3 trilhas**: **`lite`**, **`control`** e **`factory`**.
-
----
-
-## 1. Roteamento por 2 Eixos (`specman start`)
-
-Ao iniciar uma demanda (`npx spec-man start "<demanda>"` ou `/specman start`), o roteador avalia dois eixos independentes (e **nunca** propõe `factory` automaticamente):
-
-1. **Eixo 1 — Quantidade de fatias (define se precisa `Planner`):**
-   - **Subtask:** passo interno de execução dentro do `brief.md` (feito pelo Dev; não gera PR sozinha).
-   - **1 Task (`lite`):** cabe num PR só revisável, tem 1 critério de pronto testável, 1 `files_scope` e pode ser revertida num PR só → **sem `Planner`**.
-   - **2+ Tasks (`control` + `Planner`):** precisa de múltiplas fatias com dependência/coordenação (ex.: endpoint + tela + migration) → **`Planner` entra para fatiar e ordenar ondas**.
-2. **Eixo 2 — Risco da fatia (define se entram `Architect` / `Security` / `DB`):**
-   - **1 Task só, mas arriscada** (ex.: regra de juros num arquivo só, auth, pagamento, PII, componente compartilhado do Design System): **não precisa `Planner`** (não há o que fatiar), mas **sobe para `control`** com `Architect` / `Security`.
-
-> **Regra prática de UI:** mexeu numa tela isolada (ex.: trocar botão de lugar/cor usando token existente) → **`lite`**. Mexeu no componente compartilhado que todas as telas usam (`design-system/`, `tokens.*`) ou no fluxo crítico (pagar/excluir/confirmar) → **`control`**.
+O **Spec-Man** organiza todo o ciclo de engenharia em **7 Fases oficiais do SDLC**, operadas por **10 agentes equilibrados** (9 Core + 1 Mentor) e sustentadas por **3 Mecanismos Transversais**, com todos os artefatos centralizados em **`.specman/`**.
 
 ---
 
-## 2. Trilha `lite` (Demandas Pequenas — Minutos até o PR)
+## 1. As 7 Fases Oficiais
 
-- **Artefato único:** `_sdd/specs/<seq>-<id>/brief.md` (contendo Delta `ADDED/MODIFIED/REMOVED` ou Bugfix em 3 seções: *Atual / Esperado / O que não pode mudar*, Decisão Técnica curta sem Architect por padrão, `files_scope` e Teste de Regressão).
-- **Squad enxuto:** `Backend Dev` ou `Frontend Dev` + `QA Engineer` + `CI / Pipeline` + `Reviewer` + `Scribber` (cadastra 1 card no Jira/Trello se conectado e atualiza `_sdd/HISTORY.md` `#001`, `#002`...).
-- **Auto-escalonamento determinístico:** se `validate --diff` detectar mais de `5` arquivos, `> 250` linhas, caminho crítico/compartilhado (`auth`, `payment`, `migrations`, `design-system`, `tokens.*`) ou nova dependência, bloqueia e exige subir para `control`.
-
----
-
-## 3. Trilha `control` & Camada `factory`
-
-| Fase | Agentes | Artefatos Gerados | Limite de Escrita |
-| :--- | :--- | :--- | :--- |
-| **0. Idealização *(opt-in: `factory`)*** | `Market` (obrigatório), `Product Owner`, `CTO` | `evidence.md`, `business-case.md`, `cto-blueprint.md`, `handoff-factory.md` + gates `business`/`cto` | Somente `_sdd/` |
-| **1. Descoberta & Módulo** | `Detective`, `CI / Pipeline`, `QA Engineer` | `project-soul.md`, `_sdd/steering/{product,tech,structure,modules/*}.md` | Somente `_sdd/` e `.specman/` |
-| **2. Especificação & UX/UI** | `Architect` (e `UX Design`/`UI Design` se frontend) | `requirements.md` (EARS + `Origem:` se MVP), protótipo/design, `design.md` | Somente `_sdd/` |
-| **3. Planejamento** | `Planner`, `Scribber` | `tasks.md`, `backlog.json`, `board.md` | Somente `_sdd/` |
-| **4. Execução em Ondas** | `Tech Lead` + `UX/UI`, `DB Specialist`, `Backend Dev`, `Frontend Dev`, `Debugger` | Código-fonte + testes no `files_scope` da task | Branch GitFlow (`feature/`, `bugfix/`, `hotfix/`) |
-| **5. Verificação & Enforcement** | `CI / Pipeline` → `QA Engineer` → `Security` *(sob risco)* → `validate --diff` → `trace` → `Reviewer` | `ci-report.md`, `qa-report.md`, `traceability.md`, `reviews/<scope>-review.md` | Testes/relatórios |
-| **6. Entrega** | `Scribber`, `Orchestrator` *(+ `Release` se `factory`)* | `_sdd/HISTORY.md`, `board.md`, release notes, PR aberto | Push/PR **apenas com autorização** |
+| Fase | Nome Oficial | Agente(s) | Entregas | Revisão & Gate |
+| :---: | :--- | :--- | :--- | :--- |
+| **1** | **Requirements & Analysis** | `Architect` | `.specman/context/project-soul.md`, `.specman/steering/*`, `requirements.md` *(ou `brief.md` / `investigations/*`)* | `Reviewer` vs KB · ambiguidades escalam ao humano |
+| **2** | **Design & Architecture** | `Architect` + `Designer` *(se UI)* | `design.md` *(+ Threat Model)*, `ui-spec.md`, protótipo interativo | `Reviewer` vs KB · **👤 gate `design`** *(se UI)* · `risk_approval` |
+| **3** | **Planning & Decomposition** | `Planner` | `tasks.md` + `backlog.json` (`files_scope`, `depends_on`, `AC-xx.y`) | `Reviewer` vs KB · **👤 gate `plan`** |
+| **4** | **Implementation & Build** | `Orchestrator` → `Backend Dev` + `Frontend Dev` *(ou `Mentor` em `learn`)* | Código + testes no `files_scope`, migrations reversíveis, RCA, `tasks/<Txx>-summary.md` | **Checkpoint ao fim de cada task** · **👤 `db_migration` / `risk_approval`** |
+| **5** | **Test & Verification** | `QA & CI` → `Reviewer & Security` | `qa-report.md` (CI real + 100% ACs), `validate --diff`, `trace`, `reviews/*.md` | `Reviewer` vs KB + OWASP/LGPD · **👤 gate `pr_merge`** |
+| **6** | **Deployment & Release** | `Ops & Release` + `QA & CI` | `Dockerfile`/CI-CD/`RUNBOOK.md`, `release-report.md`, smoke test `/health` | `Reviewer` vs KB · `validate --phase release` · **👤 gate `deploy`** |
+| **7** | **Operations & Maintenance** | `Ops & Release` + `Orchestrator` | Health pós-deploy, `.specman/ops/incident-*.md`, rollback (`git revert`), propostas KB | **👤 gate `rollback`** · **👤 gate `kb_update`** |
 
 ---
 
-## 4. Granularidade Vertical (`control`) & Gates
+## 2. Os 3 Mecanismos Transversais
 
-- **Épico → História → Task → Subtask:** tasks coesas com `files_scope` isolado (incluindo caminhos de teste) e subtasks verticais verificáveis.
-- **Escritor único de estado:** durante a execução, apenas Tech Lead e Scribber alteram `tasks.md`/`backlog.json`; devs/DB devolvem progresso e subtasks no handoff. Na Fase 0, CI e QA retornam achados e o Detective consolida `steering/tech.md`.
-- **UX/UI sem duplicação:** fluxos/Design System/protótipo-base são aprovados no gate `design` antes de `design.md`/Planner; tasks `specialty: ux/ui` só entram no backlog para refinamento/cobertura de História ainda não contemplada pelo protótipo aprovado.
-- **Gates:**
-  - `npx spec-man gate task` *(padrão)*: pausa após cada task (em onda paralela com `qa_ci_scope = wave`, checkpoint ao final da onda) com resumo, diff e opção `DESFAZER`.
-  - `npx spec-man gate autopilot`: contínuo após aprovação do plano até pedir autorização para abrir o PR.
-  - Gates humanos (`business`, `cto`, `requirements`, `design`, `plan`, `policy`, `db_migration`) só podem ser aprovados interativamente via `npx spec-man gate approve <gate>` e gravam cadeia SHA-256 + hash do artefato em `gates-log.jsonl`. A aprovação do plano usa `npx spec-man gate approve plan` (não a flag `approved` isolada); `design` vincula protótipo/UI/design-system; `plan` vincula `tasks.md` + `backlog.json`; qualquer edição posterior invalida o gate.
+### Mecanismo 1 — Base de Conhecimento Viva (`.specman/knowledge/`)
+7 pilares instalados automaticamente em `.specman/knowledge/`:
+1. `architecture-patterns.md` — Padrões de Arquitetura
+2. `security-policies.md` — Políticas de Segurança
+3. `coding-conventions.md` — Convenções de Código
+4. `approved-tech-stack.md` — Stack de Tecnologias Aprovadas
+5. `past-decisions.md` — Decisões Passadas (ADRs)
+6. `design-patterns.md` — Padrões de Design (UX/UI)
+7. `testing-standards.md` — Padrões de Teste
 
----
+- **Carregamento seletivo:** antes de cada tarefa, cada agente carrega apenas os pilares listados no seu `Cabeçalho do Agente`.
+- **Evolução governada:** novas decisões viram propostas (`npx spec-man kb propose --category <pilar> --title "..." --decision "..."`) e só são gravadas na memória permanente após aprovação humana (`npx spec-man kb approve KB-00X`).
 
-## 5. Modo Learn & Adaptação de Projeto de Referência (`--learn` + `--from`)
+### Mecanismo 2 — Revisão de Todo Artefato contra a Base de Conhecimento
+- Todo artefato produzido em qualquer uma das 7 Fases é revisado pelo **`Reviewer & Security`** contra os pilares relevantes de `.specman/knowledge/` antes da entrega.
+- Se reprovado, retorna ao autor com descobertas objetivas e contador de ciclo (`X / max_review_cycles`, padrão `2`).
 
-- **Divisão de papéis:** `Planner` decide o quê e em que ordem (sem mudar o corte do `control`); `Mentor` (`specman-mentor`) transforma cada task em `_sdd/learn/<task-id>/lesson.md` escrevendo **somente em `_sdd/learn/**`**; o humano implementa, roda checkpoint com evidência, executa o mini-desafio de variação sem roteiro e responde as 3 perguntas de fixação em `notes.md`.
-- **Níveis (`beginner` padrão bem detalhado · `guided` · `practice`):** troca de nível apenas por decisão humana explícita (`npx spec-man learn level <nivel>`), nunca automática.
-- **Retenção sem gamificação:** `_sdd/learn/error-notebook.md` registra erros (inclusive falhas de checkpoint) e toda lesson nova revisita um erro antigo antes do conceito novo; `_sdd/learn/concept-map.md` acompanha o grafo de conceitos e fixação.
-- **Copiar e adaptar um projeto para outra stack (`--from`):** passe `--from <pasta-local-ou-repo-git> --stack <stack-alvo> --learn` em `specman factory` (fluxo completo: `source-analysis.md` → Market → PO → CTO → Arquiteto → Planner → Mentor) ou em `specman start`. A origem nunca é alterada.
+### Mecanismo 3 — Escalonamento & Aprovação Humana
+O fluxo pausa e escala imediatamente ao humano em 3 situações:
+1. **Limite de falhas atingido** (`max_review_cycles` / `max_auto_fix_retries` esgotados).
+2. **Itens ambíguos** (requisitos incompletos ou conflito com a KB).
+3. **Atividades baseadas em risco** (`payment`, `auth`, `pii`, `multi_tenant`, `db_migration`, `policy`, `pr_merge`, `deploy`, `rollback`, `kb_update` → gates interativos com SHA-256 em `gates-log.jsonl`).

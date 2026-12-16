@@ -37,6 +37,13 @@ test('analyzeDemandRisk classifica ui_tweak como lite e nunca propoe factory aut
   assert.equal(hotfixAuth.needsPlanner, false);
   assert.equal(hotfixAuth.needsSecurity, true);
   assert.ok(hotfixAuth.riskFlags.includes('auth'));
+
+  const stackUpgrade = analyzeDemandRisk('upgrade Spring Boot 2.7 para Spring Boot 3.3 com Java 21');
+  assert.equal(stackUpgrade.demandType, 'upgrade');
+  assert.equal(stackUpgrade.recommendedTrack, 'control');
+  assert.ok(stackUpgrade.riskFlags.includes('dependency_upgrade'));
+  assert.ok(stackUpgrade.activeAgents.includes('specman-arquiteto'));
+  assert.ok(stackUpgrade.activeAgents.includes('specman-reviewer'));
 });
 
 test('suggestGitFlowBranch segue padrao GitFlow (main/develop/feature/bugfix/hotfix)', () => {
@@ -76,17 +83,18 @@ test('trilha lite cria brief.md, aprova diff no escopo e escalona para control e
     assert.equal(started.track, 'lite');
     assert.equal(started.seq, 1);
     assert.ok(started.demand_id.startsWith('001-L001-'));
-    assert.ok(started.active_agents.includes('specman-scribber'));
+    assert.ok(started.active_agents.includes('specman'));
+    assert.ok(started.active_agents.includes('specman-qa'));
 
-    const historyPath = join(tmp, '_sdd', 'HISTORY.md');
+    const historyPath = join(tmp, '.specman', 'HISTORY.md');
     assert.equal(existsSync(historyPath), true);
     const historyContent = readFileSync(historyPath, 'utf8');
     assert.ok(historyContent.includes('**#001**') && historyContent.includes(started.demand_id));
 
-    const constitutionPath = join(tmp, '_sdd', 'constitution.md');
+    const constitutionPath = join(tmp, '.specman', 'constitution.md');
     assert.equal(existsSync(constitutionPath), true);
 
-    const briefPath = join(tmp, '_sdd', 'specs', started.demand_id, 'brief.md');
+    const briefPath = join(tmp, '.specman', 'specs', started.demand_id, 'brief.md');
     assert.equal(existsSync(briefPath), true);
 
     // Preenche files_scope em brief.md apenas para SaveButton.tsx

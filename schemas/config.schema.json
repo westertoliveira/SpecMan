@@ -14,9 +14,24 @@
     "mode": {
       "type": "object",
       "properties": {
-        "active": { "type": "string", "enum": ["control", "factory", "learn"] },
-        "allow_factory_mode": { "type": "boolean" },
+        "active": { "type": "string", "enum": ["control", "learn"] },
         "allow_learn_mode": { "type": "boolean" }
+      }
+    },
+    "knowledge": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "require_human_approval": { "type": "boolean" }
+      }
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "review_all_artifacts": { "type": "boolean" },
+        "max_review_cycles": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "escalate_on_ambiguity": { "type": "boolean" },
+        "risk_approval_domains": { "type": "array", "items": { "type": "string" } }
       }
     },
     "learn": {
@@ -116,6 +131,25 @@
         "provider": { "type": "string", "enum": ["auto", "jira", "trello", "github", "linear", "local"] },
         "sync_local_board": { "type": "boolean" },
         "sync_mode": { "type": "string", "enum": ["checkpoints", "task"] }
+      }
+    },
+    "openbot": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "root_dir": { "type": "string" },
+        "sync_mode": { "type": "string", "enum": ["push", "pull", "bidirectional"] },
+        "preserve_model_config": { "type": "boolean" }
+      }
+    },
+    "superboard": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "repo": { "type": "string" },
+        "project_number": { "type": "integer", "minimum": 0 },
+        "ready_column": { "type": "string" },
+        "auto_merge": { "type": "boolean" }
       }
     },
     "engines": {

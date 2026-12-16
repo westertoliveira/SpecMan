@@ -31,4 +31,4 @@
 - [ ] Teste de regressão passando + CI verde
 - [ ] `npx spec-man validate --diff` aprovado dentro da trilha `lite`
 - [ ] QA e Reviewer independentes aprovaram o diff antes do PR
-- [ ] `Scribber` atualizou `_sdd/HISTORY.md` (e card no Jira/Trello, se conectado)
+- [ ] `Scribber` atualizou `.specman/HISTORY.md` (e card no Jira/Trello, se conectado)

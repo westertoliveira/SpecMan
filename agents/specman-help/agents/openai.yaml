@@ -1,5 +1,0 @@
-interface:
-  display_name: "SpecMan Flow Help"
-  short_description: "Explica em linguagem simples os 24 agentes/skills (21 papéis + 3 pontos de entrada), personas, execução paralela, gates e comandos do Spec-Man."
-policy:
-  allow_implicit_invocation: false

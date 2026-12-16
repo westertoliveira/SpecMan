@@ -1,6 +1,0 @@
-interface:
-  display_name: "SpecMan Tech Lead"
-  short_description: "Orquestra ondas paralelas sem conflito de arquivos, resolve bloqueios técnicos e integra entregas com rastreabilidade."
-  icon_small: "./assets/icon.svg"
-policy:
-  allow_implicit_invocation: false

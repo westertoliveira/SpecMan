@@ -40,7 +40,7 @@ try {
   check(help.includes('SPEC-MAN') && help.includes('Orchestrator') && help.includes('Reviewer'), 'painel apresenta Spec-Man e os agentes');
 
   const squadOut = runCli(tmpProject, ['squad']);
-  check(squadOut.includes('SPEC-MAN') && squadOut.includes('Orchestrator') && squadOut.includes('DB Specialist'), 'comando squad exibiu galeria completa dos agentes');
+  check(squadOut.includes('SPEC-MAN') && squadOut.includes('Orchestrator') && squadOut.includes('Designer'), 'comando squad exibiu galeria completa dos agentes');
 
   const demoOut = runCli(tmpProject, ['demo', '--fast']);
   check(demoOut.includes('FASE 1/6') && demoOut.includes('FASE 6/6') && demoOut.includes('PR #42'), 'comando demo --fast simulou todas as 6 fases até o PR');
@@ -61,28 +61,27 @@ try {
   check(readFileSync(join(tmpProject, 'AGENTS.md'), 'utf8').includes('.agents/skills/specman/SKILL.md'), 'instrução compartilhada aponta para a skill Spec-Man');
   check(existsSync(join(tmpProject, 'GEMINI.md')), 'GEMINI.md criado');
   check(existsSync(join(tmpProject, '.claude', 'skills', 'specman', 'SKILL.md')), 'Orquestrador (/specman) instalado em .claude/skills/');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-planner', 'SKILL.md')), 'Planner (specman-planner) instalado em .agents/skills/');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-planner', 'agents', 'openai.yaml')), 'openai.yaml transportado para .agents/skills/');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-techlead', 'SKILL.md')), 'Tech Lead (specman-techlead) instalado');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-security', 'SKILL.md')), 'Security / AppSec (specman-security) instalado');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-debugger', 'SKILL.md')), 'Debugger / RCA (specman-debugger) instalado');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-db-specialist', 'SKILL.md')), 'DB Specialist (specman-db-specialist) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-arquiteto', 'SKILL.md')), 'Architect (specman-arquiteto) instalado em .agents/skills/');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-arquiteto', 'agents', 'openai.yaml')), 'openai.yaml transportado para .agents/skills/');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-designer', 'SKILL.md')), 'Designer (specman-designer) instalado');
   check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-dev-senior-backend', 'SKILL.md')), 'Dev Senior Backend (specman-dev-senior-backend) instalado');
   check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-dev-senior-frontend', 'SKILL.md')), 'Dev Senior Frontend (specman-dev-senior-frontend) instalado');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-market', 'SKILL.md')), 'Market / Challenger (specman-market) instalado');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-po-product', 'SKILL.md')), 'PO / Product (specman-po-product) instalado');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-cto', 'SKILL.md')), 'CTO (specman-cto) instalado');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-release', 'SKILL.md')), 'Release (specman-release) instalado');
-  check(existsSync(join(tmpProject, '_sdd', 'specs')), 'Estrutura _sdd/specs/ criada');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-qa', 'SKILL.md')), 'QA & CI (specman-qa) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-reviewer', 'SKILL.md')), 'Reviewer & Security (specman-reviewer) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-planner', 'SKILL.md')), 'Planner (specman-planner) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-ops', 'SKILL.md')), 'Ops & Release (specman-ops) instalado');
+  check(existsSync(join(tmpProject, '.specman', 'knowledge', 'architecture-patterns.md')), 'Base de Conhecimento (7 pilares) instalada em .specman/knowledge/');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-mentor', 'SKILL.md')), 'Mentor / SpecLearn (specman-mentor) instalado');
+  check(existsSync(join(tmpProject, '.specman', 'specs')), 'Estrutura .specman/specs/ criada');
 
   const cfgInit = readFileSync(join(tmpProject, '.specman', 'config.toml'), 'utf8');
   check(/parallel_dispatch = false/.test(cfgInit) && /max_parallel_devs = 3/.test(cfgInit), 'config.toml contém gates de paralelismo e max_parallel_devs');
 
   // Verificar lockstep pós-transporte
-  const plannerSkill = readFileSync(join(tmpProject, '.agents', 'skills', 'specman-planner', 'SKILL.md'), 'utf8');
-  const plannerYaml = readFileSync(join(tmpProject, '.agents', 'skills', 'specman-planner', 'agents', 'openai.yaml'), 'utf8');
-  check(/^disable-model-invocation:\s*true$/m.test(plannerSkill), 'flag disable-model-invocation preservada após instalação');
-  check(/allow_implicit_invocation:\s*false/m.test(plannerYaml), 'flag allow_implicit_invocation preservada após instalação');
+  const architectSkill = readFileSync(join(tmpProject, '.agents', 'skills', 'specman-arquiteto', 'SKILL.md'), 'utf8');
+  const architectYaml = readFileSync(join(tmpProject, '.agents', 'skills', 'specman-arquiteto', 'agents', 'openai.yaml'), 'utf8');
+  check(/^disable-model-invocation:\s*true$/m.test(architectSkill), 'flag disable-model-invocation preservada após instalação');
+  check(/allow_implicit_invocation:\s*false/m.test(architectYaml), 'flag allow_implicit_invocation preservada após instalação');
 
   // 3. gate task (padrão) / autopilot (e aliases)
   runCli(tmpProject, ['gate', 'task']);
@@ -171,7 +170,7 @@ try {
   st.active_demand = 'D001-produtos';
   writeFileSync(statePath, JSON.stringify(st, null, 2), 'utf8');
 
-  const specDir = join(tmpDemand, '_sdd', 'specs', 'D001-produtos');
+  const specDir = join(tmpDemand, '.specman', 'specs', 'D001-produtos');
   mkdirSync(specDir, { recursive: true });
   writeFileSync(
     join(specDir, 'requirements.md'),
@@ -226,10 +225,10 @@ try {
   check(fullStatus.includes('O que foi entregue') && fullStatus.includes('src/products/service.ts'), 'status exibiu entregas e arquivos alterados com diff');
 
   const bobStatus = runCli(tmpDemand, ['status', 'backend-developer']);
-  check(bobStatus.includes('Report de Backend Dev (API & Domain)') && bobStatus.includes('ST01.1 getAll'), 'status backend-developer exibiu report específico do agente com subtasks');
+  check(bobStatus.includes('Report de Backend Dev (API & DB)') && bobStatus.includes('ST01.1 getAll'), 'status backend-developer exibiu report específico do agente com subtasks');
 
   const valOut = runCli(tmpDemand, ['validate', '--diff']);
-  check(valOut.includes('Validação concluída'), 'validate --diff aprovou demanda em _sdd/specs/');
+  check(valOut.includes('Validação concluída'), 'validate --diff aprovou demanda em .specman/specs/');
 
   // 10. Saída --json (status, doctor, validate, gate) e gate approve
   const statusJson = JSON.parse(runCli(tmpDemand, ['status', '--json']));
@@ -293,18 +292,29 @@ try {
   rmSync(tmpCorp, { recursive: true, force: true });
 }
 
-// 12. SpecFactory (mode control <-> factory, factory CLI, resume, connect, modules, squad --factory)
-const tmpFactoryRoot = mkdtempSync(join(tmpdir(), 'specman-fac-e2e-'));
+// 12. Base de Conhecimento (kb), mode control <-> learn, connect, modules, start, learn
+const tmpFactoryRoot = mkdtempSync(join(tmpdir(), 'specman-kb-e2e-'));
 try {
-  const squadFactory = runCli(tmpFactoryRoot, ['squad', '--factory', '--no-anim']);
-  check(squadFactory.includes('SPEC-FACTORY') && squadFactory.includes('PO') && squadFactory.includes('CTO'), 'squad --factory exibiu splash exclusiva da SpecFactory');
+  const saasDir = join(tmpFactoryRoot, 'meu-app');
+  mkdirSync(saasDir, { recursive: true });
+  execFileSync('git', ['init', '-b', 'main'], { cwd: saasDir, stdio: 'ignore' });
+  execFileSync('git', ['config', 'user.email', 'test@spec-man.dev'], { cwd: saasDir, stdio: 'ignore' });
+  execFileSync('git', ['config', 'user.name', 'Test'], { cwd: saasDir, stdio: 'ignore' });
+  runCli(saasDir, ['install', '--yes', '--engines=claude-code', '--no-anim', '--json']);
 
-  const saasDir = join(tmpFactoryRoot, 'meu-saas');
-  const facJson = JSON.parse(runCli(tmpFactoryRoot, ['factory', 'SaaS de agendamentos', '--dir', saasDir, '--autonomy', 'checkpoint', '--no-anim', '--json']));
-  check(facJson.ok === true && facJson.mode === 'factory' && /^F001-/.test(facJson.demand_id), 'factory CLI inicializou SpecFactory em pasta isolada');
+  const kbStatus = JSON.parse(runCli(saasDir, ['kb', 'status', '--json']));
+  check(kbStatus.ok === true && kbStatus.pillars.length === 7, 'kb status --json listou os 7 pilares da Base de Conhecimento');
 
-  const resumeJson = JSON.parse(runCli(saasDir, ['resume', '--json']));
-  check(resumeJson.ok === true && resumeJson.found === true && resumeJson.demand.stage === 'business', 'resume --json detectou automaticamente demanda ativa na fase business');
+  const kbProp = JSON.parse(runCli(saasDir, ['kb', 'propose', '--category', 'security-policies', '--title', 'Exigir MFA em admin', '--decision', 'Rotas admin exigem MFA', '--json']));
+  check(kbProp.ok === true && kbProp.id === 'KB-001', 'kb propose criou proposta KB-001 aguardando aprovação humana');
+
+  let kbApproveBlocked = false;
+  try {
+    runCli(saasDir, ['kb', 'approve', 'KB-001', '--json']);
+  } catch {
+    kbApproveBlocked = true;
+  }
+  check(kbApproveBlocked === true, 'kb approve bloqueia autoaprovação fora de terminal interativo (TTY)');
 
   const connectJson = JSON.parse(runCli(saasDir, ['connect', 'jira', '--json']));
   check(connectJson.ok === true && connectJson.provider === 'jira', 'connect jira --json configurou Jira em 1 passo');
@@ -312,11 +322,11 @@ try {
   const modulesJson = JSON.parse(runCli(saasDir, ['modules', '--json']));
   check(modulesJson.ok === true && Array.isArray(modulesJson.modules), 'modules --json executou com sucesso');
 
-  const modeBackJson = JSON.parse(runCli(saasDir, ['mode', 'control', '--no-anim', '--json']));
-  check(modeBackJson.ok === true && modeBackJson.mode === 'control', 'mode control alternou de factory -> control com sucesso');
+  const modeLearnJson = JSON.parse(runCli(saasDir, ['mode', 'learn', '--no-anim', '--json']));
+  check(modeLearnJson.ok === true && modeLearnJson.mode === 'learn', 'mode learn alternou de control -> learn com sucesso');
 
-  const modeForwardJson = JSON.parse(runCli(saasDir, ['mode', 'factory', '--no-anim', '--json']));
-  check(modeForwardJson.ok === true && modeForwardJson.mode === 'factory', 'mode factory alternou de control -> factory com sucesso');
+  const modeBackJson = JSON.parse(runCli(saasDir, ['mode', 'control', '--no-anim', '--json']));
+  check(modeBackJson.ok === true && modeBackJson.mode === 'control', 'mode control alternou de learn -> control com sucesso');
 
   const introOff = JSON.parse(runCli(saasDir, ['intro', 'off', '--json']));
   check(introOff.ok === true && introOff.show_intro === false, 'intro off desativou exibição automática em config.user.toml');
@@ -351,7 +361,7 @@ try {
   const learnStartControl = JSON.parse(
     runCli(saasDir, ['start', 'implementar validador de pedido', '--track', 'control', '--learn', '--stack', 'node-ts', '--level', 'beginner', '--yes', '--json'])
   );
-  const learnSpecDir = join(saasDir, '_sdd', 'specs', learnStartControl.demand_id);
+  const learnSpecDir = join(saasDir, '.specman', 'specs', learnStartControl.demand_id);
   mkdirSync(learnSpecDir, { recursive: true });
   writeFileSync(
     join(learnSpecDir, 'backlog.json'),
@@ -386,19 +396,19 @@ try {
     'utf8'
   );
   const learnGen = JSON.parse(runCli(saasDir, ['learn', 'generate', '--task', 'T01', '--level', 'beginner', '--json']));
-  const begLessonPath = join(saasDir, '_sdd', 'learn', 'T01', 'lesson.md');
+  const begLessonPath = join(saasDir, '.specman', 'learn', 'T01', 'lesson.md');
   const begLessonText = existsSync(begLessonPath) ? readFileSync(begLessonPath, 'utf8') : '';
   check(
     learnGen.ok === true &&
       learnGen.generated_count === 1 &&
       begLessonText.includes('Código Completo Comentado em Português') &&
-      existsSync(join(saasDir, '_sdd', 'learn', 'curriculum.md')),
+      existsSync(join(saasDir, '.specman', 'learn', 'curriculum.md')),
     'learn generate --level beginner gerou lesson didática com código comentado e curriculum.md'
   );
   const learnCp = JSON.parse(runCli(saasDir, ['learn', 'checkpoint', '--lesson', 'T01', '--cmd', 'node -e "process.exit(0)"', '--json']));
   check(learnCp.ok === true && learnCp.status === 'checkpoint_passed', 'learn checkpoint registrou evidência real na lesson beginner');
   writeFileSync(
-    join(saasDir, '_sdd', 'learn', 'T01', 'notes.md'),
+    join(saasDir, '.specman', 'learn', 'T01', 'notes.md'),
     '# Notas — T01\n1. Conceito?\n- Validação de domínio na entrada.\n2. Invariante?\n- Total do pedido sempre positivo.\n3. Variação?\n- Validar limite máximo e moeda.\n',
     'utf8'
   );
@@ -409,30 +419,27 @@ try {
   );
   check(
     learnErr.ok === true &&
-      existsSync(join(saasDir, '_sdd', 'learn', 'error-notebook.md')) &&
-      existsSync(join(saasDir, '_sdd', 'learn', 'concept-map.md')) &&
-      readFileSync(join(saasDir, '_sdd', 'learn', 'error-notebook.md'), 'utf8').includes('ERR-01'),
+      existsSync(join(saasDir, '.specman', 'learn', 'error-notebook.md')) &&
+      existsSync(join(saasDir, '.specman', 'learn', 'concept-map.md')) &&
+      readFileSync(join(saasDir, '.specman', 'learn', 'error-notebook.md'), 'utf8').includes('ERR-01'),
     'learn error registrou erro em error-notebook.md e manteve concept-map.md'
   );
   const learnVal = JSON.parse(runCli(saasDir, ['validate', '--json']));
   check(learnVal.ok === true, 'validate aprovou lesson beginner completa de exemplo');
 
-  // E2E: copiar/adaptar projeto de referência (--from) com Factory + Learn para outra stack
-  const adaptDir = join(tmpFactoryRoot, 'adapt-quarkus');
+  // E2E: copiar/adaptar projeto de referência (--from) com start --learn para outra stack
   const fixtureSrc = join(ROOT, 'tests', 'fixtures', 'node-ts');
   const adaptRes = JSON.parse(
-    runCli(tmpFactoryRoot, ['factory', '--from', fixtureSrc, '--stack', 'quarkus', '--learn', '--dir', adaptDir, '--no-anim', '--json'])
+    runCli(saasDir, ['start', '--from', fixtureSrc, '--stack', 'quarkus', '--learn', '--yes', '--json'])
   );
   check(
     adaptRes.ok === true &&
       adaptRes.learn_mode === true &&
       adaptRes.learn_level === 'beginner' &&
-      existsSync(join(adaptDir, '_sdd', 'references', 'source-analysis.md')) &&
-      existsSync(join(adaptDir, '_sdd', 'learn', 'curriculum.md')),
-    'factory --from --learn --stack adaptou projeto de referência para outra stack com fluxo completo'
+      existsSync(join(saasDir, '.specman', 'references', 'source-analysis.md')) &&
+      existsSync(join(saasDir, '.specman', 'learn', 'curriculum.md')),
+    'start --from --learn --stack adaptou projeto de referência para outra stack com fluxo completo'
   );
-  const adaptVal = JSON.parse(runCli(adaptDir, ['validate', '--json']));
-  check(adaptVal.ok === true, 'validate aprovou projeto inicializado via factory --from --learn');
 } finally {
   rmSync(tmpFactoryRoot, { recursive: true, force: true });
 }

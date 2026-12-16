@@ -16,7 +16,7 @@ function initProject(dir) {
       schema_version: '2.4',
       version: '2.4.0',
       project: 'big-erp',
-      output_folder: '_sdd',
+      output_folder: '.specman',
       mode: 'control',
       gate_mode: 'task',
       git_strategy: 'story',
@@ -40,7 +40,7 @@ test('detectResumableDemand descobre demanda em andamento no disco e identifica 
   const dir = mkdtempSync(join(tmpdir(), 'specman-res-'));
   try {
     initProject(dir);
-    const specDir = join(dir, '_sdd', 'specs', 'D002-faturamento');
+    const specDir = join(dir, '.specman', 'specs', 'D002-faturamento');
     mkdirSync(specDir, { recursive: true });
     writeFileSync(join(specDir, 'requirements.md'), '# Req\n', 'utf8');
 
@@ -110,9 +110,9 @@ test('scanMappedModules detecta módulos fresh e stale após novo commit nos pat
     execFileSync('git', ['commit', '-m', 'init billing'], { cwd: dir, stdio: 'ignore' });
     const baseCommit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim();
 
-    mkdirSync(join(dir, '_sdd', 'steering', 'modules'), { recursive: true });
+    mkdirSync(join(dir, '.specman', 'steering', 'modules'), { recursive: true });
     writeFileSync(
-      join(dir, '_sdd', 'steering', 'modules', 'billing.md'),
+      join(dir, '.specman', 'steering', 'modules', 'billing.md'),
       `---\nmodule: billing\npaths: ["src/billing/**"]\nlast_excavated_commit: "${baseCommit}"\nupdated_at: "2026-12-12"\n---\n# Module Steering — billing\n`,
       'utf8'
     );

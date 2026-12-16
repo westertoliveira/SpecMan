@@ -12,7 +12,7 @@ checkpoint: "{{CHECKPOINT}}"
 # Lição {{LESSON_ID}} — {{TITLE}}
 
 > **Nível:** `beginner` (padrão detalhado · primeira vez na stack `{{STACK}}`)
-> **Regra do Mentor:** este arquivo `.md` traz o passo a passo completo, detalhado e com **código-fonte completo comentado em português** para você copiar, digitar e entender. O Mentor escreve **somente** em `_sdd/learn/**` e nunca altera o seu código-fonte.
+> **Regra do Mentor:** este arquivo `.md` traz o passo a passo completo, detalhado e com **código-fonte completo comentado em português** para você copiar, digitar e entender. O Mentor escreve **somente** em `.specman/learn/**` e nunca altera o seu código-fonte.
 
 ## 1. Objetivo
 - **O que estará funcionando ao final desta task (`{{TASK_ID}}`):** {{GOAL}}

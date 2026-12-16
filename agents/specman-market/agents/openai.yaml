@@ -1,6 +1,0 @@
-interface:
-  display_name: "SpecFactory Market / Challenger"
-  short_description: "Mapeia concorrência, riscos de morte (pre-mortem) e aquisição dos primeiros 10 clientes antes do MVP."
-  icon_small: "./assets/icon.svg"
-policy:
-  allow_implicit_invocation: false

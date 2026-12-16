@@ -102,4 +102,4 @@ Resposta Final Verificada
 
 - **Checkpoint real:** execute `npx spec-man learn checkpoint --cmd "{{CHECKPOINT}}"` (ou `speclearn checkpoint --cmd "..."`).
 - **Mini-Desafio de Variação (sem roteiro):** após passar o checkpoint, implemente uma pequena melhoria/validação sem código pronto e prove com teste.
-- **Fixação:** responda as 3 perguntas em `_sdd/learn/{{LESSON_ID}}/notes.md` e feche com `speclearn complete`.
+- **Fixação:** responda as 3 perguntas em `.specman/learn/{{LESSON_ID}}/notes.md` e feche com `speclearn complete`.

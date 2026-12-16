@@ -14,7 +14,7 @@ test('state.schema.json aceita state válido v2.3', () => {
     user_name: 'Ana',
     chat_language: 'pt-br',
     doc_language: 'pt-br',
-    output_folder: '_sdd',
+    output_folder: '.specman',
     mode: 'control',
     gate_mode: 'task',
     git_strategy: 'story',
@@ -53,7 +53,7 @@ test('migrateState converte gate_mode legado (history/wave), renomeia sdd-* -> s
   const legacy = {
     version: '1.5.0',
     project: 'legacy-app',
-    output_folder: '_sdd',
+    output_folder: '.specman',
     gate_mode: 'history',
     git_strategy: 'story',
     engines: ['codex'],

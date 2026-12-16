@@ -6,23 +6,24 @@ name = "{{PROJECT_NAME}}"
 output_folder = "{{OUTPUT_FOLDER}}"
 
 [mode]
-active = "control"                # control (SpecMan) | factory (SpecMan Factory) | learn (SpecLearn)
-allow_factory_mode = true         # Empresas podem definir false para bloquear o modo SpecMan Factory neste repo
+active = "control"                # control (SpecMan) | learn (SpecLearn)
 allow_learn_mode = true           # Permite ativar o modo SpecLearn (aprendizado guiado progressivo)
+
+[knowledge]
+enabled = true                    # Base de Conhecimento viva em .specman/knowledge/ (7 pilares)
+require_human_approval = true     # Atualizações propostas na KB exigem aprovação humana (specman kb approve)
+
+[review]
+review_all_artifacts = true       # Todo artefato de cada uma das 7 fases é revisado contra a KB antes da entrega
+max_review_cycles = 2             # Limite de tentativas por ciclo antes de escalar para decisão humana
+escalate_on_ambiguity = true      # Itens ambíguos escalam imediatamente para o humano decidir
+risk_approval_domains = ["payment", "auth", "pii", "multi_tenant", "db_migration"]
 
 [learn]
 default_level = "beginner"              # beginner (detalhado por fases) | guided (TODO) | practice (lacrado)
 teaching_style = "progressive_phases"   # progressive_phases (Fase 1 -> Fase 2 -> Fase 3) | task_lessons
-inline_chat_lesson = true               # Apresenta a aula didática completa no chat além de salvar em _sdd/learn/
-allow_scaffold = false                  # Padrão hands-on puro (Mentor escreve somente em _sdd/learn/**)
-
-[factory]
-autonomy = "checkpoint"           # supervised | checkpoint (1 gate após PO+CTO) | autonomous (zero-touch)
-default_stack = "auto"            # auto | nextjs-postgres | spring-react | node-react | python-react
-deploy_target = "docker"          # none | docker | vercel | railway | fly
-max_phase_retries = 3             # Circuit breaker contra loop infinito de erro
-require_smoke_test = true         # Obriga smoke test real (/health + fluxo core) antes de declarar pronto
-allow_existing_repo = false       # Protege repos com código existente contra execução acidental da fábrica
+inline_chat_lesson = true               # Apresenta a aula didática completa no chat além de salvar em .specman/learn/
+allow_scaffold = false                  # Padrão hands-on puro (Mentor escreve somente em .specman/learn/**)
 
 [user]
 name = "{{USER_NAME}}"
@@ -89,6 +90,19 @@ require_clean_tree = true
 provider = "{{TRACKER_PROVIDER}}"      # auto | jira | trello | github | linear | local
 sync_local_board = true
 sync_mode = "checkpoints"             # checkpoints (backlog, início história/épico, fim de onda, QA, PR) | task
+
+[openbot]
+enabled = false                       # Ative para espelhar os 10 agentes + pilares KB + workflow de 7 fases no openbot.run
+root_dir = "~/OpenBot"                # Caminho local do workspace OpenBot
+sync_mode = "bidirectional"           # push | pull | bidirectional
+preserve_model_config = true          # Nunca sobrescreve o modelo/provider escolhido no OpenBot
+
+[superboard]
+enabled = false                       # Ative para integrar backlog.json ao GitHub Project Kanban (EricTechPro/super-board)
+repo = ""                             # owner/repo (auto-detectado via git remote)
+project_number = 0                    # Número do GitHub Project configurado no /super-board onboard
+ready_column = "Ready"                # Coluna inicial onde as tasks aprovadas no gate plan entram
+auto_merge = false                    # false = para em In Review para Human Review (pr_merge); true = merge gate automático
 
 [lite]
 max_files = 5

@@ -1,6 +1,7 @@
 interface:
-  display_name: "SpecMan Planner"
-  short_description: "Fatia a Spec em Épicos, Histórias, Tarefas (<=30min, verticais e incrementais) e Subtarefas por dependência."
-  icon_small: "./assets/icon.svg"
+  display_name: "SpecMan Planner (Planning & Decomposition)"
+  short_description: "Fase 3: fatia requirements + design em Épicos, Histórias, Tasks ≤30min e Subtasks com files_scope e dependências."
+  default_prompt: "Atue como Planner do Spec-Man (Fase 3) seguindo SKILL.md."
+
 policy:
   allow_implicit_invocation: false

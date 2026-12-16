@@ -30,7 +30,7 @@ function initRepo(dir) {
 }
 
 function writeSampleBacklog(dir, demandId) {
-  const specDir = join(dir, '_sdd', 'specs', demandId);
+  const specDir = join(dir, '.specman', 'specs', demandId);
   mkdirSync(specDir, { recursive: true });
   writeFileSync(
     join(specDir, 'backlog.json'),
@@ -96,13 +96,13 @@ test('modo learn cria licao, registra dicas progressivas, checkpoint e valida so
     assert.ok(!started.active_agents.includes('specman-dev-senior-backend'));
 
     const lessonId = started.current_lesson;
-    const lessonDir = join(tmp, '_sdd', 'learn', lessonId);
+    const lessonDir = join(tmp, '.specman', 'learn', lessonId);
     assert.equal(existsSync(join(lessonDir, 'lesson.md')), true);
     assert.equal(existsSync(join(lessonDir, 'hints.md')), true);
     assert.equal(existsSync(join(lessonDir, 'solution.md')), true);
     assert.equal(existsSync(join(lessonDir, 'notes.md')), true);
 
-    const briefPath = join(tmp, '_sdd', 'specs', started.demand_id, 'brief.md');
+    const briefPath = join(tmp, '.specman', 'specs', started.demand_id, 'brief.md');
     writeFileSync(briefPath, readFileSync(briefPath, 'utf8').replace('`<!-- caminho/do/arquivo.ext -->`', '`src/app.js`'), 'utf8');
 
     // Dicas progressivas
@@ -168,7 +168,7 @@ test('Mentor transforma tasks do Planner (backlog.json) em lessons beginner em .
     assert.match(curriculumText, /beginner/);
 
     // Lesson beginner contém as 12 seções obrigatórias e código comentado em português
-    const t01Lesson = readFileSync(join(tmp, '_sdd', 'learn', 'T01', 'lesson.md'), 'utf8');
+    const t01Lesson = readFileSync(join(tmp, '.specman', 'learn', 'T01', 'lesson.md'), 'utf8');
     for (const heading of [
       'Objetivo',
       'Conceito Novo',
@@ -187,7 +187,7 @@ test('Mentor transforma tasks do Planner (backlog.json) em lessons beginner em .
     }
     assert.ok(t01Lesson.includes('src/product.js'));
     // Beginner não precisa criar solution.md separada por padrão
-    assert.equal(existsSync(join(tmp, '_sdd', 'learn', 'T01', 'solution.md')), false);
+    assert.equal(existsSync(join(tmp, '.specman', 'learn', 'T01', 'solution.md')), false);
 
     // Validação determinística aprova a lesson beginner recém-gerada
     const valOk = runValidation(tmp);
@@ -210,7 +210,7 @@ test('validate no modo learn bloqueia lesson beginner sem conceito, configuraç�
     writeSampleBacklog(tmp, started.demand_id);
     generateLessonsFromBacklog(tmp, { taskId: 'T01', level: 'beginner', stack: 'node-ts' });
 
-    const lessonPath = join(tmp, '_sdd', 'learn', 'T01', 'lesson.md');
+    const lessonPath = join(tmp, '.specman', 'learn', 'T01', 'lesson.md');
     writeFileSync(
       lessonPath,
       [
@@ -250,7 +250,7 @@ test('validate no modo learn bloqueia código/esqueleto ausente nos níveis guid
 
     // T01 em guided sem TODO(learn) -> deve falhar
     generateLessonsFromBacklog(tmp, { taskId: 'T01', level: 'guided', stack: 'node-ts' });
-    const t01Lesson = join(tmp, '_sdd', 'learn', 'T01', 'lesson.md');
+    const t01Lesson = join(tmp, '.specman', 'learn', 'T01', 'lesson.md');
     writeFileSync(t01Lesson, readFileSync(t01Lesson, 'utf8').replaceAll('TODO(learn)', 'implementar'), 'utf8');
 
     const resGuided = runValidation(tmp);
@@ -260,7 +260,7 @@ test('validate no modo learn bloqueia código/esqueleto ausente nos níveis guid
     // Restaura TODO(learn) em T01 e cria T02 em practice sem solution.md -> deve falhar
     writeFileSync(t01Lesson, readFileSync(t01Lesson, 'utf8') + '\n// TODO(learn): completar\n', 'utf8');
     generateLessonsFromBacklog(tmp, { taskId: 'T02', level: 'practice', stack: 'node-ts' });
-    rmSync(join(tmp, '_sdd', 'learn', 'T02', 'solution.md'), { force: true });
+    rmSync(join(tmp, '.specman', 'learn', 'T02', 'solution.md'), { force: true });
 
     const resPractice = runValidation(tmp);
     assert.equal(resPractice.ok, false);
@@ -288,7 +288,7 @@ test('validate no modo learn bloqueia checkpoint aprovado sem evidência e fecha
     assert.equal(badCp.ok, false);
 
     // Adulterando progress.json com checkpoint aprovado sem evidência -> validate bloqueia
-    const progPath = join(tmp, '_sdd', 'learn', 'progress.json');
+    const progPath = join(tmp, '.specman', 'learn', 'progress.json');
     const prog = JSON.parse(readFileSync(progPath, 'utf8'));
     prog.lessons.T01.status = 'checkpoint_passed';
     prog.lessons.T01.checkpoints = [{ command: 'manual', passed: true, note: '', at: new Date().toISOString() }];
@@ -322,7 +322,7 @@ test('validate no modo learn bloqueia checkpoint aprovado sem evidência e fecha
     prog2.lessons.T01.status = 'checkpoint_passed';
     writeFileSync(progPath, JSON.stringify(prog2, null, 2), 'utf8');
     writeFileSync(
-      join(tmp, '_sdd', 'learn', 'T01', 'notes.md'),
+      join(tmp, '.specman', 'learn', 'T01', 'notes.md'),
       [
         '# Notas & Fixação — T01',
         '1. Qual problema resolve?',
@@ -348,7 +348,7 @@ test('validate no modo learn bloqueia checkpoint aprovado sem evidência e fecha
   }
 });
 
-test('validate --actor mentor bloqueia quando Mentor altera arquivo fora de _sdd/learn/**', async () => {
+test('validate --actor mentor bloqueia quando Mentor altera arquivo fora de .specman/learn/**', async () => {
   const tmp = mkdtempSync(join(tmpdir(), 'specman-learn-mentor-scope-'));
   const prevCwd = process.cwd();
   try {
@@ -364,9 +364,9 @@ test('validate --actor mentor bloqueia quando Mentor altera arquivo fora de _sdd
     execFileSync('git', ['add', '-A'], { cwd: tmp, stdio: 'ignore' });
     execFileSync('git', ['commit', '-m', 'chore: init learn'], { cwd: tmp, stdio: 'ignore' });
 
-    // Mentor escreve apenas em _sdd/learn/** -> OK
+    // Mentor escreve apenas em .specman/learn/** -> OK
     writeFileSync(
-      join(tmp, '_sdd', 'learn', 'T01', 'hints.md'),
+      join(tmp, '.specman', 'learn', 'T01', 'hints.md'),
       '# Dicas — T01\n\n## Nível 1\nRevise src/product.js\n',
       'utf8'
     );
@@ -377,7 +377,7 @@ test('validate --actor mentor bloqueia quando Mentor altera arquivo fora de _sdd
     writeFileSync(join(tmp, 'src', 'app.js'), 'export const app = () => "hacked-by-mentor";\n', 'utf8');
     const blockedMentor = runValidation(tmp, { actor: 'mentor' });
     assert.equal(blockedMentor.ok, false);
-    assert.ok(blockedMentor.errors.some((e) => e.includes('fora de _sdd/learn/**') && e.includes('src/app.js')));
+    assert.ok(blockedMentor.errors.some((e) => e.includes('fora de .specman/learn/**') && e.includes('src/app.js')));
   } finally {
     process.chdir(prevCwd);
     rmSync(tmp, { recursive: true, force: true });
@@ -401,11 +401,11 @@ test('start --learn inicia em beginner detalhado por padrão sem perfil e learn 
     assert.equal(started.ok, true);
     assert.equal(started.learn_level, 'beginner');
 
-    const lessonText = readFileSync(join(tmp, '_sdd', 'learn', started.current_lesson, 'lesson.md'), 'utf8');
+    const lessonText = readFileSync(join(tmp, '.specman', 'learn', started.current_lesson, 'lesson.md'), 'utf8');
     assert.match(lessonText, /level:\s*"beginner"/);
     assert.match(lessonText, /Código Completo Comentado em Português/);
 
-    const progBefore = JSON.parse(readFileSync(join(tmp, '_sdd', 'learn', 'progress.json'), 'utf8'));
+    const progBefore = JSON.parse(readFileSync(join(tmp, '.specman', 'learn', 'progress.json'), 'utf8'));
     assert.equal(progBefore.level, 'beginner');
     assert.equal(progBefore.profile, undefined);
 
@@ -427,7 +427,7 @@ test('start --learn inicia em beginner detalhado por padrão sem perfil e learn 
     assert.equal(switched.level, 'guided');
     assert.equal(switched.decided_by, 'human');
 
-    const progAfter = JSON.parse(readFileSync(join(tmp, '_sdd', 'learn', 'progress.json'), 'utf8'));
+    const progAfter = JSON.parse(readFileSync(join(tmp, '.specman', 'learn', 'progress.json'), 'utf8'));
     assert.equal(progAfter.level, 'guided');
     assert.equal(progAfter.level_history.length, 1);
     assert.equal(progAfter.level_history[0].to, 'guided');
@@ -456,9 +456,9 @@ test('error-notebook, concept-map, revisão de erro antigo antes do conceito nov
     // Gera T01 primeiro
     const gen1 = generateLessonsFromBacklog(tmp, { taskId: 'T01', level: 'beginner', stack: 'node-ts' });
     assert.equal(gen1.ok, true);
-    assert.equal(existsSync(join(tmp, '_sdd', 'learn', 'curriculum.md')), true);
-    assert.equal(existsSync(join(tmp, '_sdd', 'learn', 'error-notebook.md')), true);
-    assert.equal(existsSync(join(tmp, '_sdd', 'learn', 'concept-map.md')), true);
+    assert.equal(existsSync(join(tmp, '.specman', 'learn', 'curriculum.md')), true);
+    assert.equal(existsSync(join(tmp, '.specman', 'learn', 'error-notebook.md')), true);
+    assert.equal(existsSync(join(tmp, '.specman', 'learn', 'concept-map.md')), true);
 
     // Registra erro na T01 (via recordLearnError + falha de checkpoint)
     const errRec = recordLearnError(tmp, {
@@ -473,7 +473,7 @@ test('error-notebook, concept-map, revisão de erro antigo antes do conceito nov
     const failCp = recordCheckpoint(tmp, { cmd: 'node -e "process.exit(1)"', note: 'teste quebrou sem validação', lessonId: 'T01' });
     assert.equal(failCp.ok, false);
 
-    const errNbBefore = readFileSync(join(tmp, '_sdd', 'learn', 'error-notebook.md'), 'utf8');
+    const errNbBefore = readFileSync(join(tmp, '.specman', 'learn', 'error-notebook.md'), 'utf8');
     assert.match(errNbBefore, /ERR-01/);
     assert.match(errNbBefore, /Cannot read properties of undefined/);
     assert.match(errNbBefore, /ERR-02/);
@@ -483,13 +483,13 @@ test('error-notebook, concept-map, revisão de erro antigo antes do conceito nov
     assert.equal(passCp.ok, true);
     assert.match(passCp.next_step, /Mini-Desafio de Variação/);
 
-    const t01Lesson = readFileSync(join(tmp, '_sdd', 'learn', 'T01', 'lesson.md'), 'utf8');
+    const t01Lesson = readFileSync(join(tmp, '.specman', 'learn', 'T01', 'lesson.md'), 'utf8');
     assert.match(t01Lesson, /Mini-Desafio de Variação \(Sem Roteiro/);
 
     // Ao gerar T02, a nova lesson revisita ERR-01 ANTES da seção Conceito Novo
     const gen2 = generateLessonsFromBacklog(tmp, { taskId: 'T02', level: 'beginner', stack: 'node-ts' });
     assert.equal(gen2.ok, true);
-    const t02Lesson = readFileSync(join(tmp, '_sdd', 'learn', 'T02', 'lesson.md'), 'utf8');
+    const t02Lesson = readFileSync(join(tmp, '.specman', 'learn', 'T02', 'lesson.md'), 'utf8');
     const revisitIdx = t02Lesson.indexOf('Revisão de Erro Antigo');
     const conceptIdx = t02Lesson.indexOf('## 2. Conceito Novo');
     assert.ok(revisitIdx !== -1 && conceptIdx !== -1 && revisitIdx < conceptIdx, 'Revisão de erro antigo deve aparecer antes do Conceito Novo');
@@ -497,11 +497,11 @@ test('error-notebook, concept-map, revisão de erro antigo antes do conceito nov
     assert.match(t02Lesson, /Cannot read properties of undefined/);
 
     // Caderno de erros marca ERR-01 como revisado em T02
-    const errNbAfter = readFileSync(join(tmp, '_sdd', 'learn', 'error-notebook.md'), 'utf8');
+    const errNbAfter = readFileSync(join(tmp, '.specman', 'learn', 'error-notebook.md'), 'utf8');
     assert.match(errNbAfter, /`T02`/);
 
     // Concept map lista T01 e T02 com diagrama Mermaid de dependência T01 --> T02
-    const conceptMapBefore = readFileSync(join(tmp, '_sdd', 'learn', 'concept-map.md'), 'utf8');
+    const conceptMapBefore = readFileSync(join(tmp, '.specman', 'learn', 'concept-map.md'), 'utf8');
     assert.match(conceptMapBefore, /Criar modelo de produto/);
     assert.match(conceptMapBefore, /Expor rota GET \/catalogo/);
     assert.match(conceptMapBefore, /```mermaid/);
@@ -509,12 +509,12 @@ test('error-notebook, concept-map, revisão de erro antigo antes do conceito nov
 
     // Após fechar T01, concept-map.md marca conceito como fixado
     writeFileSync(
-      join(tmp, '_sdd', 'learn', 'T01', 'notes.md'),
+      join(tmp, '.specman', 'learn', 'T01', 'notes.md'),
       '# Notas — T01\n1. Problema?\n- Valida modelo na borda.\n2. Invariante?\n- ID obrigatório.\n3. Variação?\n- Preço não negativo.\n',
       'utf8'
     );
     assert.equal(completeLesson(tmp, { lessonId: 'T01' }).ok, true);
-    const conceptMapAfter = readFileSync(join(tmp, '_sdd', 'learn', 'concept-map.md'), 'utf8');
+    const conceptMapAfter = readFileSync(join(tmp, '.specman', 'learn', 'concept-map.md'), 'utf8');
     assert.match(conceptMapAfter, /\| fixado \|/);
     const finalVal = runValidation(tmp);
     assert.equal(finalVal.ok, true, finalVal.errors.join('; '));
@@ -524,29 +524,28 @@ test('error-notebook, concept-map, revisão de erro antigo antes do conceito nov
   }
 });
 
-test('renderLogo exibe apenas os 17 agentes de execução e renderFactoryLogo exibe todos os 21 em grade 7x3 sem wrap', async () => {
+test('renderLogo exibe os 9 agentes core (com Planner e Ops) sem wrap', async () => {
   const { default: chalk } = await import('chalk');
   const out = renderLogo(chalk, { columns: 100 });
   assert.match(out, /SPEC-MAN/);
-  assert.match(out, /17 Agentes/);
+  assert.match(out, /9 Agentes/);
   assert.match(out, /Orchestrator/);
-  assert.match(out, /Mentor/);
-  assert.doesNotMatch(out, /Market/);
-  assert.doesNotMatch(out, /Product Owner/);
-  assert.doesNotMatch(out, /Release/);
+  assert.match(out, /Architect/);
+  assert.match(out, /Designer/);
+  assert.match(out, /Planner/);
+  assert.match(out, /Backend Dev/);
+  assert.match(out, /Frontend Dev/);
+  assert.match(out, /QA & CI/);
+  assert.match(out, /Reviewer/);
+  assert.match(out, /Ops & Release/);
   assert.doesNotMatch(out, /CAMADA FACTORY/i);
   assert.doesNotMatch(out, /CAMADA SPECS/i);
-  assert.doesNotMatch(out, /entrada na esteira/i);
-  assert.doesNotMatch(out, /Specs & DesigTasks/);
 
   const factoryOut = renderFactoryLogo(chalk, { columns: 104 });
-  assert.match(factoryOut, /SPEC-FACTORY/);
-  assert.match(factoryOut, /21 Agentes/);
   assert.match(factoryOut, /Orchestrator/);
-  assert.match(factoryOut, /Mentor/);
-  assert.match(factoryOut, /Market/);
-  assert.match(factoryOut, /Product Owner/);
-  assert.match(factoryOut, /Release/);
+  assert.match(factoryOut, /Architect/);
+  assert.match(factoryOut, /Planner/);
+  assert.match(factoryOut, /Reviewer/);
 
   // Simula TTY e verifica que modo normal mostra só execução e modo factory mostra todos, sem wrap
   const normalChunks = [];
@@ -566,13 +565,12 @@ test('renderLogo exibe apenas os 17 agentes de execução e renderFactoryLogo ex
   }
   const normalWritten = normalChunks.join('');
   assert.match(normalWritten, /Orchestrator/);
-  assert.doesNotMatch(normalWritten, /Market/);
-  assert.doesNotMatch(normalWritten, /Release/);
+  assert.doesNotMatch(normalWritten, /Factory/);
 
   const factoryWritten = factoryChunks.join('');
   assert.match(factoryWritten, /Orchestrator/);
-  assert.match(factoryWritten, /Market/);
-  assert.match(factoryWritten, /Release/);
+  assert.match(factoryWritten, /Planner/);
+  assert.match(factoryWritten, /Reviewer/);
 
   for (const written of [normalWritten, factoryWritten]) {
     const lines = written.split('\n').map((l) => l.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replace(/\r/g, ''));

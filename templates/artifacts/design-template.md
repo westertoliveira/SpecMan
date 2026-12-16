@@ -1,6 +1,6 @@
 # Design — {{DEMAND_ID}}: {{TITLE}}
 
-> **Status:** Rascunho (aguardando Review Loop + Gate humano) | **Data:** {{DATE}} | **Steering:** `_sdd/steering/{product,tech,structure}.md`
+> **Status:** Rascunho (aguardando Review Loop + Gate humano) | **Data:** {{DATE}} | **Steering:** `.specman/steering/{product,tech,structure}.md`
 
 ## 1. Problema & Requisitos Consolidados
 - **Problema:** *(em 2-3 linhas, qual dor estamos resolvendo na prática)*

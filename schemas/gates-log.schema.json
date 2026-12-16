@@ -15,8 +15,6 @@
     "gate": {
       "type": "string",
       "enum": [
-        "business",
-        "cto",
         "requirements",
         "design",
         "plan",
@@ -26,7 +24,10 @@
         "dependency_approval",
         "delete_test",
         "diff_budget",
+        "risk_approval",
+        "kb_update",
         "pr_merge",
+        "deploy",
         "rollback"
       ]
     },

@@ -14,7 +14,7 @@ test('parseToml interpreta seções, tipos, comentários inline e arrays multili
 # Comentário topo
 [project]
 name = "orders-api" # comentário inline
-output_folder = "_sdd"
+output_folder = ".specman"
 
 [enforcement]
 strict_scope = true
@@ -26,7 +26,7 @@ migration_globs = [
 `;
   const parsed = parseToml(toml);
   assert.equal(parsed.project.name, 'orders-api');
-  assert.equal(parsed.project.output_folder, '_sdd');
+  assert.equal(parsed.project.output_folder, '.specman');
   assert.equal(parsed.enforcement.strict_scope, true);
   assert.equal(parsed.enforcement.max_diff_files, 15);
   assert.deepEqual(parsed.enforcement.migration_globs, ['**/db/migration/**', '**/migrations/**']);

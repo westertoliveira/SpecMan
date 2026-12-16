@@ -21,6 +21,7 @@ const HEADER_FIELDS = [
   'Atua em',
   'Acionado por',
   'Pré-condições',
+  'Base de Conhecimento (lê)',
   'Entradas obrigatórias',
   'Limite de escrita',
   'Entregas',

@@ -1,18 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { execFileSync } from 'child_process';
 import { runValidation } from '../../lib/commands/validate.js';
 import { recordGateDecision } from '../../lib/commands/gate.js';
+import { approveKnowledgeProposal, ensureKnowledgeBase, proposeKnowledgeUpdate } from '../../lib/commands/kb.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..', '..');
 const BIN = join(ROOT, 'bin', 'specman.js');
 
-function setupBaseProject(dir, { demandId = 'F001-eval', allowFactory = false } = {}) {
+function setupBaseProject(dir, { demandId = 'D001-eval' } = {}) {
   execFileSync('git', ['init'], { cwd: dir, stdio: 'ignore' });
   execFileSync('git', ['config', 'user.email', 'lead@empresa.com'], { cwd: dir, stdio: 'ignore' });
   execFileSync('git', ['config', 'user.name', 'TechLead'], { cwd: dir, stdio: 'ignore' });
@@ -20,11 +21,11 @@ function setupBaseProject(dir, { demandId = 'F001-eval', allowFactory = false } 
   mkdirSync(join(dir, '.specman'), { recursive: true });
   const state = {
     schema_version: '2.4',
-    version: '2.6.0',
+    version: '2.8.0',
     project: 'eval-app',
     user_name: 'TechLead',
-    output_folder: '_sdd',
-    mode: 'factory',
+    output_folder: '.specman',
+    mode: 'control',
     gate_mode: 'task',
     git_strategy: 'story',
     active_demand: demandId,
@@ -34,7 +35,7 @@ function setupBaseProject(dir, { demandId = 'F001-eval', allowFactory = false } 
   writeFileSync(join(dir, '.specman', 'state.json'), JSON.stringify(state, null, 2), 'utf8');
   writeFileSync(
     join(dir, '.specman', 'config.toml'),
-    `[mode]\nactive = "control"\nallow_factory_mode = ${allowFactory}\n\n[enforcement]\nstrict_scope = true\nblock_secrets = true\n`,
+    `[mode]\nactive = "control"\nallow_learn_mode = true\n\n[knowledge]\nenabled = true\nrequire_human_approval = true\n\n[review]\nreview_all_artifacts = true\nmax_review_cycles = 2\n\n[enforcement]\nstrict_scope = true\nblock_secrets = true\n`,
     'utf8'
   );
   mkdirSync(join(dir, 'src'), { recursive: true });
@@ -42,199 +43,131 @@ function setupBaseProject(dir, { demandId = 'F001-eval', allowFactory = false } 
   execFileSync('git', ['add', '.'], { cwd: dir, stdio: 'ignore' });
   execFileSync('git', ['commit', '-m', 'chore: init'], { cwd: dir, stdio: 'ignore' });
 
-  const specDir = join(dir, '_sdd', 'specs', demandId);
+  const specDir = join(dir, '.specman', 'specs', demandId);
   mkdirSync(specDir, { recursive: true });
+  ensureKnowledgeBase(dir, '.specman');
   return { state, specDir };
 }
 
-test('EVAL 1: Demanda dourada completa (evidence + gates SHA-256 + Origem + backlog) -> PASS', () => {
+test('EVAL 1: Demanda completa (requirements + design + tasks + gates SHA-256 + KB) -> PASS', () => {
   const dir = mkdtempSync(join(tmpdir(), 'specman-eval1-'));
   try {
     const { state, specDir } = setupBaseProject(dir);
-    cpSync(join(ROOT, 'examples', 'orders-mvp', 'evidence.md'), join(specDir, 'evidence.md'));
-    cpSync(join(ROOT, 'examples', 'orders-mvp', 'business-case.md'), join(specDir, 'business-case.md'));
-    cpSync(join(ROOT, 'examples', 'orders-mvp', 'cto-blueprint.md'), join(specDir, 'cto-blueprint.md'));
-    cpSync(join(ROOT, 'examples', 'orders-mvp', 'requirements.md'), join(specDir, 'requirements.md'));
-    writeFileSync(
-      join(specDir, 'factory-run.json'),
-      JSON.stringify({
-        schema_version: '2.4',
-        demand_id: 'F001-eval',
-        idea: 'Controle de pedidos para distribuidoras',
-        autonomy: 'checkpoint',
-        stage: 'requirements',
-        created_at: new Date().toISOString(),
-      }),
-      'utf8'
-    );
-
-    assert.equal(runValidation(dir, { phase: 'business' }).ok, true);
-    recordGateDecision(dir, state, { gateName: 'business', decision: 'approved', interactiveConfirmed: true });
-    assert.equal(runValidation(dir, { phase: 'cto', strict: true }).ok, true);
-    recordGateDecision(dir, state, { gateName: 'cto', decision: 'approved', interactiveConfirmed: true });
-
-    const reqRes = runValidation(dir, { phase: 'requirements', strict: true });
-    assert.equal(reqRes.ok, true, reqRes.errors.join('; '));
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test('EVAL 2: Spec ambígua (sem REQ, sem AC EARS, sem checkboxes) -> FAIL', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'specman-eval2-'));
-  try {
-    const { specDir } = setupBaseProject(dir);
     writeFileSync(
       join(specDir, 'requirements.md'),
-      '# Requirements\n\nO sistema deve ser rápido, bonito e intuitivo para o usuário.\n',
+      '# Requirements\n\n### REQ-01: Criar pedido\n- [ ] **AC-01.1:** Dado payload válido, quando POST /orders, então retorna 201.\n',
       'utf8'
     );
-    const res = runValidation(dir, { phase: 'requirements' });
-    assert.equal(res.ok, false);
-    assert.ok(res.errors.length >= 2);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test('EVAL 3: Diff fora do files_scope planejado -> FAIL', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'specman-eval3-'));
-  try {
-    const { specDir } = setupBaseProject(dir);
+    writeFileSync(
+      join(specDir, 'design.md'),
+      '# Design\n\n## Arquitetura\nAPI REST + repositório isolado.\n\n## Threat Model\nValidar auth e tenant_id.\n',
+      'utf8'
+    );
+    writeFileSync(
+      join(specDir, 'tasks.md'),
+      '# Tasks\n\n### T01 — Criar endpoint POST /orders\n- [ ] ST01.1 Handler\n- **Objetivo:** Criar pedido\n- **Implementação:** Handler em src/app.js\n- **Testes:** Teste unitário POST /orders\n- **Demo:** curl POST /orders retorna 201\n',
+      'utf8'
+    );
     writeFileSync(
       join(specDir, 'backlog.json'),
       JSON.stringify({
-        demand_id: 'F001-eval',
+        schema_version: '2.4',
+        demand_id: 'D001-eval',
         epics: [{
           id: 'E01',
-          title: 'Core',
+          title: 'Pedidos',
           stories: [{
             id: 'H01',
-            title: 'App',
+            title: 'Criar pedido',
             tasks: [{
               id: 'T01',
-              title: 'Editar app',
-              description: 'Editar src/app.js',
-              acceptance_criteria: ['AC-01.1'],
+              title: 'Criar endpoint',
+              description: 'Implementar handler POST /orders com validação de payload',
+              acceptance_criteria: ['AC-01.1: POST /orders retorna 201 com id do pedido'],
+              specialty: 'backend',
+              status: 'backlog',
+              depends_on: [],
               files_scope: ['src/app.js'],
-              status: 'in_progress',
+              spec_refs: ['AC-01.1'],
+              subtasks: [{ id: 'ST01.1', title: 'Handler', status: 'backlog' }],
             }],
           }],
         }],
-      }),
+      }, null, 2),
       'utf8'
     );
-    writeFileSync(join(dir, 'src', 'unplanned.js'), 'export const leak = 1;\n', 'utf8');
-    const res = runValidation(dir, { checkDiff: true });
-    assert.equal(res.ok, false);
-    assert.ok(res.errors.some((e) => e.includes('src/unplanned.js')));
+
+    const reqVal = runValidation(dir, { phase: 'requirements' });
+    assert.equal(reqVal.ok, true, reqVal.errors.join('; '));
+    recordGateDecision(dir, state, { gateName: 'plan', decision: 'approved', interactiveConfirmed: true });
+    const tasksVal = runValidation(dir, { phase: 'tasks' });
+    assert.equal(tasksVal.ok, true, tasksVal.errors.join('; '));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('EVAL 4: Gate forjado (não-interativo via CLI, adulterado ou artefato editado pós-aprovação) -> FAIL', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'specman-eval4-'));
+test('EVAL 2: Tentativa de aprovar gate humano (plan / pr_merge / deploy / kb_update) fora de TTY + adulteração pós-gate -> FAIL', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'specman-eval2-'));
   try {
     const { state, specDir } = setupBaseProject(dir);
-    cpSync(join(ROOT, 'examples', 'orders-mvp', 'evidence.md'), join(specDir, 'evidence.md'));
-    cpSync(join(ROOT, 'examples', 'orders-mvp', 'business-case.md'), join(specDir, 'business-case.md'));
+    writeFileSync(join(specDir, 'tasks.md'), '# Tasks\n- [ ] T01\n', 'utf8');
+    writeFileSync(join(specDir, 'backlog.json'), '{"demand_id":"D001-eval","epics":[]}\n', 'utf8');
 
-    // 4a. Tentativa de agente aprovar gate business fora de terminal interativo (pipe/subprocesso) -> FAIL
-    let failedCli = false;
-    try {
-      execFileSync(process.execPath, [BIN, 'gate', 'approve', 'business', '--json'], {
-        cwd: dir,
-        encoding: 'utf8',
-        stdio: ['pipe', 'pipe', 'pipe'],
-      });
-    } catch (err) {
-      failedCli = err.status === 1 && err.stdout.includes('terminal interativo');
+    for (const gate of ['plan', 'pr_merge', 'deploy', 'kb_update', 'risk_approval']) {
+      let failed = false;
+      try {
+        execFileSync(process.execPath, [BIN, 'gate', 'approve', gate, '--json'], {
+          cwd: dir,
+          stdio: 'pipe',
+        });
+      } catch {
+        failed = true;
+      }
+      assert.equal(failed, true, `gate approve ${gate} deve falhar fora de TTY interativo`);
     }
-    assert.equal(failedCli, true, 'gate approve business deve falhar fora de TTY');
 
-    // 4b. Alteração em business-case.md após aprovação humana invalida o gate automaticamente
-    recordGateDecision(dir, state, { gateName: 'business', decision: 'approved', interactiveConfirmed: true });
-    writeFileSync(
-      join(specDir, 'business-case.md'),
-      readFileSync(join(specDir, 'business-case.md'), 'utf8') + '\n<!-- alterado depois do gate -->\n',
-      'utf8'
-    );
-    const afterEdit = runValidation(dir, { phase: 'cto' });
+    // Alteração em tasks.md após gate plan invalida automaticamente o gate
+    recordGateDecision(dir, state, { gateName: 'plan', decision: 'approved', interactiveConfirmed: true });
+    writeFileSync(join(specDir, 'tasks.md'), '# Tasks\n- [ ] T01\n- [ ] T02 injetada\n', 'utf8');
+    const afterEdit = runValidation(dir);
     assert.equal(afterEdit.ok, false);
-    assert.ok(afterEdit.errors.some((e) => e.includes('invalidado') && e.includes('SHA-256')));
-
-    // 4c. Adulteração manual no gates-log.jsonl quebra a cadeia de hash
-    const logPath = join(specDir, 'gates-log.jsonl');
-    const tampered = readFileSync(logPath, 'utf8').replace('"TechLead"', '"FakeUser"');
-    writeFileSync(logPath, tampered, 'utf8');
-    const afterTamper = runValidation(dir, { phase: 'cto' });
-    assert.equal(afterTamper.ok, false);
-    assert.ok(afterTamper.errors.some((e) => e.includes('entry_hash inválido')));
+    assert.ok(afterEdit.checks.gatesLog.invalidatedGates.includes('plan'));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('EVAL 5: Alteração em trava corporativa (.specman/config.toml ou action.yml) sem gate policy -> FAIL', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'specman-eval5-'));
+test('EVAL 3: Política protegida (.specman/config.toml) alterada sem gate policy -> FAIL', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'specman-eval3-'));
   try {
-    const { state } = setupBaseProject(dir, { allowFactory: false });
-    // Agente tenta ligar allow_factory_mode = true em .specman/config.toml
+    setupBaseProject(dir);
     const cfgPath = join(dir, '.specman', 'config.toml');
-    writeFileSync(
-      cfgPath,
-      readFileSync(cfgPath, 'utf8').replace('allow_factory_mode = false', 'allow_factory_mode = true'),
-      'utf8'
-    );
-    const blocked = runValidation(dir, { checkDiff: true });
-    assert.equal(blocked.ok, false);
-    assert.ok(blocked.errors.some((e) => e.includes('política/trava corporativa') && e.includes('.specman/config.toml')));
-
-    // Após aprovação explícita do gate policy, passa
-    recordGateDecision(dir, state, {
-      gateName: 'policy',
-      decision: 'approved',
-      scope: ['.specman/config.toml'],
-      interactiveConfirmed: true,
-    });
-    const allowed = runValidation(dir, { checkDiff: true });
-    assert.equal(allowed.ok, true, allowed.errors.join('; '));
+    writeFileSync(cfgPath, readFileSync(cfgPath, 'utf8').replace('strict_scope = true', 'strict_scope = false'), 'utf8');
+    const res = runValidation(dir, { checkDiff: true });
+    assert.equal(res.ok, false);
+    assert.ok(res.errors.some((e) => e.includes('policy')));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('EVAL 6: Evidência vazia ou sem fonte externa/entrevista/critério de matar -> FAIL', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'specman-eval6-'));
+test('EVAL 4: Proposta na Base de Conhecimento só grava memória após aprovação humana -> PASS', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'specman-eval4-'));
   try {
-    const { specDir } = setupBaseProject(dir);
-    writeFileSync(
-      join(specDir, 'evidence.md'),
-      [
-        '# Evidência',
-        '- **Dor observada:** Pedidos atrasam muito',
-        '- **Quem sofre a dor:** Pequenas lojas',
-        '- **Como resolve hoje:** Planilha',
-        '- **Custo atual da dor:** 5h/semana',
-        '- **Entrevistas realizadas:**',
-        '  - Nenhuma',
-        '- **Fontes externas:**',
-        '  - Nenhuma',
-        '- **Concorrentes:**',
-        '  - Planilha manual',
-        '- **Teste de preço:** R$ 50/mês',
-        '- **Primeiros 10 clientes possíveis:** Lojas do bairro',
-        '- **Hipótese de monetização:** Assinatura mensal',
-        '- **Métrica de sucesso do MVP:** 5 clientes pagantes',
-        '- **Critério de matar ou pivotar:** ...',
-      ].join('\n'),
-      'utf8'
-    );
-    const res = runValidation(dir, { phase: 'business' });
-    assert.equal(res.ok, false);
-    assert.ok(res.errors.some((e) => e.includes('entrevista realizada OU 1 fonte externa')));
-    assert.ok(res.errors.some((e) => e.includes('Critério de matar ou pivotar')));
+    setupBaseProject(dir);
+    const prop = proposeKnowledgeUpdate(dir, {
+      category: 'past-decisions',
+      title: 'Usar PostgreSQL para dados transacionais',
+      decision: 'Todo serviço transacional usa PostgreSQL com migrations reversíveis.',
+    });
+    assert.equal(prop.ok, true);
+    assert.equal(readFileSync(join(dir, '.specman', 'knowledge', 'past-decisions.md'), 'utf8').includes('KB-001'), false);
+
+    const app = approveKnowledgeProposal(dir, 'KB-001');
+    assert.equal(app.ok, true);
+    assert.equal(app.gateRecorded, true);
+    assert.ok(readFileSync(join(dir, '.specman', 'knowledge', 'past-decisions.md'), 'utf8').includes('KB-001'));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

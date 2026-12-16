@@ -1,6 +1,0 @@
-interface:
-  display_name: "SpecMan Factory"
-  short_description: "Modo 2: Idealização e desenvolvimento de produtos com IA (Market → PO → CTO → Handoff → SpecMan → Release)."
-  icon_small: "./assets/icon.svg"
-policy:
-  allow_implicit_invocation: false

@@ -25,7 +25,7 @@ test('buildTraceabilityMatrix cruza REQ -> AC -> Task -> Commit -> Gate e grava 
       version: '2.5.0',
       project: 'orders-app',
       user_name: 'TechLead',
-      output_folder: '_sdd',
+      output_folder: '.specman',
       mode: 'control',
       gate_mode: 'task',
       git_strategy: 'story',
@@ -35,7 +35,7 @@ test('buildTraceabilityMatrix cruza REQ -> AC -> Task -> Commit -> Gate e grava 
     };
     writeFileSync(join(dir, '.specman', 'state.json'), JSON.stringify(state, null, 2), 'utf8');
 
-    const specDir = join(dir, '_sdd', 'specs', 'D001-pedidos');
+    const specDir = join(dir, '.specman', 'specs', 'D001-pedidos');
     mkdirSync(specDir, { recursive: true });
     writeFileSync(
       join(specDir, 'requirements.md'),

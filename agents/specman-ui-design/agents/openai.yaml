@@ -1,6 +1,0 @@
-interface:
-  display_name: "SpecMan UI Designer"
-  short_description: "Cria ou estende o Design System (tokens, componentes, responsividade) e especifica a UI para o Dev Senior."
-  icon_small: "./assets/icon.svg"
-policy:
-  allow_implicit_invocation: false

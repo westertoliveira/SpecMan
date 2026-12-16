@@ -37,14 +37,13 @@ function initRepo(dir) {
   execFileSync('git', ['commit', '-m', 'chore: init'], { cwd: dir, stdio: 'ignore' });
 }
 
-test('3 modos de primeira classe: VALID_MODES, aliases e alternância control <-> factory <-> learn', async () => {
-  assert.deepEqual(VALID_MODES, ['control', 'factory', 'learn']);
+test('2 modos de primeira classe: VALID_MODES, aliases e alternância control <-> learn', async () => {
+  assert.deepEqual(VALID_MODES, ['control', 'learn']);
   assert.equal(normalizeMode('specman'), 'control');
-  assert.equal(normalizeMode('specman-factory'), 'factory');
   assert.equal(normalizeMode('speclearn'), 'learn');
   assert.equal(normalizeMode('--learn'), 'learn');
 
-  const tmp = mkdtempSync(join(tmpdir(), 'specman-3modes-'));
+  const tmp = mkdtempSync(join(tmpdir(), 'specman-2modes-'));
   const prevCwd = process.cwd();
   try {
     initRepo(tmp);
@@ -60,14 +59,10 @@ test('3 modos de primeira classe: VALID_MODES, aliases e alternância control <-
     const valFreshLearn = runValidation(tmp);
     assert.equal(valFreshLearn.ok, true, valFreshLearn.errors.join('; '));
 
-    const toFactory = switchProjectMode(tmp, 'specman-factory');
-    assert.equal(toFactory.ok, true);
-    assert.equal(toFactory.mode, 'factory');
-    assert.equal(toFactory.learn_mode, false);
-
     const toControl = switchProjectMode(tmp, 'specman');
     assert.equal(toControl.ok, true);
     assert.equal(toControl.mode, 'control');
+    assert.equal(toControl.learn_mode, false);
 
     // Política allow_learn_mode = false bloqueia entrada no modo learn
     const cfgPath = join(tmp, '.specman', 'config.toml');
@@ -181,10 +176,11 @@ test('renderLearnLogo e animações SpecLearn exibem Mentor (Professor) + Pac-Ma
   const { default: chalk } = await import('chalk');
   const learnLogo = renderLearnLogo(chalk, { columns: 96 });
   assert.match(learnLogo, /SPEC-LEARN/);
-  assert.match(learnLogo, /8 Agentes/);
+  assert.match(learnLogo, /6 Agentes/);
   assert.match(learnLogo, /Mentor/);
   assert.match(learnLogo, /Orchestrator/);
-  assert.match(learnLogo, /QA Engineer/);
+  assert.match(learnLogo, /Planner/);
+  assert.match(learnLogo, /QA & CI/);
   assert.doesNotMatch(learnLogo, /Backend Dev/);
   assert.doesNotMatch(learnLogo, /Frontend Dev/);
   assert.doesNotMatch(learnLogo, /Market/);
@@ -221,14 +217,7 @@ test('renderLearnLogo e animações SpecLearn exibem Mentor (Professor) + Pac-Ma
   }
 });
 
-test('Binários CLI: specman --learn, specman-factory --help e speclearn --help funcionam ponta a ponta', () => {
-  const factoryHelp = execFileSync(process.execPath, [join(ROOT, 'bin', 'specman-factory.js'), '--help'], {
-    encoding: 'utf8',
-    env: { ...process.env, CI: '1' },
-  });
-  assert.match(factoryHelp, /specman-factory/);
-  assert.match(factoryHelp, /Modo 2/);
-
+test('Binários CLI: specman --learn e speclearn --help funcionam ponta a ponta', () => {
   const learnHelp = execFileSync(process.execPath, [join(ROOT, 'bin', 'speclearn.js'), '--help'], {
     encoding: 'utf8',
     env: { ...process.env, CI: '1' },

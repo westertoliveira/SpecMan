@@ -7,7 +7,7 @@
 Todos os comandos principais suportam **`--json`** (saída estruturada para CI/automação) e **`--no-anim`** (além de desativar animações automaticamente fora de TTY, em `CI` ou com `NO_COLOR`).
 
 ### `start "<demanda>"`
-Roteador inteligente de entrada: classifica o **tipo** (`bugfix`, `hotfix`, `ui_tweak`, `refactor`, `feature`), analisa **2 eixos independentes** (quantidade de fatias para o `Planner` + gatilhos de risco para `Architect`/`Security`), sugere a branch no padrão **GitFlow** (`feature/...`, `bugfix/...` em `develop`; `hotfix/...` em `main`/`master`), cria `_sdd/specs/<seq>-<id>/brief.md` (se `lite`) e registra a demanda no histórico cronológico `_sdd/HISTORY.md` (`#001`, `#002`...).
+Roteador inteligente de entrada: classifica o **tipo** (`bugfix`, `hotfix`, `ui_tweak`, `refactor`, `feature`), analisa **2 eixos independentes** (quantidade de fatias para o `Planner` + gatilhos de risco para `Architect`/`Security`), sugere a branch no padrão **GitFlow** (`feature/...`, `bugfix/...` em `develop`; `hotfix/...` em `main`/`master`), cria `.specman/specs/<seq>-<id>/brief.md` (se `lite`) e registra a demanda no histórico cronológico `.specman/HISTORY.md` (`#001`, `#002`...).
 
 > **Regra explícita:** `start` **nunca** propõe `factory` automaticamente — ele roteia apenas entre `lite` e `control`. A trilha `factory` só entra quando explicitamente invocada.
 
@@ -23,14 +23,14 @@ npx spec-man start "criar checkout PIX" --track control
 | `--learn` | Ativa o Modo Learn com Mentor (`beginner` detalhado por padrão) |
 | `--stack <stack>` | Informa a tecnologia-alvo para as lições (ex.: `quarkus`, `node-ts`, `python`) |
 | `--level <beginner\|guided\|practice>` | Define o nível de detalhe da lição (padrão: `beginner`) |
-| `--from <pasta\|repo-git>` | Aponta pasta local ou repositório Git de referência para adaptar para outra stack (gera `_sdd/references/source-analysis.md` sem alterar a origem) |
+| `--from <pasta\|repo-git>` | Aponta pasta local ou repositório Git de referência para adaptar para outra stack (gera `.specman/references/source-analysis.md` sem alterar a origem) |
 | `--yes` / `-y` | Aceita automaticamente a trilha recomendada e inicializa |
 | `--json` | Emite resultado estruturado (`seq`, `track`, `slice_scope`, `needs_planner`, `branch`, `active_agents`) |
 
 ---
 
 ### `install`
-Instala o Spec-Man no projeto atual (`.specman/`, `_sdd/constitution.md`, `_sdd/specs/`, skills `specman-*` nos harnesses escolhidos e blocos delimitados `<!-- spec-man:start/end -->` em `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` etc.). Cria backup automático em `.specman/.backups/` antes de gravar.
+Instala o Spec-Man no projeto atual (`.specman/`, `.specman/constitution.md`, `.specman/specs/`, skills `specman-*` nos harnesses escolhidos e blocos delimitados `<!-- spec-man:start/end -->` em `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` etc.). Cria backup automático em `.specman/.backups/` antes de gravar.
 
 ```bash
 npx spec-man install --dry-run
@@ -84,14 +84,14 @@ npx spec-man intro [on|off|status] [--factory|--control]
 ---
 
 ### `gate [task | autopilot]` e `gate approve|reject|waive <gate>`
-Consulta/altera o ritmo humano ou registra aprovação auditável em `_sdd/specs/<id>/gates-log.jsonl` (cadeia SHA-256 + `artifact_sha256` + `git_user`). Gates humanos (`business`, `cto`, `requirements`, `design`, `plan`, `policy`, `db_migration`) exigem terminal interativo real e confirmação digitada (`APROVAR <GATE>`). Gate `design` vincula protótipo/UI/design-system por SHA-256; gate `plan` vincula `tasks.md` + `backlog.json`; alterações posteriores invalidam o gate automaticamente.
+Consulta/altera o ritmo humano ou registra aprovação auditável em `.specman/specs/<id>/gates-log.jsonl` (cadeia SHA-256 + `artifact_sha256` + `git_user`). Gates humanos (`business`, `cto`, `requirements`, `design`, `plan`, `policy`, `db_migration`) exigem terminal interativo real e confirmação digitada (`APROVAR <GATE>`). Gate `design` vincula protótipo/UI/design-system por SHA-256; gate `plan` vincula `tasks.md` + `backlog.json`; alterações posteriores invalidam o gate automaticamente.
 
 Gates suportados: `business`, `cto`, `requirements`, `design`, `plan`, `task`, `db_migration`, `dependency_approval`, `delete_test`, `diff_budget`, `policy`, `pr_merge`, `rollback`.
 
 ---
 
 ### `learn [status | level | generate | error | hint | checkpoint | complete | review | seal | solution]`
-Opera o **Modo Learn** com o agente `specman-mentor` (somente leitura no código do aluno; escreve exclusivamente em `_sdd/learn/**`; padrão `beginner` bem detalhado sem precisar configurar perfil):
+Opera o **Modo Learn** com o agente `specman-mentor` (somente leitura no código do aluno; escreve exclusivamente em `.specman/learn/**`; padrão `beginner` bem detalhado sem precisar configurar perfil):
 
 ```bash
 npx spec-man start "<demanda>" --learn --stack node-ts --level beginner
@@ -110,12 +110,12 @@ npx spec-man learn solution [--lesson <id>]
 ---
 
 ### `validate [--phase <fase>] [--track <trilha>] [--diff] [--actor mentor] [--base <ref>] [--task <Txx>] [--strict] [--json]`
-Executa validação determinística de JSON Schemas (`state.json`, `config.toml`, `backlog.json`, `gates-log.jsonl`, `factory-run.json`), `_sdd/constitution.md`, fases (`business`, `cto`, `requirements`, `design`, `tasks`, `release`), **trilha `lite` (`brief.md`)** e enforcement real sobre o `git diff`.
+Executa validação determinística de JSON Schemas (`state.json`, `config.toml`, `backlog.json`, `gates-log.jsonl`, `factory-run.json`), `.specman/constitution.md`, fases (`business`, `cto`, `requirements`, `design`, `tasks`, `release`), **trilha `lite` (`brief.md`)** e enforcement real sobre o `git diff`.
 
 - **Auto-escalonamento determinístico (`lite → control`):** na trilha `lite`, se o diff exceder `[lite].max_files` (`5`) ou `[lite].max_diff_lines` (`250`), tocar em `[lite].critical_path_patterns` (`auth`, `payment`, `billing`, `migrations`, `design-system`, `tokens.*`), adicionar dependência ou alterar fora de `files_scope`, o `validate --diff` bloqueia e exige escalonar para `control`.
 - **Checks bloqueantes em `--phase business`:** falha quando `evidence.md` está ausente ou não separa Fatos observados de Hipóteses, preço está sem âncora ou sem plano de teste, distribuição não está declarada, métrica principal (`MET-01`) ou critério de matar/pivotar (`KILL-01`) está ausente, ou gate `business` foi aprovado sobre artefato alterado depois (SHA-256 divergente).
 - **Checks bloqueantes em `--phase cto`:** exige stack, fundação, diagrama Mermaid/ADRs e **custo e prazo de distribuição** (licença de loja, comissão, revisão, infraestrutura e suporte) antes do gate `cto`.
-- **Checks bloqueantes no modo `learn`:** falha quando lesson `beginner` omite conceito, configuração ou checkpoint; quando código comentado (`beginner`), esqueleto `TODO(learn)` (`guided`) ou `solution.md` lacrada (`practice`) está ausente; quando checkpoint é aprovado sem evidência; quando a lição fecha sem respostas de fixação em `notes.md`; ou quando `--actor mentor` detecta arquivo alterado fora de `_sdd/learn/**`.
+- **Checks bloqueantes no modo `learn`:** falha quando lesson `beginner` omite conceito, configuração ou checkpoint; quando código comentado (`beginner`), esqueleto `TODO(learn)` (`guided`) ou `solution.md` lacrada (`practice`) está ausente; quando checkpoint é aprovado sem evidência; quando a lição fecha sem respostas de fixação em `notes.md`; ou quando `--actor mentor` detecta arquivo alterado fora de `.specman/learn/**`.
 - **Checks bloqueantes no `--diff`:** arquivo fora de `files_scope`, segredos/arquivos sensíveis, migrations sem gate `db_migration`, novas dependências sem `dependency_approval`, alteração em arquivos protegidos (`.specman/config.toml`, `action.yml`, `schemas/**`, `.github/workflows/**`, `CODEOWNERS`) sem gate `policy`, diff acima do teto e testes apagados sem `delete_test`.
 
 ---
@@ -196,3 +196,33 @@ provider = "auto"                   # "auto" | "jira" | "trello" | "github" | "l
 | `/specman pr-status` | Verifica checks e comentários do PR remoto |
 | `/specman sync` | Atualiza Alma do Projeto e Steering (incluindo módulos) |
 | `/specman help` | Guia rápido dos agentes e comandos |
+
+---
+
+## Espelhamento com `openbot.run` (`specman openbot`)
+
+Mantém o repositório `SpecMan` como fonte única versionada no Git espelhando os **9 agentes**, `avatar.png` (`512×512`), playbooks e o workflow de **8 estágios do SDLC** com seu workspace local do `openbot.run`:
+
+```bash
+# Pré-visualizar sem gravar nada em disco
+npx spec-man openbot sync --dry-run
+
+# Sincronizar para ~/OpenBot (preserva model/provider em agent.json e protege edições locais via SHA-256)
+npx spec-man openbot sync [--target ~/OpenBot] [--force] [--json]
+
+# Ver status de sincronização e drift (.specman-mirror.json)
+npx spec-man openbot status [--target ~/OpenBot] [--json]
+
+# Importar ajustes feitos no OpenBot de volta para agents/ no Git
+npx spec-man openbot pull [--target ~/OpenBot] [--dry-run] [--json]
+```
+
+Seção opcional em `.specman/config.toml`:
+
+```toml
+[openbot]
+enabled = true
+root_dir = "~/OpenBot"
+sync_mode = "bidirectional"
+preserve_model_config = true
+```

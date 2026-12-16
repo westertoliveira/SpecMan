@@ -18,7 +18,7 @@ speclearn phase next                                      # evolui o mesmo proje
 No chat da IA: `/speclearn <projeto|tema|tecnologia|demanda>` ou `/specman --learn <assunto>`.
 
 ### Pedagogia Anti-Overengineering por Fases
-Em vez de empilhar 4 microsserviços, Kafka, Docker e Kubernetes antes de dominar a base, o **Mentor (Professor)** cria `_sdd/learn/roadmap.md` + `_sdd/learn/phases/phase-01/guide.md` e apresenta a **Fase 1 completa no chat**:
+Em vez de empilhar 4 microsserviços, Kafka, Docker e Kubernetes antes de dominar a base, o **Mentor (Professor)** cria `.specman/learn/roadmap.md` + `.specman/learn/phases/phase-01/guide.md` e apresenta a **Fase 1 completa no chat**:
 1. **Recorte explícito:** *O que vamos construir agora* · *Você aprenderá* · *O que fica de fora nesta fase e por quê* (ex.: *"Sem Kafka. Sem Docker. Sem Kubernetes. Primeiro o básico."*).
 2. **Pré-requisitos verificáveis:** ferramentas, versões e comandos reais (`java -version`, `mvn -version`).
 3. **Componentes passo a passo:** bootstrap (ex.: `start.spring.io`), dependências explicadas, **árvore de pastas ASCII** e **código completo e limpo de cada arquivo na ordem natural de construção** (ex.: `Entity → Repository → Service → Controller → application.properties`).
@@ -33,10 +33,10 @@ Em vez de empilhar 4 microsserviços, Kafka, Docker e Kubernetes antes de domina
 
 | Papel | Responsabilidade | Onde escreve |
 | :--- | :--- | :--- |
-| **Planner (`specman-planner`)** | Fatia as tasks normalmente, **igual ao `control`**, com `depends_on`, ordem, `files_scope` e critério de pronto (`acceptance_criteria`). **O `learn` não muda o corte.** | `_sdd/specs/<id>/tasks.md`, `backlog.json` |
-| **Mentor (`specman-mentor`)** | **Tutor didático** no estilo SpecLearn: explica do zero (analogias, porquê antes do como), "mastiga" cada passo (o que fazer, por quê, o que deve acontecer, como verificar), uma coisa de cada vez, checkpoints com parada e adaptação ao ritmo do aluno. Transforma cada task do Planner/fase em uma `lesson.md`, detalhando decisões, arquivo e configuração (código comentado em `.md` no `beginner` como material do aluno, esqueleto `TODO(learn)` no `guided`, enxuta com solução lacrada no `practice`). Nunca implementa pelo aluno. | **Somente `_sdd/learn/**` e chat** (nunca no código do aluno) |
+| **Planner (`specman-arquiteto`)** | Fatia as tasks normalmente, **igual ao `control`**, com `depends_on`, ordem, `files_scope` e critério de pronto (`acceptance_criteria`). **O `learn` não muda o corte.** | `.specman/specs/<id>/tasks.md`, `backlog.json` |
+| **Mentor (`specman-mentor`)** | **Tutor didático** no estilo SpecLearn: explica do zero (analogias, porquê antes do como), "mastiga" cada passo (o que fazer, por quê, o que deve acontecer, como verificar), uma coisa de cada vez, checkpoints com parada e adaptação ao ritmo do aluno. Transforma cada task do Planner/fase em uma `lesson.md`, detalhando decisões, arquivo e configuração (código comentado em `.md` no `beginner` como material do aluno, esqueleto `TODO(learn)` no `guided`, enxuta com solução lacrada no `practice`). Nunca implementa pelo aluno. | **Somente `.specman/learn/**` e chat** (nunca no código do aluno) |
 | **Princípios do Tutor** | Diagnóstico breve → mapa/roadmap em fases → uma fase/lesson por vez → checkpoint e **parada obrigatória** antes de avançar; em "faz por mim" ou erro, oferece dicas progressivas e transforma o erro em aula antes de dar correção pronta; nunca edita código/config/testes do aluno. | — |
-| **Humano** | Implementa o código no projeto, executa o checkpoint com evidência e responde as 3 perguntas de fixação em `notes.md`. | Código-fonte, testes e `_sdd/learn/<task>/notes.md` |
+| **Humano** | Implementa o código no projeto, executa o checkpoint com evidência e responde as 3 perguntas de fixação em `notes.md`. | Código-fonte, testes e `.specman/learn/<task>/notes.md` |
 
 ---
 
@@ -47,7 +47,7 @@ Em vez de empilhar 4 microsserviços, Kafka, Docker e Kubernetes antes de domina
 3. **Configuração explicada na primeira vez** — nenhuma dependência ou configuração aparece sem explicação.
 4. **Erro vira aula antes de correção pronta** — primeiro diagnóstico e leitura do erro, depois ajuste.
 5. **Checkpoint sem evidência não fecha lesson** — comando real executado ou evidência verificável obrigatória.
-6. **Mentor escreve só em `_sdd/learn/**`, nunca no código do aluno** — validado deterministicamente por `npx spec-man validate --diff --actor mentor`.
+6. **Mentor escreve só em `.specman/learn/**`, nunca no código do aluno** — validado deterministicamente por `npx spec-man validate --diff --actor mentor`.
 
 ---
 
@@ -64,7 +64,7 @@ O modo Learn **não exige configuração de perfil prévia** — ele já inicia 
 **Progressão por evidência com decisão humana (nunca automática):**
 - O SpecMan registra evidência por lição (conceito, nível no início, dica máxima, checkpoints com evidência, fixação e tempo).
 - Ele pode sugerir avançar quando houver evidência acumulada, mas **nunca** altera o nível sozinho — a troca sempre ocorre por comando explícito humano: `npx spec-man learn level guided` (ou `beginner` / `practice`).
-- O campo `profile` em `_sdd/learn/progress.json` (`level`, `target_stack`, `session_minutes`, `language`) é totalmente **opcional** — arquivos antigos sem `profile` continuam válidos.
+- O campo `profile` em `.specman/learn/progress.json` (`level`, `target_stack`, `session_minutes`, `language`) é totalmente **opcional** — arquivos antigos sem `profile` continuam válidos.
 
 ### As 12 Seções Obrigatórias de `lesson-beginner.md`
 1. **Objetivo**
@@ -87,9 +87,9 @@ O modo Learn **não exige configuração de perfil prévia** — ele já inicia 
 | Combinação | Uso |
 | :--- | :--- |
 | **`lite + learn`** | Uma task pequena para praticar (bugfix, ajuste, conceito isolado): `brief.md` + `lesson.md`. |
-| **`control + learn`** | Feature média/grande para aprender: Planner fatia `tasks.md`/`backlog.json` normalmente e `specman learn generate` cria uma lesson por task em `_sdd/learn/<Txx>/`. |
+| **`control + learn`** | Feature média/grande para aprender: Planner fatia `tasks.md`/`backlog.json` normalmente e `specman learn generate` cria uma lesson por task em `.specman/learn/<Txx>/`. |
 | **`factory → control --learn`** | Sequência natural para produto novo: `factory` idealiza (`evidence.md` → `PO` → `CTO` → `handoff-factory.md`) e depois `control --learn` guia você para codar o MVP que idealizou. |
-| **`factory --from <pasta\|repo> --learn --stack <alvo>`** | **Copiar e adaptar um projeto existente para outra linguagem/stack:** inspeciona a pasta local ou repositório Git (somente leitura, gerando `_sdd/references/source-analysis.md`), passa por todo o fluxo (`Market → PO → CTO → Arquiteto → Planner → Mentor`) e gera lessons detalhadas diretamente na tecnologia-alvo. |
+| **`factory --from <pasta\|repo> --learn --stack <alvo>`** | **Copiar e adaptar um projeto existente para outra linguagem/stack:** inspeciona a pasta local ou repositório Git (somente leitura, gerando `.specman/references/source-analysis.md`), passa por todo o fluxo (`Market → PO → CTO → Arquiteto → Planner → Mentor`) e gera lessons detalhadas diretamente na tecnologia-alvo. |
 
 ---
 
@@ -108,17 +108,17 @@ npx spec-man learn checkpoint --cmd "npm test"                          # aprova
 npx spec-man learn complete
 npx spec-man learn review
 npx spec-man learn solution   # revela solution.md lacrada com registro no progress.json
-npx spec-man validate --diff --actor mentor   # garante Mentor escrevendo apenas em _sdd/learn/**
+npx spec-man validate --diff --actor mentor   # garante Mentor escrevendo apenas em .specman/learn/**
 ```
 
 No chat: `/specman start "<demanda>" --learn [--level beginner|guided|practice]`, `/specman learn status|level|generate|error|hint|checkpoint|complete|review|solution`.
 
 ---
 
-## 6. Artefatos do Learn (`_sdd/learn/`)
+## 6. Artefatos do Learn (`.specman/learn/`)
 
 ```text
-_sdd/
+.specman/
 ├── specs/<seq>-<id>/
 │   ├── brief.md                                 # (lite)
 │   └── requirements.md · design.md · tasks.md · backlog.json   # (control)
@@ -136,7 +136,7 @@ _sdd/
 ```
 
 ### Ciclo de Retenção Real (Sem Gamificação)
-- **Revisão de erro antigo antes de conceito novo:** toda lesson nova busca automaticamente um erro anterior em `_sdd/learn/error-notebook.md` (registrado via `learn error` ou falha de checkpoint) e o apresenta antes do conceito novo.
+- **Revisão de erro antigo antes de conceito novo:** toda lesson nova busca automaticamente um erro anterior em `.specman/learn/error-notebook.md` (registrado via `learn error` ou falha de checkpoint) e o apresenta antes do conceito novo.
 - **Mini-desafio de variação sem roteiro após o checkpoint:** depois que o checkpoint passa com evidência, o aluno executa uma pequena variação real sem código pronto nem passo a passo e comprova com teste antes de responder a fixação.
 - **Mapa de conceitos (`concept-map.md`):** atualizado a cada geração, checkpoint e fechamento de lição (`em estudo` → `praticado` → `fixado`).
 
@@ -149,6 +149,6 @@ No modo `learn`, `validate` falha deterministicamente quando:
 - código comentado (`beginner`), esqueleto `TODO(learn)` (`guided`) ou `solution.md` lacrada SHA-256 (`practice`) está ausente conforme o nível;
 - um checkpoint está marcado como aprovado **sem evidência**;
 - a lesson foi fechada (`completed`) **sem as 3 perguntas de fixação respondidas** em `notes.md`;
-- o **Mentor alterou qualquer arquivo fora de `_sdd/learn/**`** (`validate --diff --actor mentor`).
+- o **Mentor alterou qualquer arquivo fora de `.specman/learn/**`** (`validate --diff --actor mentor`).
 
-> **Nota de transparência:** sem runtime próprio, o SpecMan não prova criptograficamente quem digitou cada linha; o enforcement garante escopo (`files_scope`), limite de escrita do Mentor (`_sdd/learn/**`), integridade da solução lacrada, evidência nos checkpoints e respostas de fixação.
+> **Nota de transparência:** sem runtime próprio, o SpecMan não prova criptograficamente quem digitou cada linha; o enforcement garante escopo (`files_scope`), limite de escrita do Mentor (`.specman/learn/**`), integridade da solução lacrada, evidência nos checkpoints e respostas de fixação.

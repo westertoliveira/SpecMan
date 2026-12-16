@@ -1,6 +1,0 @@
-interface:
-  display_name: "SpecMan Security / AppSec"
-  short_description: "Threat Model leve (STRIDE), auditoria OWASP/IDOR, isolamento multi-tenant e LGPD sob gatilho de risco."
-  icon_small: "./assets/icon.svg"
-policy:
-  allow_implicit_invocation: false

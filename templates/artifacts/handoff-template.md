@@ -18,9 +18,9 @@
 - *(Nenhuma)*
 
 ## Ponteiros rápidos no disco
-- Alma do projeto: `_sdd/context/project-soul.md`
-- Perfil do projeto: `_sdd/context/project-profile.json`
-- Artefatos: `_sdd/specs/{{DEMAND_ID}}/requirements.md`, `design.md` e `tasks.md`; registre a aprovação do plano separadamente.
-- Backlog fatiado: `_sdd/specs/{{DEMAND_ID}}/backlog.json`
-- Board atual: `_sdd/specs/{{DEMAND_ID}}/board.md`
-- Rastreabilidade: `_sdd/specs/{{DEMAND_ID}}/traceability.md`
+- Alma do projeto: `.specman/context/project-soul.md`
+- Perfil do projeto: `.specman/context/project-profile.json`
+- Artefatos: `.specman/specs/{{DEMAND_ID}}/requirements.md`, `design.md` e `tasks.md`; registre a aprovação do plano separadamente.
+- Backlog fatiado: `.specman/specs/{{DEMAND_ID}}/backlog.json`
+- Board atual: `.specman/specs/{{DEMAND_ID}}/board.md`
+- Rastreabilidade: `.specman/specs/{{DEMAND_ID}}/traceability.md`

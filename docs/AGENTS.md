@@ -58,12 +58,18 @@ flowchart TD
 ## Identidade Visual e Consultas
 
 - **Avatares PNG:** cada agente possui PNG `24×24` para chat inline (`.specman/assets/ghosts/inline/<agente>.png`) e PNG `512×512` HD (`.specman/assets/ghosts/<agente>.png`, espelhado como `avatar.png` no `openbot.run`). Em ambientes sem suporte a imagem, exibe apenas `**Papel:**` sem emojis substitutos.
-- **Aliases legados preservados em `specman status`:**
+- **Apelidos de papel aceitos em `specman status` (apenas os 10 agentes atuais):**
 
 ```bash
 npx spec-man status                   # Report completo do Architect + árvore + diff
-npx spec-man status backend           # Tasks, subtasks e diff do Backend Dev (aliases: dba, debugger, release)
-npx spec-man status designer          # Report do Designer (aliases: ux, ui)
-npx spec-man status qa                # Report do QA & CI (alias: ci)
-npx spec-man status reviewer          # Report do Reviewer & Security (alias: security)
+npx spec-man status orchestrator      # Report do Orchestrator (aliases: orchestrator, orquestrador)
+npx spec-man status architect         # Report do Architect (aliases: architect, arquiteto)
+npx spec-man status designer          # Report do Designer (alias: designer)
+npx spec-man status planner           # Report do Planner (aliases: planner, planejador)
+npx spec-man status backend           # Tasks, subtasks e diff do Backend Dev (aliases: backend, backend-dev, backend-developer)
+npx spec-man status frontend          # Report do Frontend Dev (aliases: frontend, frontend-dev, frontend-developer)
+npx spec-man status qa                # Report do QA & CI (alias: qa)
+npx spec-man status reviewer          # Report do Reviewer & Security (alias: reviewer)
+npx spec-man status ops               # Report do Ops & Release (alias: ops)
+npx spec-man status mentor            # Report do Mentor (aliases: mentor, learn)
 ```

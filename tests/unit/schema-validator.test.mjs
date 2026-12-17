@@ -49,7 +49,7 @@ test('state.schema.json reporta erro claro com caminho exato para campos inváli
   assert.ok(res.errors.some((e) => e.includes('$.engines')));
 });
 
-test('migrateState converte gate_mode legado (history/wave), renomeia sdd-* -> specman-* e adiciona schema_version', () => {
+test('migrateState converte gate_mode legado (history/wave), descarta agentes legados/desconhecidos e adiciona schema_version', () => {
   const legacy = {
     version: '1.5.0',
     project: 'legacy-app',
@@ -57,16 +57,17 @@ test('migrateState converte gate_mode legado (history/wave), renomeia sdd-* -> s
     gate_mode: 'history',
     git_strategy: 'story',
     engines: ['codex'],
-    agents: ['specman', 'sdd-arquiteto', 'sdd-qa'],
+    agents: ['specman', 'specman-qa', 'specman-market', 'specman-factory', 'agente-custom', 'specman'],
   };
   const { state, migrationsApplied } = migrateState(legacy, '2.4.0');
   assert.equal(state.schema_version, CURRENT_SCHEMA_VERSION);
   assert.equal(state.mode, 'control');
   assert.equal(state.gate_mode, 'autopilot');
   assert.equal(state.version, '2.4.0');
-  assert.deepEqual(state.agents, ['specman', 'specman-arquiteto', 'specman-qa']);
+  assert.deepEqual(state.agents, ['specman', 'specman-qa']);
   assert.ok(Array.isArray(state.merged_files));
   assert.ok(migrationsApplied.length >= 3);
+  assert.ok(migrationsApplied.some((m) => m.includes('agentes legados/desconhecidos removidos: 4')));
 
   const check = validateAgainstSchema(state, 'state');
   assert.equal(check.valid, true, check.errors.join('; '));

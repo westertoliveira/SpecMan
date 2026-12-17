@@ -6,7 +6,7 @@ disable-model-invocation: true
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "2.8.0"
+  version: "3.0.0"
   framework: spec-man
   role: designer
 ---
@@ -23,7 +23,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/d
 | **ID** | `specman-designer` |
 | **Papel** | Designer · UX & UI unificados (jornadas, Design System, tokens e protótipo) |
 | **Camada** | core · design |
-| **Atua em** | `control`, `factory`, `hotfix` (Estágio 1: Requirements & Design) |
+| **Atua em** | `control`, `hotfix` (Estágio 1: Requirements & Design) |
 | **Acionado por** | `Envolve Frontend: Sim`, `DESIGN_FEEDBACK_REQUEST`, `/specman design-system` |
 | **Pré-condições** | `requirements.md` revisado e `project-profile.json` disponíveis; `design-patterns.md` carregado |
 | **Base de Conhecimento (lê)** | `.specman/knowledge/design-patterns.md`, `past-decisions.md` |

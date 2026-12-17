@@ -2,7 +2,7 @@
 
 > **Modo de Gate:** `{{GATE_MODE}}` (`task` = pausa por tarefa | `autopilot` = só para no PR final)
 > **Legenda:** `[ ]` Pendente · `[-]` Em progresso · `[x]` Implementação concluída · `[!]` Bloqueado. QA e entrega são acompanhados separadamente.
-> **Sincronizado por Scribber:** `tasks.md` em tempo real · Trello/Jira nos checkpoints (`{{PROVIDER}}`)
+> **Sincronizado pelo Orchestrator:** `tasks.md` em tempo real · Trello/Jira nos checkpoints (`{{PROVIDER}}`)
 
 ## Progresso Geral
 - **Requisitos cobertos:** `REQ-01`, `REQ-02`

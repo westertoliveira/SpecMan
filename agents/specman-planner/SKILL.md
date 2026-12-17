@@ -6,7 +6,7 @@ disable-model-invocation: true
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "2.8.0"
+  version: "3.0.0"
   framework: spec-man
   role: planner
 ---

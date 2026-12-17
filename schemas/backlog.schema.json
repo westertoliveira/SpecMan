@@ -20,6 +20,10 @@
       "type": "array",
       "items": { "type": "string" }
     },
+    "config_files": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
     "epics": {
       "type": "array",
       "items": {
@@ -70,6 +74,10 @@
                         "items": { "type": "string" }
                       },
                       "files_scope": {
+                        "type": "array",
+                        "items": { "type": "string" }
+                      },
+                      "config_files": {
                         "type": "array",
                         "items": { "type": "string" }
                       },

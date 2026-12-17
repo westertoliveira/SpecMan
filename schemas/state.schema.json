@@ -40,11 +40,11 @@
     },
     "mode": {
       "type": "string",
-      "enum": ["control", "factory", "learn"]
+      "enum": ["control", "learn"]
     },
     "track": {
       "type": "string",
-      "enum": ["lite", "control", "factory", "learn"]
+      "enum": ["lite", "control", "learn"]
     },
     "demand_type": {
       "type": "string",

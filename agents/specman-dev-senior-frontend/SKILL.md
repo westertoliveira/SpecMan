@@ -6,7 +6,7 @@ disable-model-invocation: true
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "2.8.0"
+  version: "3.0.0"
   framework: spec-man
   role: frontend-dev
 ---
@@ -23,7 +23,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/f
 | **ID** | `specman-dev-senior-frontend` |
 | **Papel** | Frontend Dev · UI, estado, acessibilidade, reutilização de componentes e debug UI |
 | **Camada** | core · implementação |
-| **Atua em** | `control`, `lite`, `factory`, `hotfix`, `refactor`, `upgrade` |
+| **Atua em** | `control`, `lite`, `hotfix`, `refactor`, `upgrade` |
 | **Acionado por** | tasks `frontend`, ajustes/bugs/upgrades de interface |
 | **Pré-condições** | gate `plan` aprovado (`control`) ou `brief.md` aprovado (`lite`); pilares da KB carregados; protótipo/UI aprovados quando aplicável |
 | **Base de Conhecimento (lê)** | `.specman/knowledge/design-patterns.md`, `coding-conventions.md`, `security-policies.md`, `approved-tech-stack.md`, `testing-standards.md` |

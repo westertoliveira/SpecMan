@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "2.8.0"
+  version: "3.0.0"
   framework: spec-man
   role: orchestrator
 ---
@@ -61,10 +61,10 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/o
 
 ## Atividades por Etapa
 
-1. **Retomada automática:** se houver demanda ativa, siga `references/step-02-resume.md`; só use `references/step-01-onboarding.md` em demanda nova.
-2. **Fases 1–3:** acione `Architect` (Fase 1 → `Reviewer` vs KB → Fase 2 + `Designer` se UI → `Reviewer` vs KB) → `Planner` (Fase 3 → `Reviewer` vs KB → **👤 gate `plan`**).
+1. **Retomada automática e Checklist Vivo (estilo Antigravity / Kiro):** se houver demanda ativa, siga `references/step-02-resume.md`; só use `references/step-01-onboarding.md` em demanda nova. Desde a Fase 1, mantenha um checklist curto e vivo (`[ ]` pendente · `[-]` em andamento · `[x]` concluída) das fases e etapas em `board.md` (e na tool nativa de checklist/steps do harness, quando disponível), executando uma etapa/task por vez e atualizando o status a cada transição.
+2. **Fases 1–3 (`control`):** acione `Architect` quando houver decisão arquitetural/risco (`requirements.md` + `design.md` + `Designer` se UI) → `Planner` fatia em `tasks.md`/`backlog.json` → **👤 gate `plan`**. Em `lite`, use apenas `brief.md` (1 task, subtasks internas, `files_scope`), sem Architect/Planner/pedágio por fase.
 3. **Fase 4 (Ondas + Checkpoint ao fim de CADA task):** agrupe tasks sem conflito de `files_scope` respeitando `max_parallel_devs`. Ao concluir **cada task**, atualize `tasks.md` (`[x]`/`[~]`/`[ ]`), `backlog.json`, `board.md` e `.specman/HISTORY.md` (use `references/tracker-sync.md` se houver tracker externo) e exiba o checkpoint atualizado (pausando no modo `task`).
-4. **Fases 5–7:** acione `QA & CI` → rode `validate --diff` e `trace` → `Reviewer & Security` → **👤 gate `pr_merge`** → `Ops & Release` (Fase 6 → **👤 gate `deploy`** → Fase 7 monitoramento/incidentes/propostas KB via `references/ops-feedback.md`). Para `/specman help`, leia `references/help.md`.
+4. **Fases 5–7:** acione `QA & CI` → rode `validate --diff` e `trace` → `Reviewer & Security` (1 rodada consolidada no `lite`; revisão seletiva + `security-audit.md` apenas sob gatilho de risco no `control`) → **👤 gate `pr_merge`** → `Ops & Release` (Fase 6 → **👤 gate `deploy`** → Fase 7 monitoramento/incidentes/propostas KB via `references/ops-feedback.md`). Para `/specman help`, leia `references/help.md`.
 
 ## Checklists do Escopo
 

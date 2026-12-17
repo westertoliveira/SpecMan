@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url';
 import { execFileSync } from 'child_process';
 import { runValidation } from '../../lib/commands/validate.js';
 import { recordGateDecision } from '../../lib/commands/gate.js';
-import { matchesGlob, checkSecretsInDiff } from '../../lib/validator/diff-checks.js';
+import { matchesGlob, checkSecretsInDiff, checkFilesScope } from '../../lib/validator/diff-checks.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_DIR = resolve(__dirname, '..', 'fixtures');
@@ -243,4 +243,51 @@ test('Monorepo fixture: valida --base (comparação de branch de PR) e --task', 
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('Válvula legítima do files_scope permite teste do escopo, lockfile com dep aprovada e config do plano', () => {
+  const tasks = [
+    {
+      id: 'T01',
+      files_scope: ['src/orders/OrderService.ts'],
+      config_files: ['tsconfig.json'],
+    },
+  ];
+
+  // 1. Teste correspondente ao escopo + config declarada -> PASS via válvula
+  const allowed = checkFilesScope(
+    [
+      { file: 'src/orders/OrderService.ts', status: 'M' },
+      { file: 'tests/orders/OrderService.test.ts', status: 'A' },
+      { file: 'tsconfig.json', status: 'M' },
+    ],
+    { tasks }
+  );
+  assert.equal(allowed.ok, true, allowed.errors.join('; '));
+  assert.equal(allowed.valveAllowed.length, 2);
+
+  // 2. Lockfile bloqueado sem dependency_approval; liberado com approvedDeps ou gate
+  const lockBlocked = checkFilesScope(
+    [{ file: 'package-lock.json', status: 'M' }],
+    { tasks }
+  );
+  assert.equal(lockBlocked.ok, false);
+
+  const lockAllowed = checkFilesScope(
+    [{ file: 'package-lock.json', status: 'M' }],
+    { tasks, approvedDeps: ['zod'] }
+  );
+  assert.equal(lockAllowed.ok, true, lockAllowed.errors.join('; '));
+  assert.equal(lockAllowed.valveAllowed[0].reason, 'approved_dependency_lockfile');
+
+  // 3. Teste de outro módulo e config não declarada continuam bloqueados
+  const unrelatedBlocked = checkFilesScope(
+    [
+      { file: 'tests/billing/InvoiceService.test.ts', status: 'A' },
+      { file: 'vitest.config.ts', status: 'M' },
+    ],
+    { tasks }
+  );
+  assert.equal(unrelatedBlocked.ok, false);
+  assert.equal(unrelatedBlocked.outOfScope.length, 2);
 });

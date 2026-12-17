@@ -45,8 +45,8 @@ try {
   const demoOut = runCli(tmpProject, ['demo', '--fast']);
   check(demoOut.includes('FASE 1/6') && demoOut.includes('FASE 6/6') && demoOut.includes('PR #42'), 'comando demo --fast simulou todas as 6 fases até o PR');
 
-  const demoFactoryOut = runCli(tmpProject, ['demo', '--factory', '--fast']);
-  check(demoFactoryOut.includes('SPEC-FACTORY') && demoFactoryOut.includes('handoff-factory.md') && demoFactoryOut.includes('PR #43'), 'comando demo --factory --fast simulou Factory -> SpecMan até o PR');
+  const squadLearnOut = runCli(tmpProject, ['squad', '--learn', '--no-anim']);
+  check(squadLearnOut.includes('SPEC-LEARN') && squadLearnOut.includes('Mentor') && squadLearnOut.includes('Planner'), 'comando squad --learn exibiu galeria do modo Learn');
 
   // 2. install --yes com múltiplos harnesses
   const installOut = runCli(tmpProject, ['install', '--yes', '--engines=claude-code,antigravity,codex,opencode,gemini-cli']);
@@ -293,9 +293,9 @@ try {
 }
 
 // 12. Base de Conhecimento (kb), mode control <-> learn, connect, modules, start, learn
-const tmpFactoryRoot = mkdtempSync(join(tmpdir(), 'specman-kb-e2e-'));
+const tmpKbE2eRoot = mkdtempSync(join(tmpdir(), 'specman-kb-e2e-'));
 try {
-  const saasDir = join(tmpFactoryRoot, 'meu-app');
+  const saasDir = join(tmpKbE2eRoot, 'meu-app');
   mkdirSync(saasDir, { recursive: true });
   execFileSync('git', ['init', '-b', 'main'], { cwd: saasDir, stdio: 'ignore' });
   execFileSync('git', ['config', 'user.email', 'test@spec-man.dev'], { cwd: saasDir, stdio: 'ignore' });
@@ -441,7 +441,7 @@ try {
     'start --from --learn --stack adaptou projeto de referência para outra stack com fluxo completo'
   );
 } finally {
-  rmSync(tmpFactoryRoot, { recursive: true, force: true });
+  rmSync(tmpKbE2eRoot, { recursive: true, force: true });
 }
 
 console.log('\n' + '='.repeat(60));

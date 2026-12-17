@@ -1,10 +1,10 @@
-# SpecLearn — Modo 3: Aprendizado Guiado Progressivo com IA
+# SpecLearn — Modo 2: Aprendizado Guiado Progressivo com IA
 
-> *`SpecMan` (`control`) desenvolve com prova · `SpecMan Factory` (`factory`) idealiza e constrói produtos · `SpecLearn` (`learn` / `--learn`) faz você aprender construindo, fase a fase, sem overengineering.*
+> *`SpecMan` (`control`) desenvolve em 7 Fases com Base de Conhecimento e Revisão · `SpecLearn` (`learn` / `--learn`) faz você aprender construindo, fase a fase, sem overengineering.*
 
 ## 0. Entrada Direta no SpecLearn (Projeto, Tema, Tecnologia ou Demanda)
 
-Você não precisa abrir Jira, GitFlow ou `business-case` para estudar. Passe diretamente o **projeto, tema, tecnologia ou demanda** que quer aprender:
+Você não precisa abrir Jira ou GitFlow para estudar. Passe diretamente o **projeto, tema, tecnologia ou demanda** que quer aprender:
 
 ```bash
 # Via binário dedicado speclearn (ou npx spec-man --learn)
@@ -33,7 +33,7 @@ Em vez de empilhar 4 microsserviços, Kafka, Docker e Kubernetes antes de domina
 
 | Papel | Responsabilidade | Onde escreve |
 | :--- | :--- | :--- |
-| **Planner (`specman-arquiteto`)** | Fatia as tasks normalmente, **igual ao `control`**, com `depends_on`, ordem, `files_scope` e critério de pronto (`acceptance_criteria`). **O `learn` não muda o corte.** | `.specman/specs/<id>/tasks.md`, `backlog.json` |
+| **Planner (`specman-planner`)** | Fatia as tasks normalmente, **igual ao `control`**, com `depends_on`, ordem, `files_scope` e critério de pronto (`acceptance_criteria`). **O `learn` não muda o corte.** | `.specman/specs/<id>/tasks.md`, `backlog.json` |
 | **Mentor (`specman-mentor`)** | **Tutor didático** no estilo SpecLearn: explica do zero (analogias, porquê antes do como), "mastiga" cada passo (o que fazer, por quê, o que deve acontecer, como verificar), uma coisa de cada vez, checkpoints com parada e adaptação ao ritmo do aluno. Transforma cada task do Planner/fase em uma `lesson.md`, detalhando decisões, arquivo e configuração (código comentado em `.md` no `beginner` como material do aluno, esqueleto `TODO(learn)` no `guided`, enxuta com solução lacrada no `practice`). Nunca implementa pelo aluno. | **Somente `.specman/learn/**` e chat** (nunca no código do aluno) |
 | **Princípios do Tutor** | Diagnóstico breve → mapa/roadmap em fases → uma fase/lesson por vez → checkpoint e **parada obrigatória** antes de avançar; em "faz por mim" ou erro, oferece dicas progressivas e transforma o erro em aula antes de dar correção pronta; nunca edita código/config/testes do aluno. | — |
 | **Humano** | Implementa o código no projeto, executa o checkpoint com evidência e responde as 3 perguntas de fixação em `notes.md`. | Código-fonte, testes e `.specman/learn/<task>/notes.md` |
@@ -88,8 +88,7 @@ O modo Learn **não exige configuração de perfil prévia** — ele já inicia 
 | :--- | :--- |
 | **`lite + learn`** | Uma task pequena para praticar (bugfix, ajuste, conceito isolado): `brief.md` + `lesson.md`. |
 | **`control + learn`** | Feature média/grande para aprender: Planner fatia `tasks.md`/`backlog.json` normalmente e `specman learn generate` cria uma lesson por task em `.specman/learn/<Txx>/`. |
-| **`factory → control --learn`** | Sequência natural para produto novo: `factory` idealiza (`evidence.md` → `PO` → `CTO` → `handoff-factory.md`) e depois `control --learn` guia você para codar o MVP que idealizou. |
-| **`factory --from <pasta\|repo> --learn --stack <alvo>`** | **Copiar e adaptar um projeto existente para outra linguagem/stack:** inspeciona a pasta local ou repositório Git (somente leitura, gerando `.specman/references/source-analysis.md`), passa por todo o fluxo (`Market → PO → CTO → Arquiteto → Planner → Mentor`) e gera lessons detalhadas diretamente na tecnologia-alvo. |
+| **`start --from <pasta\|repo> --learn --stack <alvo>`** | **Copiar e adaptar um projeto existente para outra linguagem/stack:** inspeciona a pasta local ou repositório Git (somente leitura, gerando `.specman/references/source-analysis.md`), passa por `Architect → Planner → Mentor` e gera lessons detalhadas diretamente na tecnologia-alvo. |
 
 ---
 

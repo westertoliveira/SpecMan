@@ -89,7 +89,7 @@ test('Alterações de runtime da CLI em config.toml são permitidas, mas mudanç
   const runtimeChange = {
     file: '.specman/config.toml',
     status: 'M',
-    addedLines: ['active = "factory"', 'execution_level = "autopilot"', 'default_stack = "spring-react"'],
+    addedLines: ['active = "learn"', 'execution_level = "autopilot"', 'default_stack = "spring-react"'],
     removedLines: ['active = "control"', 'execution_level = "task"', 'default_stack = "auto"'],
   };
   assert.equal(isAllowedConfigRuntimeChange(runtimeChange), true);
@@ -98,8 +98,8 @@ test('Alterações de runtime da CLI em config.toml são permitidas, mas mudanç
   const policyChange = {
     file: '.specman/config.toml',
     status: 'M',
-    addedLines: ['allow_factory_mode = true'],
-    removedLines: ['allow_factory_mode = false'],
+    addedLines: ['allow_learn_mode = true'],
+    removedLines: ['allow_learn_mode = false'],
   };
   assert.equal(isAllowedConfigRuntimeChange(policyChange), false);
   const blocked = checkProtectedPolicyFiles([policyChange]);
@@ -110,7 +110,7 @@ test('Alterações de runtime da CLI em config.toml são permitidas, mas mudanç
     file: '.specman/config.toml',
     status: 'M',
     addedLines: [],
-    removedLines: ['allow_factory_mode = false'],
+    removedLines: ['allow_learn_mode = false'],
   };
   assert.equal(isAllowedConfigRuntimeChange(deletionOnly), false);
   assert.equal(checkProtectedPolicyFiles([deletionOnly]).ok, false);

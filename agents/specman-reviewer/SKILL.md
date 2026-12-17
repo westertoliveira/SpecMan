@@ -6,7 +6,7 @@ disable-model-invocation: true
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "2.8.0"
+  version: "3.0.0"
   framework: spec-man
   role: reviewer
 ---
@@ -23,7 +23,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/r
 | **ID** | `specman-reviewer` |
 | **Papel** | Reviewer & Security · auditoria cruzada, segurança OWASP/LGPD sob risco e preparação de PR |
 | **Camada** | core · auditoria e segurança |
-| **Atua em** | `lite`, `control`, `factory`, `hotfix`, `refactor`, `upgrade` |
+| **Atua em** | `lite`, `control`, `hotfix`, `refactor`, `upgrade` |
 | **Acionado por** | após `QA & CI` PASS + `validate --diff` + `trace` |
 | **Pré-condições** | artefato/diff disponível; todos os 7 pilares de `.specman/knowledge/` carregados |
 | **Base de Conhecimento (lê)** | **Todos os 7 pilares** de `.specman/knowledge/` (`architecture-patterns`, `security-policies`, `coding-conventions`, `approved-tech-stack`, `past-decisions`, `design-patterns`, `testing-standards`) |
@@ -43,8 +43,8 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/r
 
 ## Atividades por Etapa
 
-1. **E1 — Conferência Determinística:** confirme que `npx spec-man validate --diff` e `npx spec-man trace` passaram e que `qa-report.md` tem CI real 🟢 e 100% dos ACs validados.
-2. **E2 — Auditoria Cruzada & Security:** cruze `requirements` × `design` (+ Threat Model) × `tasks` × `diff` × `qa-report`. Sempre que houver gatilho de risco (`auth`, `payment`, `pii`, `multi_tenant`, `upload`, `public_contract`, `upgrade`), execute integralmente `references/security-audit.md` e registre achados com arquivo, linha e correção exata.
+1. **E1 — Conferência Determinística:** confirme que `npx spec-man validate --diff` e (em `control`) `npx spec-man trace` passaram e que `qa-report.md` tem CI real 🟢 e 100% dos ACs validados. Em `lite`, execute **1 rodada consolidada** no diff/PR (sem pedágio por fase).
+2. **E2 — Auditoria Cruzada & Security (Seletiva por Risco):** cruze `requirements`/`brief` × `design` × `tasks` × `diff` × `qa-report`. Execute `references/security-audit.md` **seletivamente quando houver gatilho de risco** (`auth`, `payment`, `pii`, `multi_tenant`, `upload`, `public_contract`, `db_migration`, `upgrade`) e registre achados com arquivo, linha e correção exata.
 3. **E3 — Parecer para Human Review:** salve `.specman/specs/<id>/reviews/<scope>-review.md` via `.specman/templates/review-report-template.md`, proponha título/descrição limpa de PR e devolva ao Orchestrator para o humano **aprovar, rejeitar ou pedir ajustes**.
 
 ## Checklists do Escopo

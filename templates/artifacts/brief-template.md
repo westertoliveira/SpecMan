@@ -23,12 +23,16 @@
 ## 5. `files_scope` (Escopo Permitido)
 - `<!-- caminho/do/arquivo.ext -->`
 
-## 6. Teste de Regressão / Verificação
+## 6. Subtasks (checklist interno)
+- [ ] <!-- Subtask 1 -->
+- [ ] <!-- Subtask 2 -->
+
+## 7. Teste de Regressão / Verificação
 - **Teste automatizado:** <!-- teste unitário/integração/E2E antes ou junto do fix -->
 - **Checklist UI (se envolver tela):** contraste, foco por teclado, estados `hover`/`disabled` e layout mobile.
 
-## 7. Critério de Pronto & Registro
+## 8. Critério de Pronto & Registro
 - [ ] Teste de regressão passando + CI verde
 - [ ] `npx spec-man validate --diff` aprovado dentro da trilha `lite`
-- [ ] QA e Reviewer independentes aprovaram o diff antes do PR
-- [ ] `Scribber` atualizou `.specman/HISTORY.md` (e card no Jira/Trello, se conectado)
+- [ ] QA e Reviewer (1 rodada consolidada) aprovaram o diff antes do PR
+- [ ] `Orchestrator` atualizou `.specman/HISTORY.md` (e card no Jira/Trello, se conectado)

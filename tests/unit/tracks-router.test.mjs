@@ -20,15 +20,14 @@ function initGitRepo(dir) {
   execFileSync('git', ['commit', '-m', 'chore: init'], { cwd: dir, stdio: 'ignore' });
 }
 
-test('analyzeDemandRisk classifica ui_tweak como lite e nunca propoe factory automaticamente', () => {
+test('analyzeDemandRisk classifica ui_tweak como lite e demandas amplas como control', () => {
   const ui = analyzeDemandRisk('trocar cor do botão salvar na tela de perfil');
   assert.equal(ui.demandType, 'ui_tweak');
   assert.equal(ui.recommendedTrack, 'lite');
   assert.ok(ui.riskFlags.includes('frontend'));
 
-  const saas = analyzeDemandRisk('criar SaaS MVP de assinaturas para validar mercado');
-  assert.notEqual(saas.recommendedTrack, 'factory');
-  assert.equal(saas.recommendedTrack, 'control');
+  const largeFeature = analyzeDemandRisk('criar modulo de assinaturas e cobranca recorrente');
+  assert.equal(largeFeature.recommendedTrack, 'control');
 
   const hotfixAuth = analyzeDemandRisk('corrigir erro 500 no login JWT');
   assert.equal(hotfixAuth.demandType, 'hotfix');
@@ -114,6 +113,17 @@ test('trilha lite cria brief.md, aprova diff no escopo e escalona para control e
     assert.equal(escRes.ok, false);
     assert.equal(escRes.checks.liteEscalation?.escalated, true);
     assert.ok(escRes.errors.some((e) => e.includes('Escalonamento obrigatório (lite → control)')));
+
+    // Risco declarado no state.json também dispara escalonamento lite -> control
+    const statePath = join(tmp, '.specman', 'state.json');
+    const stateObj = JSON.parse(readFileSync(statePath, 'utf8'));
+    stateObj.risk_flags = ['auth'];
+    writeFileSync(statePath, JSON.stringify(stateObj, null, 2), 'utf8');
+    writeFileSync(join(tmp, 'src', 'auth', 'login.ts'), 'export const login = () => true;\n', 'utf8');
+    const riskEscRes = runValidation(tmp, { checkDiff: true });
+    assert.equal(riskEscRes.ok, false);
+    assert.equal(riskEscRes.checks.liteEscalation?.escalated, true);
+    assert.ok(riskEscRes.checks.liteEscalation.reasons.some((r) => r.includes('risco declarado')));
   } finally {
     process.chdir(prevCwd);
     rmSync(tmp, { recursive: true, force: true });

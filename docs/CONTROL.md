@@ -11,12 +11,11 @@ npx spec-man install --dry-run
 npx spec-man install --yes --offline
 ```
 
-## 2. Trava Corporativa + `CODEOWNERS` + Branch Protection
-Em `.specman/config.toml`, bloqueie a ativação acidental do modo `factory`:
+## 2. Governança + `CODEOWNERS` + Branch Protection
+Em `.specman/config.toml`, mantenha o modo `control` ativo e proteja os pilares da Base de Conhecimento (`.specman/knowledge/`):
 ```toml
 [mode]
 active = "control"
-allow_factory_mode = false
 ```
 
 > **Importante para empresas:** a trava local em `.specman/config.toml` e o check `validate --diff` são a **primeira linha de defesa**, não a única. No repositório da empresa, proteja os arquivos de governança com **`CODEOWNERS`** e **branch protection** exigindo revisão humana e o check obrigatório da Action:

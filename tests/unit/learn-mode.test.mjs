@@ -16,7 +16,7 @@ import {
   sealSolution,
   setLearnLevel,
 } from '../../lib/commands/learn.js';
-import { animateSplash, animateSquadEntrance, renderFactoryLogo, renderLogo } from '../../lib/utils/banner.js';
+import { animateSplash, animateSquadEntrance, renderLearnLogo, renderLogo } from '../../lib/utils/banner.js';
 import { runValidation } from '../../lib/commands/validate.js';
 
 function initRepo(dir) {
@@ -538,18 +538,18 @@ test('renderLogo exibe os 9 agentes core (com Planner e Ops) sem wrap', async ()
   assert.match(out, /QA & CI/);
   assert.match(out, /Reviewer/);
   assert.match(out, /Ops & Release/);
-  assert.doesNotMatch(out, /CAMADA FACTORY/i);
   assert.doesNotMatch(out, /CAMADA SPECS/i);
 
-  const factoryOut = renderFactoryLogo(chalk, { columns: 104 });
-  assert.match(factoryOut, /Orchestrator/);
-  assert.match(factoryOut, /Architect/);
-  assert.match(factoryOut, /Planner/);
-  assert.match(factoryOut, /Reviewer/);
+  const learnOut = renderLearnLogo(chalk, { columns: 104 });
+  assert.match(learnOut, /Mentor/);
+  assert.match(learnOut, /Orchestrator/);
+  assert.match(learnOut, /Architect/);
+  assert.match(learnOut, /Planner/);
+  assert.match(learnOut, /Reviewer/);
 
-  // Simula TTY e verifica que modo normal mostra só execução e modo factory mostra todos, sem wrap
+  // Simula TTY e verifica que modo control e modo learn renderizam sem wrap
   const normalChunks = [];
-  const factoryChunks = [];
+  const learnChunks = [];
   const fakeStream = { isTTY: true, columns: 80, write: (s) => normalChunks.push(String(s)) };
   const prevCi = process.env.CI;
   const prevNoColor = process.env.NO_COLOR;
@@ -558,21 +558,20 @@ test('renderLogo exibe os 9 agentes core (com Planner e Ops) sem wrap', async ()
   try {
     await animateSplash(chalk, fakeStream);
     await animateSquadEntrance(chalk, { isTTY: true, columns: 100, write: (s) => normalChunks.push(String(s)) }, { frameMs: 1 });
-    await animateSquadEntrance(chalk, { isTTY: true, columns: 100, write: (s) => factoryChunks.push(String(s)) }, { frameMs: 1, factory: true });
+    await animateSquadEntrance(chalk, { isTTY: true, columns: 100, write: (s) => learnChunks.push(String(s)) }, { frameMs: 1, mode: 'learn' });
   } finally {
     if (prevCi !== undefined) process.env.CI = prevCi;
     if (prevNoColor !== undefined) process.env.NO_COLOR = prevNoColor;
   }
   const normalWritten = normalChunks.join('');
   assert.match(normalWritten, /Orchestrator/);
-  assert.doesNotMatch(normalWritten, /Factory/);
 
-  const factoryWritten = factoryChunks.join('');
-  assert.match(factoryWritten, /Orchestrator/);
-  assert.match(factoryWritten, /Planner/);
-  assert.match(factoryWritten, /Reviewer/);
+  const learnWritten = learnChunks.join('');
+  assert.match(learnWritten, /Mentor/);
+  assert.match(learnWritten, /Planner/);
+  assert.match(learnWritten, /Reviewer/);
 
-  for (const written of [normalWritten, factoryWritten]) {
+  for (const written of [normalWritten, learnWritten]) {
     const lines = written.split('\n').map((l) => l.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '').replace(/\r/g, ''));
     for (const line of lines) {
       assert.ok(line.length <= 100, `Linha da animação excedeu 100 cols (${line.length}): "${line}"`);

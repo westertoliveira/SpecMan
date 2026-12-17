@@ -1,6 +1,6 @@
 # Release Report — {{DEMAND_ID}}: {{TITLE}}
 
-> **Modo:** SpecFactory | **Alvo de Deploy:** {{DEPLOY_TARGET}} | **Data:** {{DATE}}
+> **Modo:** SpecMan (`control`) | **Alvo de Deploy:** {{DEPLOY_TARGET}} | **Data:** {{DATE}}
 
 ## 1. Artefatos Operacionais Gerados
 - [ ] `Dockerfile` (multi-stage) / `docker-compose.yml`

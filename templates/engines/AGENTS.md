@@ -3,10 +3,10 @@
 
 > Fluxo multiagente guiado por especificações (`requirements → design → tasks` + `subtasks`).
 
-## Comandos no chat (3 Modos)
-- `/specman` — **Modo 1 (SpecMan):** iniciar demanda ou retomar desenvolvimento guiado por specs (`lite` / `control`)
-- `/speclearn <assunto>` (ou `/specman --learn <assunto>`) — **Modo 3 (SpecLearn):** aprendizado guiado progressivo por fases (projeto, tema, tecnologia ou demanda)
-- `/specman mode control|learn` — alterna entre os 3 modos a qualquer momento
+## Comandos no chat (`lite` | `control` + `learn`)
+- `/specman` — **SpecMan (`lite` / `control`):** iniciar demanda ou retomar desenvolvimento guiado por specs em código existente
+- `/speclearn <assunto>` (ou `/specman --learn <assunto>`) — **SpecLearn (`learn`):** aprendizado guiado progressivo por fases (projeto, tema, tecnologia ou demanda)
+- `/specman mode control|learn` — alterna entre `control` e `learn` a qualquer momento
 - `/specman gate task` — padrão: pausa após cada Task (com resumo `✅`, diff recolhível e opção `DESFAZER`)
 - `/specman gate autopilot` — contínuo: executa ondas, CI, QA e Review até precisar de autorização para publicar
 - `/specman investigate <fluxo>` — reverse-engineering em modo somente leitura
@@ -14,7 +14,7 @@
 - `/specman upgrade <stack>` — planeja e executa upgrade de stack/tecnologia com breaking changes e rollback
 - `/specman pr-status` — verifica checks do CI remoto e comentários de review no PR
 - `/specman sync` — atualiza Alma e Steering (`product`, `tech`, `structure` e módulos)
-- `/specman help` — explica os 9 agentes, os 8 estágios do SDLC e os 3 modos em linguagem simples
+- `/specman help` — explica os 10 agentes, as 7 fases do SDLC e os modos (`lite`, `control`, `learn`) em linguagem simples
 
 ## Comportamento ao ativar
 Quando o usuário digitar `/specman`, `/speclearn` ou `/specman --learn`:

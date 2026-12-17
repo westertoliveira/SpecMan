@@ -1,4 +1,4 @@
-# Adaptadores do Scribber (Jira, Trello, GitHub, Linear e Board Local)
+# Adaptadores de Tracker (Jira, Trello, GitHub, Linear e Board Local)
 
 ## Mapeamento de Hierarquia
 
@@ -15,9 +15,9 @@
 | :--- | :--- | :--- |
 | `backlog` | **Backlog** | Planejado pelo **Planner** |
 | `specification` | **Especificação** *(desenhado pelo Arquiteto)* | Spec criada/aprovada pelo **Architect** |
-| `in_progress` | **Em Progresso** | Agentes (**UX Design/UI Design/DB Specialist/Backend Dev / Frontend Dev**) trabalhando |
+| `in_progress` | **Em Progresso** | Agentes (**Designer / Backend Dev / Frontend Dev**) trabalhando |
 | `ready_for_test` | **Pronto para Testes** | Dev concluiu a tarefa e gerou resumo |
-| `in_qa` | **QA** | **QA Engineer** validando + **CI / Pipeline (CI/Jenkins)** |
+| `in_qa` | **QA** | **QA & CI** validando testes, ACs e pipeline |
 | `in_review` | **Review** | **Reviewer (Reviewer Senior)** auditando |
 | `pr_open` | **PR Aberto** | Pull Request criado no GitHub aguardando merge |
 | `done` | **Concluído** | Merge aprovado e entregue |

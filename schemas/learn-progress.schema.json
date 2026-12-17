@@ -8,7 +8,7 @@
     "demand_id": { "type": "string", "minLength": 1 },
     "session_mode": {
       "type": "string",
-      "enum": ["standalone", "control", "factory"]
+      "enum": ["standalone", "lite", "control"]
     },
     "input_kind": {
       "type": "string",

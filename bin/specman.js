@@ -7,14 +7,11 @@ import chalk from 'chalk';
 import {
   clearTerminalForLogo,
   renderArcadeHeader,
-  renderFactoryHeader,
   renderLearnHeader,
   renderLogo,
-  renderFactoryLogo,
   renderLearnLogo,
   animateSplash,
   animateSquadEntrance,
-  animateFactorySplash,
   animateLearnSplash,
 } from '../lib/utils/banner.js';
 import { detectResumableDemand } from '../lib/commands/resume.js';
@@ -50,26 +47,20 @@ const commands = {
   demo:         () => import('../lib/commands/demo.js'),
   squad:        async () => ({
     default: async (cmdArgs = []) => {
-      const isFactory = cmdArgs.includes('--factory');
       const isLearn = cmdArgs.includes('--learn');
-      const targetMode = isLearn ? 'learn' : (isFactory ? 'factory' : 'control');
+      const targetMode = isLearn ? 'learn' : 'control';
       const noAnim = cmdArgs.includes('--no-anim');
       clearTerminalForLogo();
       const canAnimate = !noAnim && process.stdout.isTTY && !process.env.CI && !process.env.NO_COLOR;
       if (canAnimate) {
-        const header = targetMode === 'learn'
-          ? renderLearnHeader(chalk)
-          : (targetMode === 'factory' ? renderFactoryHeader(chalk) : renderArcadeHeader(chalk));
+        const header = targetMode === 'learn' ? renderLearnHeader(chalk) : renderArcadeHeader(chalk);
         console.log(header);
         console.log('');
         if (targetMode === 'learn') await animateLearnSplash(chalk);
-        else if (targetMode === 'factory') await animateFactorySplash(chalk);
         else await animateSplash(chalk);
         await animateSquadEntrance(chalk, process.stdout, { mode: targetMode });
       } else {
-        const logo = targetMode === 'learn'
-          ? renderLearnLogo(chalk)
-          : (targetMode === 'factory' ? renderFactoryLogo(chalk) : renderLogo(chalk));
+        const logo = targetMode === 'learn' ? renderLearnLogo(chalk) : renderLogo(chalk);
         console.log(logo);
       }
       console.log('');
@@ -91,9 +82,7 @@ if (!command || command === '--help' || command === '-h') {
   const showIntro = !noAnim && shouldShowIntro(cwd);
 
   clearTerminalForLogo();
-  const activeLogo = activeMode === 'learn'
-    ? renderLearnLogo(chalk)
-    : (activeMode === 'factory' ? renderFactoryLogo(chalk) : renderLogo(chalk));
+  const activeLogo = activeMode === 'learn' ? renderLearnLogo(chalk) : renderLogo(chalk);
   console.log(activeLogo + `
 
   spec-man v${pkg.version}  ·  10 Agentes · 7 Fases SDLC · 3 Mecanismos (KB + Revisão + Escalonamento Humano)
@@ -116,26 +105,25 @@ if (!command || command === '--help' || command === '-h') {
     modules [--json]              Lista módulos escavados progressivamente (.specman/steering/modules/) e alertas de atualização
     trace [--strict] [--json]     Gera matriz auditável REQ → AC → Task → Commit → Gate (traceability.json/.md)
     hooks [install|uninstall|status] Instala/remove git hook pre-push local rodando validate --diff
-    intro [on|off|status] [--control|--factory|--learn] Exibe a intro animada ou ativa/desativa ao iniciar
+    intro [on|off|status] [--control|--learn] Exibe a intro animada ou ativa/desativa ao iniciar
     status [agente] [--json]      Mostra progresso (tasks/subtasks), retomada ou report de um agente
     <agente> status               Atalho: report direto do agente (ex: specman arquiteto status)
     gate [modo] [--json]          Altera gate (task|autopilot) ou registra aprovação (gate approve <gate>)
-    validate [opções]             Valida schemas, fases (business|cto|requirements|design|tasks|release) e --diff
+    validate [opções]             Valida schemas, fases (requirements|design|tasks|release) e --diff
     doctor [--json]               Verifica saúde da instalação, schemas, modo, módulos, harnesses, Git e conectores
     mcp [list|add]                Conecta MCPs (Jira, Trello, Figma, Stitch, IntelliJ, Playwright...)
     openbot [sync|pull|status]    Espelha os 10 agentes, pilares KB e workflow de 7 fases entre SpecMan e openbot.run
     superboard [setup|push|pull|status]  Integra backlog.json ao GitHub Project Kanban do EricTechPro/super-board
-    update [--dry-run] [--clean]  Atualiza agentes, migra sdd-* e aposentados → 9 agentes preservando customizações
+    update [--dry-run] [--clean]  Atualiza agentes, migra sdd-* e aposentados → 10 agentes preservando customizações
     add-engine                    Adiciona suporte a mais harnesses (Claude, Codex, Gemini, etc.)
-    squad [--factory|--learn]     Exibe a splashscreen animada e a galeria neon (SpecMan, SpecFactory ou SpecLearn)
-    demo [--factory] [--fast]     Simula uma demanda (Control ou Factory → SpecMan → PR)
+    squad [--learn]               Exibe a splashscreen animada e a galeria neon (SpecMan ou SpecLearn)
+    demo [--fast]                 Simula uma demanda completa pelas 7 Fases → PR
     uninstall [--dry-run] [--json] Remove o spec-man preservando conteúdo pré-existente e customizações
 
   Comandos principais no chat da IA (após instalar):
     /specman                        Modo 1 (SpecMan): retoma demanda ou inicia desenvolvimento guiado por specs
-    /specman-factory <ideia>        Modo 2 (SpecMan Factory): Market → PO → CTO → Engenharia → Release
-    /speclearn <assunto>            Modo 3 (SpecLearn / /specman --learn): aprendizado guiado progressivo por fases
-    /specman mode control|factory|learn  Alterna entre os 3 modos a qualquer momento
+    /speclearn <assunto>            Modo 2 (SpecLearn / /specman --learn): aprendizado guiado progressivo por fases
+    /specman mode control|learn     Alterna entre os 2 modos a qualquer momento
     /specman connect <provider>     Conecta Jira/Trello/Linear/GitHub ao fechar o plano
     /specman status [agente]        Mostra em que pé está, o que foi feito e o que falta
     /specman gate task|autopilot    Alterna ritmo dos gates humanos
@@ -151,13 +139,12 @@ if (!command || command === '--help' || command === '-h') {
     const d = resumable.demand;
     console.log(chalk.hex('#facc15').bold(`  ▶ Sessão/demanda em andamento detectada: ${d.id} (modo: ${d.mode} · estágio: ${d.stage})`));
     console.log(chalk.gray(`    Próxima ação: ${d.nextAction}`));
-    const resumeHint = d.mode === 'learn' ? '/speclearn' : (d.mode === 'factory' ? '/specman-factory' : '/specman');
+    const resumeHint = d.mode === 'learn' ? '/speclearn' : '/specman';
     console.log(chalk.gray(`    Rode "npx spec-man resume" ou abra "${resumeHint}" no chat para continuar automaticamente.\n`));
   }
 
   if (showIntro) {
     if (activeMode === 'learn') await animateLearnSplash(chalk);
-    else if (activeMode === 'factory') await animateFactorySplash(chalk);
     else await animateSplash(chalk);
   }
   process.exit(0);

@@ -1,6 +1,20 @@
 # Changelog
 
-## [Unreleased]
+## [3.0.0] — 2026-12-16 (Separação SpecMan × SpecFactory, 10 Agentes & Proporcionalidade)
+
+### Breaking Changes (Remoção do modo `factory`)
+- **Separação SpecMan × SpecFactory (`docs/DECISION-SPECFACTORY-SEPARATION.md`):** o SpecMan passa a focar exclusivamente em fluxo de desenvolvimento para código existente (`lite`, `control` e `learn`). Todo o fluxo `factory` / `business` / `cto` foi removido (ganhará repositório próprio posteriormente como **SpecFactory**).
+- **Remoções na CLI, schemas e templates:** removidos modo `factory`, gates `business` e `cto`, `allow_factory_mode`, `schemas/evidence.schema.json`, referências a `business-case.md`, `cto-blueprint.md`, `handoff-factory.md`, agentes `market`/`po`/`cto` e caminhos legados `_sdd/`.
+
+### Adicionado / Atualizado
+- **10 Agentes, 7 Fases SDLC e 3 Mecanismos Transversais:** arquitetura unificada em 9 agentes Core (`Orchestrator`, `Architect`, `Designer`, `Planner`, `Backend Dev`, `Frontend Dev`, `QA & CI`, `Reviewer & Security`, `Ops & Release`) + 1 `Mentor` (`SpecLearn`), com Base de Conhecimento viva em `.specman/knowledge/` (7 pilares), revisão independente contra a KB e escalonamento humano por ciclo, ambiguidade ou risco.
+- **Proporcionalidade (`lite` formal + gates por gatilho + válvula do `files_scope`):**
+  - `lite`: `brief.md` único com subtasks internas, 1 rodada consolidada de QA/Reviewer e auto-escalonamento determinístico `lite → control` no `validate --diff` (> 5 arquivos, > 250 linhas, caminho crítico/compartilhado, migration, nova dependência ou risco declarado em `state.json`).
+  - **Válvula legítima no `validate --diff` (`checkFilesScope`):** permite teste correspondente ao próprio `files_scope`, lockfile de dependência aprovada (`approved_dependencies` / gate `dependency_approval`) e arquivos de configuração declarados em `config_files` do plano.
+- **Espelhamento `openbot.run` & integração `super-board`:** `specman openbot sync|pull|status` e `specman superboard setup|push|pull|status`, mantendo `state.json` como fonte única de status.
+- **CI alinhado:** matriz declarada em `ubuntu-latest` e `macos-latest` com Node `>=22.0.0`.
+
+## [Unreleased] *(Histórico pré-separação — v2.x)*
 ### Adicionado / Atualizado (Factory com Pensamento de Negócio)
 - **Documentação e papéis do SpecFactory (`docs/FACTORY.md`, `README.md`, `docs/CLI_REFERENCE.md`):** formalizada a tese de negócio antes do código (7 perguntas obrigatórias, humano decide modelo de negócio, fábrica 100% autônoma não é objetivo), separação de responsabilidades (`Market → evidence.md`, `Product Owner → business-case.md`, `CTO → cto-blueprint.md`, `Humano → gates business/cto`), validação assistida antes de código novo e handoff rastreável (`BIZ-01`, `MET-01`, `PRC-01`, `EVT-01`, `KILL-01`).
 - **Templates atualizados (`evidence-template.md`, `business-case-template.md`, `cto-blueprint-template.md`, `handoff-factory-template.md`):** separação obrigatória de *Fatos observados*, *Hipóteses* e *Lacunas* em `evidence.md`; oferta/escada de preço ancorada no gasto atual, sazonalidade, distribuição, conta simples e kill/pivot em `business-case.md`; custo e prazo de distribuição obrigatórios em `cto-blueprint.md`.

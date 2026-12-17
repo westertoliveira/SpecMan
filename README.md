@@ -22,8 +22,8 @@
 
 *Squad multiagente guiado por especificações em **10 agentes** (9 Core + 1 Mentor), **7 Fases oficiais** (`Requirements & Analysis → Design & Architecture → Planning & Decomposition → Implementation & Build → Test & Verification → Deployment & Release → Operations & Maintenance`) e **3 Mecanismos Transversais** (**Base de Conhecimento viva** em `.specman/knowledge/`, **Revisão de todo artefato contra a KB** com limite de tentativas e **Escalonamento/Aprovação Humana** por falha, ambiguidade ou risco) — tudo centralizado em `.specman/` com espelhamento bidirecional para `openbot.run` e integração nativa com `EricTechPro/super-board`.*
 
-[![Version](https://img.shields.io/badge/version-2.8.0-00b4d8?style=flat-square)](package.json)
-[![Node](https://img.shields.io/badge/node-%3E%3D18.20.2-22c55e?style=flat-square)](package.json)
+[![Version](https://img.shields.io/badge/version-3.0.0-00b4d8?style=flat-square)](package.json)
+[![Node](https://img.shields.io/badge/node-%3E%3D22.0.0-22c55e?style=flat-square)](package.json)
 [![Agents](https://img.shields.io/badge/squad-10%20agentes%20(9%20core%20%2B%201%20mentor)-a855f7?style=flat-square)](#o-squad-10-agentes)
 [![Harnesses](https://img.shields.io/badge/harnesses-14%20suportados-f59e0b?style=flat-square)](#harnesses-suportados)
 [![License](https://img.shields.io/badge/license-MIT-38bdf8?style=flat-square)](LICENSE)
@@ -38,8 +38,9 @@
 
 Pedir código direto no chat funciona para scripts pequenos, mas em projetos reais vira retrabalho, diffs gigantes e perda de contexto. O **Spec-Man** organiza tudo em **2 modos claros** (alternáveis com `specman mode control|learn`) e **3 mecanismos transversais de governança**:
 
-- **Modo 1 — `SpecMan` (`control` · `specman` · `/specman`):** **fluxo de engenharia guiado por especificações em 7 Fases.** Cobre desde projeto novo, feature grande, ajuste pontual (`lite`), correção de bugs, refactor, reverse-engineering (`investigate`) até upgrade de stack (`upgrade`). Todos os artefatos são revisados contra a Base de Conhecimento antes de avançar, com `validate --diff` bloqueando alterações fora de `files_scope`, segredos, migrations sem gate, alterações diretas na KB sem aprovação e testes apagados.
-- **Modo 2 — `SpecLearn` (`learn` / `--learn` · `speclearn` · `/speclearn`):** **fluxo de aprendizado guiado com IA.** Passe um **projeto, caso de uso, tema, tecnologia ou aplicação** (ex.: `speclearn "microsserviços com Spring Boot" --stack java-spring` ou `specman start --from ./projeto-ref --learn`) e o **Mentor (Professor)** ensina de forma didática, detalhada, simples e ilustrativa em um **Roadmap Progressivo por Fases**, escrevendo **somente no chat e em `.specman/learn/**`** (nunca no código do aluno).
+- **Modo 1 — `SpecMan` (`lite` | `control` · `specman` · `/specman`):** **fluxo de desenvolvimento guiado por especificações para código já existente.** Cobre correções pontuais e ajustes locais (`lite`), features médias e grandes nas 7 Fases (`control`), bugfix, refactor, reverse-engineering (`investigate`) e upgrade de stack (`upgrade`). Todos os artefatos são revisados contra a Base de Conhecimento, com `validate --diff` bloqueando alterações fora de `files_scope`, segredos, migrations sem gate, alterações diretas na KB sem aprovação e testes apagados.
+- **Modo 2 — `SpecLearn` (`learn` / `--learn` · `speclearn` · `/speclearn`):** **fluxo de aprendizado guiado com IA** (combinável com `lite` e `control`). Passe um **projeto, caso de uso, tema, tecnologia ou aplicação** (ex.: `speclearn "microsserviços com Spring Boot" --stack java-spring` ou `specman start --from ./projeto-ref --learn`) e o **Mentor (Professor)** ensina de forma didática, detalhada, simples e ilustrativa em um **Roadmap Progressivo por Fases**, escrevendo **somente no chat e em `.specman/learn/**`** (nunca no código do aluno).
+- **Regra de bolso:** **código existente, feature e correção, SpecMan. Produto novo e negócio, SpecFactory** (repositório separado — veja [decisão de separação](docs/DECISION-SPECFACTORY-SEPARATION.md)).
 - **Tudo unificado em `.specman/`:** specs, steering, Base de Conhecimento (`.specman/knowledge/`), operações (`.specman/ops/`), aprendizado (`.specman/learn/`), avatares PNG (`24×24` inline e `512×512` HD) e estado ficam em um único diretório.
 - **Retomada automática e zero lock-in:** sempre que `/specman` inicia, detecta demandas em andamento no `state.json` e no disco para continuar automaticamente. Funciona 100% local/offline e sem telemetria em 14 harnesses.
 
@@ -47,7 +48,7 @@ Pedir código direto no chat funciona para scripts pequenos, mas em projetos rea
 
 ## Instalação Rápida
 
-Na raiz de qualquer projeto (novo ou existente):
+Canal oficial de distribuição: **GitHub** (`npx github:westertoliveira/SpecMan`). Na raiz de qualquer projeto (novo ou existente):
 
 ```bash
 # Instalação completa em 1 comando: SpecMan + espelho OpenBot + integração Super-Board
@@ -240,7 +241,8 @@ No GitHub Actions, adicione a action oficial do repositório (`action.yml`) para
 | `specman install [--full] [--with-openbot] [--with-superboard] [--yes] [--dry-run]` | Instala SpecMan (e opcionalmente OpenBot + Super-Board) em projeto novo ou existente |
 | `specman update [--yes]` | Atualiza skills, templates e migra agentes legados preservando customizações |
 | `specman mode [control\|learn]` | Consulta ou alterna entre Modo Control e Modo Learn |
-| `specman start <demanda> [--from <origem>] [--learn]` | Inicia uma nova demanda ou adaptação de projeto |
+| `specman start <demanda> [--from <origem>] [--learn]` | Inicia uma nova demanda (`lite`/`control`) ou adaptação de projeto |
+| `specman learn [status\|level\|generate\|hint\|checkpoint\|complete\|error\|solution]` | Gerencia sessões, níveis (`beginner`/`guided`/`practice`), dicas e checkpoints do modo Learn |
 | `specman kb status\|init\|propose\|approve\|reject` | Gerencia os 7 pilares e propostas da Base de Conhecimento (aprovação exige TTY humano) |
 | `specman gate list\|approve\|reject\|revoke` | Gerencia aprovações humanas (`requirements`, `design`, `plan`, `policy`, `db_migration`, `risk_approval`, `kb_update`, `pr_merge`, `deploy`, `rollback`) |
 | `specman validate [--phase <fase>] [--diff]` | Valida artefatos, escopo de diff, segredos, migrations e proteção da KB |

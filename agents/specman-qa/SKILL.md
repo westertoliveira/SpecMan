@@ -6,7 +6,7 @@ disable-model-invocation: true
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "2.8.0"
+  version: "3.0.0"
   framework: spec-man
   role: qa
 ---
@@ -23,7 +23,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/q
 | **ID** | `specman-qa` |
 | **Papel** | QA & CI · esteira CI real (lint/typecheck/build/testes), validação de ACs, bordas e smoke tests |
 | **Camada** | core · qualidade e verificação |
-| **Atua em** | `lite`, `control`, `factory`, `hotfix`, `refactor`, `upgrade` |
+| **Atua em** | `lite`, `control`, `hotfix`, `refactor`, `upgrade` |
 | **Acionado por** | após Build de task/onda, baseline de refactor/upgrade, reteste pós-fix, smoke test de deploy |
 | **Pré-condições** | plano/brief aprovado, diff disponível, `testing-standards.md` carregado, comandos reais em `.specman/steering/tech.md` |
 | **Base de Conhecimento (lê)** | `.specman/knowledge/testing-standards.md` |

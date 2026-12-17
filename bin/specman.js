@@ -114,7 +114,7 @@ if (!command || command === '--help' || command === '-h') {
     mcp [list|add]                Conecta MCPs (Jira, Trello, Figma, Stitch, IntelliJ, Playwright...)
     openbot [sync|pull|status]    Espelha os 10 agentes, pilares KB e workflow de 7 fases entre SpecMan e openbot.run
     superboard [setup|push|pull|status]  Integra backlog.json ao GitHub Project Kanban do EricTechPro/super-board
-    update [--dry-run] [--clean]  Atualiza agentes, migra sdd-* e aposentados → 10 agentes preservando customizações
+    update [--dry-run] [--clean]  Atualiza agentes e templates preservando customizações
     add-engine                    Adiciona suporte a mais harnesses (Claude, Codex, Gemini, etc.)
     squad [--learn]               Exibe a splashscreen animada e a galeria neon (SpecMan ou SpecLearn)
     demo [--fast]                 Simula uma demanda completa pelas 7 Fases → PR

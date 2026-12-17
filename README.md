@@ -75,7 +75,7 @@ npx github:westertoliveira/SpecMan squad --learn  # Splash do SpecLearn (Mentor 
 npx github:westertoliveira/SpecMan demo           # Simulação completa das 7 Fases → PR & Release
 ```
 
-> Atualizando de uma versão anterior? Rode `npx github:westertoliveira/SpecMan update --yes` — o migrador renomeia automaticamente agentes legados (`sdd-*` e perfis aposentados) para os 10 agentes atuais preservando customizações e salvando backup em `.specman/.backups/`.
+> Atualizando de uma versão anterior? Rode `npx github:westertoliveira/SpecMan update --yes` — o comando atualiza agentes/templates preservando customizações e salva backup em `.specman/.backups/`. A partir da v4.0.0 não há migração automática de agentes legados de versões anteriores; se você vem de uma instalação antiga, reinstale os 10 agentes atuais.
 
 ---
 
@@ -239,7 +239,7 @@ No GitHub Actions, adicione a action oficial do repositório (`action.yml`) para
 | Comando | Descrição |
 | :--- | :--- |
 | `specman install [--full] [--with-openbot] [--with-superboard] [--yes] [--dry-run]` | Instala SpecMan (e opcionalmente OpenBot + Super-Board) em projeto novo ou existente |
-| `specman update [--yes]` | Atualiza skills, templates e migra agentes legados preservando customizações |
+| `specman update [--yes]` | Atualiza skills e templates preservando customizações |
 | `specman mode [control\|learn]` | Consulta ou alterna entre Modo Control e Modo Learn |
 | `specman start <demanda> [--from <origem>] [--learn]` | Inicia uma nova demanda (`lite`/`control`) ou adaptação de projeto |
 | `specman learn [status\|level\|generate\|hint\|checkpoint\|complete\|error\|solution]` | Gerencia sessões, níveis (`beginner`/`guided`/`practice`), dicas e checkpoints do modo Learn |

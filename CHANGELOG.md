@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.0.0] — 2026-12-17 (Remoção da migração de agentes legados)
+
+### Breaking Changes
+- **Migração automática de agentes legados removida:** `install` e `update` não renomeiam mais pastas/ids antigos (prefixo `sdd-*` e perfis aposentados da v2) preservando customizações. Projetos vindos de instalações antigas devem reinstalar os 10 agentes atuais.
+- **`lib/installer/agent-migrations.js` removido:** mapas `LEGACY_AGENT_ID_MAP`/`RETIRED_AGENT_ID_MAP` e funções `migrateLegacyAgentIds`/`migrateLegacyAgentSkills` deixam de existir.
+- **`state.json` (`migrateState`):** a lista `agents` mantém apenas ids do registro atual (os 10 agentes), deduplicados; ids legados/desconhecidos são descartados com registro em `migrationsApplied` (sem renomear).
+- **`status`:** `AGENT_ALIASES` cobre apenas apelidos dos 10 agentes atuais (e `learn`); aliases de ids antigos foram removidos.
+- **CLI e README:** ajuda do `update` e documentação deixam de anunciar migração de agentes legados.
+
+### Testes
+- Removido `tests/unit/agent-migration.test.mjs`; `tests/unit/schema-validator.test.mjs` passa a verificar o descarte de agentes legados/desconhecidos. `npm test` completo verde.
+
 ## [3.0.0] — 2026-12-16 (Separação SpecMan × SpecFactory, 10 Agentes & Proporcionalidade)
 
 ### Breaking Changes (Remoção do modo `factory`)

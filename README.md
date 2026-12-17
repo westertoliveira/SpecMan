@@ -48,34 +48,34 @@ Pedir código direto no chat funciona para scripts pequenos, mas em projetos rea
 
 ## Instalação Rápida
 
-Canal oficial de distribuição: **GitHub** (`npx github:westertoliveira/SpecMan`). Na raiz de qualquer projeto (novo ou existente):
+Canal oficial de distribuição: **npm** (`npx spec-man`). Alternativa via GitHub: `npx github:westertoliveira/SpecMan`. Na raiz de qualquer projeto (novo ou existente):
 
 ```bash
 # Instalação completa em 1 comando: SpecMan + espelho OpenBot + integração Super-Board
-npx github:westertoliveira/SpecMan install --full --yes
+npx spec-man install --full --yes
 
 # Wizard interativo (detecta harnesses, exibe splashscreen neon e pergunta se deseja OpenBot/Super-Board)
-npx github:westertoliveira/SpecMan install
+npx spec-man install
 
 # Simular antes de escrever qualquer arquivo (ideal para repositórios corporativos)
-npx github:westertoliveira/SpecMan install --dry-run
+npx spec-man install --dry-run
 
 # Instalação enxuta apenas do SpecMan (offline, cria backup automático para rollback)
-npx github:westertoliveira/SpecMan install --yes --offline
+npx spec-man install --yes --offline
 
 # Combinações seletivas
-npx github:westertoliveira/SpecMan install --with-openbot --with-superboard --yes
+npx spec-man install --with-openbot --with-superboard --yes
 ```
 
 Quer testar as splashscreens neon e uma simulação antes de instalar?
 
 ```bash
-npx github:westertoliveira/SpecMan squad          # Galeria neon animada dos 9 agentes Core
-npx github:westertoliveira/SpecMan squad --learn  # Splash do SpecLearn (Mentor Professor)
-npx github:westertoliveira/SpecMan demo           # Simulação completa das 7 Fases → PR & Release
+npx spec-man squad          # Galeria neon animada dos 9 agentes Core
+npx spec-man squad --learn  # Splash do SpecLearn (Mentor Professor)
+npx spec-man demo           # Simulação completa das 7 Fases → PR & Release
 ```
 
-> Atualizando de uma versão anterior? Rode `npx github:westertoliveira/SpecMan update --yes` — o comando atualiza agentes/templates preservando customizações e salva backup em `.specman/.backups/`. A partir da v4.0.0 não há migração automática de agentes legados de versões anteriores; se você vem de uma instalação antiga, reinstale os 10 agentes atuais.
+> Atualizando de uma versão anterior? Rode `npx spec-man update --yes` — o comando atualiza agentes/templates preservando customizações e salva backup em `.specman/.backups/`. A partir da v4.0.0 não há migração automática de agentes legados de versões anteriores; se você vem de uma instalação antiga, reinstale os 10 agentes atuais.
 
 ---
 

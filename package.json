@@ -41,7 +41,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/westertoliveira/SpecMan.git"
+    "url": "git+https://github.com/westertoliveira/SpecMan.git"
   },
   "homepage": "https://github.com/westertoliveira/SpecMan#readme",
   "bugs": {

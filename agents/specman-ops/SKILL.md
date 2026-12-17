@@ -39,13 +39,13 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/o
 |---|---|---|
 | E1. Deployment & Release (Fase 6) | `references/release-deploy.md` | Build prod + smoke test `/health` + `release-report.md` revisados + gate `deploy` |
 | E2. Operations & Maintenance (Fase 7) | `references/ops-maintenance.md` | Saúde validada ou incidente/rollback documentado |
-| E3. Proposta para a Base de Conhecimento | `npx spec-man kb propose` | Lições de produção/incidentes propostas para aprovação humana (`kb_update`) |
+| E3. Proposta para a Base de Conhecimento | `npx @wester.toliveira/spec-man kb propose` | Lições de produção/incidentes propostas para aprovação humana (`kb_update`) |
 
 ## Atividades por Etapa
 
-1. **E1 — Fase 6 (`references/release-deploy.md`):** carregue os pilares da KB. Prepare/valide `Dockerfile`, `.env.example` (zero segredos), CI/CD (gate `policy` se protegido) e `RUNBOOK.md`. Rode build de produção e smoke test (`/health` + fluxo core), grave `.specman/specs/<id>/release-report.md` (`.specman/templates/release-report-template.md`), valide `npx spec-man validate --phase release`, submeta à revisão do `Reviewer` contra a KB e aguarde **👤 `npx spec-man gate approve deploy`**.
+1. **E1 — Fase 6 (`references/release-deploy.md`):** carregue os pilares da KB. Prepare/valide `Dockerfile`, `.env.example` (zero segredos), CI/CD (gate `policy` se protegido) e `RUNBOOK.md`. Rode build de produção e smoke test (`/health` + fluxo core), grave `.specman/specs/<id>/release-report.md` (`.specman/templates/release-report-template.md`), valide `npx @wester.toliveira/spec-man validate --phase release`, submeta à revisão do `Reviewer` contra a KB e aguarde **👤 `npx @wester.toliveira/spec-man gate approve deploy`**.
 2. **E2 — Fase 7 (`references/ops-maintenance.md`):** verifique saúde pós-deploy. Em degradação/incidente, crie `.specman/ops/incident-<YYYYMMDD>-<slug>.md` (`.specman/templates/incident-template.md`). Se precisar reverter, execute **`git revert <sha>`** após autorização (**👤 gate `rollback`**) — nunca `git reset --hard`.
-3. **E3 — Memória Viva (KB):** toda lição operacional, limite de infra ou causa raiz de incidente vira proposta via `npx spec-man kb propose --category past-decisions` (ou `architecture-patterns`/`security-policies`) para o humano aprovar (`kb approve`).
+3. **E3 — Memória Viva (KB):** toda lição operacional, limite de infra ou causa raiz de incidente vira proposta via `npx @wester.toliveira/spec-man kb propose --category past-decisions` (ou `architecture-patterns`/`security-policies`) para o humano aprovar (`kb approve`).
 
 ## Checklists do Escopo
 

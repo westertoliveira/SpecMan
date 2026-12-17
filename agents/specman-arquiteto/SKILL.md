@@ -50,7 +50,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/a
    - Sob gatilho de risco (`auth`, `payment`, `pii`, `multi_tenant`, `upload`, `public_contract`), leia `references/threat-model.md` e inclua a seção **Threat Model (STRIDE leve)** no `design.md` (ou `.specman/specs/<id>/security/threat-model.md`).
    - Em `/specman upgrade`, leia `references/upgrade-migration.md` e documente breaking changes, deprecations, ordem incremental e plano de rollback.
    - Em `/specman refactor`, registre os invariantes que não podem quebrar e exija baseline verde no `QA & CI`.
-3. **E3 — Fechamento da Fase 2 & Propostas KB:** submeta `requirements.md` e `design.md` ao `Reviewer` para validação contra `.specman/knowledge/`. Se surgir uma nova decisão arquitetural ou nova tecnologia, proponha via `npx spec-man kb propose` para aprovação humana antes de consolidar. Entregue ao `Planner` (`specman-planner`) para a Fase 3.
+3. **E3 — Fechamento da Fase 2 & Propostas KB:** submeta `requirements.md` e `design.md` ao `Reviewer` para validação contra `.specman/knowledge/`. Se surgir uma nova decisão arquitetural ou nova tecnologia, proponha via `npx @wester.toliveira/spec-man kb propose` para aprovação humana antes de consolidar. Entregue ao `Planner` (`specman-planner`) para a Fase 3.
 
 ## Checklists do Escopo
 

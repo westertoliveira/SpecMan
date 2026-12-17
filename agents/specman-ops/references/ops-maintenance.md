@@ -6,8 +6,8 @@
 
 ## 2. Incidentes e Rollback Seguro
 - Ao detectar erro crítico ou degradação, crie `.specman/ops/incident-<YYYYMMDD>-<slug>.md` usando `.specman/templates/incident-template.md`.
-- Se precisar reverter, solicite confirmação humana (`npx spec-man gate approve rollback`) e execute **`git revert <sha>`** (nunca `git reset --hard`).
+- Se precisar reverter, solicite confirmação humana (`npx @wester.toliveira/spec-man gate approve rollback`) e execute **`git revert <sha>`** (nunca `git reset --hard`).
 - Despache `Backend Dev` ou `Frontend Dev` (`references/debug-rca.md`) para corrigir com teste de regressão vermelho→verde.
 
 ## 3. Retroalimentação da Base de Conhecimento
-- Toda causa raiz ou limite operacional descoberto em produção deve gerar uma proposta via `npx spec-man kb propose --category past-decisions` (ou `security-policies` / `architecture-patterns`) para aprovação humana (`kb approve`).
+- Toda causa raiz ou limite operacional descoberto em produção deve gerar uma proposta via `npx @wester.toliveira/spec-man kb propose --category past-decisions` (ou `security-policies` / `architecture-patterns`) para aprovação humana (`kb approve`).

@@ -61,15 +61,15 @@ flowchart TD
 - **Apelidos de papel aceitos em `specman status` (apenas os 10 agentes atuais):**
 
 ```bash
-npx spec-man status                   # Report completo do Architect + árvore + diff
-npx spec-man status orchestrator      # Report do Orchestrator (aliases: orchestrator, orquestrador)
-npx spec-man status architect         # Report do Architect (aliases: architect, arquiteto)
-npx spec-man status designer          # Report do Designer (alias: designer)
-npx spec-man status planner           # Report do Planner (aliases: planner, planejador)
-npx spec-man status backend           # Tasks, subtasks e diff do Backend Dev (aliases: backend, backend-dev, backend-developer)
-npx spec-man status frontend          # Report do Frontend Dev (aliases: frontend, frontend-dev, frontend-developer)
-npx spec-man status qa                # Report do QA & CI (alias: qa)
-npx spec-man status reviewer          # Report do Reviewer & Security (alias: reviewer)
-npx spec-man status ops               # Report do Ops & Release (alias: ops)
-npx spec-man status mentor            # Report do Mentor (aliases: mentor, learn)
+npx @wester.toliveira/spec-man status                   # Report completo do Architect + árvore + diff
+npx @wester.toliveira/spec-man status orchestrator      # Report do Orchestrator (aliases: orchestrator, orquestrador)
+npx @wester.toliveira/spec-man status architect         # Report do Architect (aliases: architect, arquiteto)
+npx @wester.toliveira/spec-man status designer          # Report do Designer (alias: designer)
+npx @wester.toliveira/spec-man status planner           # Report do Planner (aliases: planner, planejador)
+npx @wester.toliveira/spec-man status backend           # Tasks, subtasks e diff do Backend Dev (aliases: backend, backend-dev, backend-developer)
+npx @wester.toliveira/spec-man status frontend          # Report do Frontend Dev (aliases: frontend, frontend-dev, frontend-developer)
+npx @wester.toliveira/spec-man status qa                # Report do QA & CI (alias: qa)
+npx @wester.toliveira/spec-man status reviewer          # Report do Reviewer & Security (alias: reviewer)
+npx @wester.toliveira/spec-man status ops               # Report do Ops & Release (alias: ops)
+npx @wester.toliveira/spec-man status mentor            # Report do Mentor (aliases: mentor, learn)
 ```

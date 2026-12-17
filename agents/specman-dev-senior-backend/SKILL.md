@@ -45,10 +45,10 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/b
 
 1. **E1 — Contexto e Escopo:** leia apenas o Context Slice recebido. Em `lite`, preencha `brief.md` (`.specman/templates/brief-template.md`) antes de editar código e aguarde aprovação humana.
 2. **E2 — Build:** implemente código limpo, tipado e testado estritamente dentro de `files_scope`:
-   - **Schema / Migration:** leia `references/database.md`; garanta migration reversível, índices/constraints e exija `npx spec-man gate approve db_migration` quando destrutiva/crítica.
+   - **Schema / Migration:** leia `references/database.md`; garanta migration reversível, índices/constraints e exija `npx @wester.toliveira/spec-man gate approve db_migration` quando destrutiva/crítica.
    - **Bug / Hotfix:** leia `references/debug-rca.md`; reproduza o bug, prove a causa raiz, escreva **teste de regressão falhando (vermelho)** antes do fix mínimo (verde).
    - **Upgrade de Stack:** leia `references/upgrade-execution.md`; respeite `dependency_approval` e aplique passo a passo sem pular testes.
-3. **E3 — Fechamento & Checkpoint:** salve `.specman/specs/<id>/tasks/<Txx>-summary.md` (≤25 linhas) com status das subtasks e testes rodados para o Orchestrator atualizar o checkpoint da task. Se surgir nova decisão técnica, proponha via `npx spec-man kb propose`. *(Empacotamento e Deploy pertencem ao `Ops & Release` na Fase 6.)*
+3. **E3 — Fechamento & Checkpoint:** salve `.specman/specs/<id>/tasks/<Txx>-summary.md` (≤25 linhas) com status das subtasks e testes rodados para o Orchestrator atualizar o checkpoint da task. Se surgir nova decisão técnica, proponha via `npx @wester.toliveira/spec-man kb propose`. *(Empacotamento e Deploy pertencem ao `Ops & Release` na Fase 6.)*
 
 ## Checklists do Escopo
 

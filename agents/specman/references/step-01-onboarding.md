@@ -3,7 +3,7 @@
 > **Regra anti-verborragia:** Nunca faça discurso de boas-vindas, não explique o processo interno dos agentes e não pergunte *"deseja usar o mapa atual ou rodar sync?"*. Vá direto ao ponto.
 
 1. **Verifique retomada automática ANTES de perguntar qualquer coisa:**
-   - Cheque `active_demand` em `.specman/state.json` e escaneie `.specman/specs/` no disco (via `npx spec-man resume --json` se disponível).
+   - Cheque `active_demand` em `.specman/state.json` e escaneie `.specman/specs/` no disco (via `npx @wester.toliveira/spec-man resume --json` se disponível).
    - Se houver demanda em andamento e o usuário não pediu explicitamente uma nova demanda (`nova <descrição>`), **retome automaticamente** seguindo `references/step-02-resume.md`.
 2. **Se NÃO houver demanda em andamento e o usuário ainda não informou a demanda (digitou apenas `/specman`):**
    - Responda em **1 única linha**:

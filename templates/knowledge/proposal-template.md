@@ -15,5 +15,5 @@
 {{RATIONALE}}
 
 ## Ação Humana
-- Aprovar: `npx spec-man kb approve {{PROPOSAL_ID}}`
-- Rejeitar: `npx spec-man kb reject {{PROPOSAL_ID}} --reason "<motivo>"`
+- Aprovar: `npx @wester.toliveira/spec-man kb approve {{PROPOSAL_ID}}`
+- Rejeitar: `npx @wester.toliveira/spec-man kb reject {{PROPOSAL_ID}} --reason "<motivo>"`

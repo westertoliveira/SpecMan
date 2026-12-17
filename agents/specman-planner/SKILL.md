@@ -30,7 +30,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/p
 | **Entradas obrigatórias** | `requirements.md`, `design.md`, `ui-spec`/protótipo (se UI), `.specman/steering/modules/*` |
 | **Limite de escrita** | `.specman/specs/<id>/tasks.md`, `.specman/specs/<id>/backlog.json`; **nunca** código de produção |
 | **Entregas** | `tasks.md` e `backlog.json` (`Épicos → Histórias → Tasks ≤30min → Subtasks` com `files_scope` incluindo testes e grafo acíclico) |
-| **Gate de saída** | `validate --phase tasks` PASS; revisão KB aprovada pelo `Reviewer`; **👤 gate humano `plan`** (`npx spec-man gate approve plan`) |
+| **Gate de saída** | `validate --phase tasks` PASS; revisão KB aprovada pelo `Reviewer`; **👤 gate humano `plan`** (`npx @wester.toliveira/spec-man gate approve plan`) |
 | **Handoff** | Reviewer (`specman-reviewer`) → Orchestrator (`specman`) para gate `plan` |
 
 ## Etapas
@@ -44,7 +44,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/p
 ## Atividades por Etapa
 
 1. **E1 — Carregar KB:** antes de fatiar, carregue `architecture-patterns.md`, `testing-standards.md` e `past-decisions.md`. Se houver ambiguidade na spec, escale ao humano (`[1] a/b/c`).
-2. **E2 — Fatiar (`references/planning-slicing.md`):** gere `.specman/specs/<id>/tasks.md` (`.specman/templates/tasks-template.md`) e `backlog.json` com tasks verticais ≤30min, subtasks verificáveis, `files_scope` incluindo testes, `depends_on` sem ciclos e sinalização de tasks de alto risco (`db_migration`, `payment`, `auth`, `pii`). Rode `npx spec-man validate --phase tasks`.
+2. **E2 — Fatiar (`references/planning-slicing.md`):** gere `.specman/specs/<id>/tasks.md` (`.specman/templates/tasks-template.md`) e `backlog.json` com tasks verticais ≤30min, subtasks verificáveis, `files_scope` incluindo testes, `depends_on` sem ciclos e sinalização de tasks de alto risco (`db_migration`, `payment`, `auth`, `pii`). Rode `npx @wester.toliveira/spec-man validate --phase tasks`.
 3. **E3 — Revisão KB & Gate:** submeta `tasks.md` + `backlog.json` ao `Reviewer` (limite `max_review_cycles`). Após aprovação na KB, entregue ao `Orchestrator` para abrir o **👤 gate `plan`**. Nunca marque `approved: true` sozinho.
 
 ## Checklists do Escopo
@@ -63,7 +63,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/p
 ## Situações Especiais
 
 - **Modo `learn` (`/speclearn`):** mantenha exatamente o mesmo corte vertical do modo `control`; o `Mentor` transforma cada task em aula didática.
-- **Nova decisão de decomposição:** proponha na KB via `npx spec-man kb propose --category past-decisions`.
+- **Nova decisão de decomposição:** proponha na KB via `npx @wester.toliveira/spec-man kb propose --category past-decisions`.
 
 ## Estilo de Comunicação
 

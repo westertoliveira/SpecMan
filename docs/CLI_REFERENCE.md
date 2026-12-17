@@ -2,7 +2,7 @@
 
 ---
 
-## 1. Comandos da CLI (`npx spec-man <comando>` ou `specman <comando>`)
+## 1. Comandos da CLI (`npx @wester.toliveira/spec-man <comando>` ou `specman <comando>`)
 
 Todos os comandos principais suportam **`--json`** (saída estruturada para CI/automação) e **`--no-anim`** (além de desativar animações automaticamente fora de TTY, em `CI` ou com `NO_COLOR`).
 
@@ -12,9 +12,9 @@ Roteador inteligente de entrada: classifica o **tipo** (`bugfix`, `hotfix`, `ui_
 > **Trilhas:** `start` roteia automaticamente entre `lite` (1 task sem risco) e `control` (2+ tasks ou gatilho de risco).
 
 ```bash
-npx spec-man start "trocar cor do botão salvar na tela de perfil"
-npx spec-man start "corrigir typo no rodapé" --yes --json
-npx spec-man start "criar checkout PIX" --track control
+npx @wester.toliveira/spec-man start "trocar cor do botão salvar na tela de perfil"
+npx @wester.toliveira/spec-man start "corrigir typo no rodapé" --yes --json
+npx @wester.toliveira/spec-man start "criar checkout PIX" --track control
 ```
 
 | Flag | Efeito |
@@ -33,11 +33,11 @@ npx spec-man start "criar checkout PIX" --track control
 Instala o Spec-Man no projeto atual (`.specman/`, `.specman/constitution.md`, `.specman/specs/`, skills `specman-*` nos harnesses escolhidos e blocos delimitados `<!-- spec-man:start/end -->` em `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` etc.). Cria backup automático em `.specman/.backups/` antes de gravar.
 
 ```bash
-npx spec-man install --dry-run
-npx spec-man install
-npx spec-man install --yes --offline --engines=claude-code,antigravity,codex --gate=task
-npx spec-man install --list-backups
-npx spec-man install --rollback [backup-id]
+npx @wester.toliveira/spec-man install --dry-run
+npx @wester.toliveira/spec-man install
+npx @wester.toliveira/spec-man install --yes --offline --engines=claude-code,antigravity,codex --gate=task
+npx @wester.toliveira/spec-man install --list-backups
+npx @wester.toliveira/spec-man install --rollback [backup-id]
 ```
 
 | Flag | Efeito |
@@ -72,12 +72,12 @@ Integra o `backlog.json` aprovado (exige gate `plan`) ao GitHub Project Kanban d
 ### `resume`, `connect`, `trace`, `hooks`, `modules`, `intro`
 
 ```bash
-npx spec-man resume [--json]                 # Detecta demanda ativa e próximo passo
-npx spec-man connect <provider> [--json]    # jira | trello | linear | github | superboard | penpot | pendev | figcraft | stitch | figma
-npx spec-man trace [--strict] [--json]      # Gera e valida matriz REQ → AC → Task → Commit → Gate
-npx spec-man hooks [install|uninstall|status] [--json]
-npx spec-man modules [--json]               # Lista módulos escavados e detecta defasagem por commit
-npx spec-man intro [on|off|status] [--control|--learn]
+npx @wester.toliveira/spec-man resume [--json]                 # Detecta demanda ativa e próximo passo
+npx @wester.toliveira/spec-man connect <provider> [--json]    # jira | trello | linear | github | superboard | penpot | pendev | figcraft | stitch | figma
+npx @wester.toliveira/spec-man trace [--strict] [--json]      # Gera e valida matriz REQ → AC → Task → Commit → Gate
+npx @wester.toliveira/spec-man hooks [install|uninstall|status] [--json]
+npx @wester.toliveira/spec-man modules [--json]               # Lista módulos escavados e detecta defasagem por commit
+npx @wester.toliveira/spec-man intro [on|off|status] [--control|--learn]
 ```
 
 ---
@@ -93,17 +93,17 @@ Gates suportados: `requirements`, `design`, `plan`, `task`, `db_migration`, `dep
 Opera o **Modo Learn** com o agente `specman-mentor` (somente leitura no código do aluno; escreve exclusivamente em `.specman/learn/**`; padrão `beginner` bem detalhado sem precisar configurar perfil):
 
 ```bash
-npx spec-man start "<demanda>" --learn --stack node-ts --level beginner
-npx spec-man learn level [beginner|guided|practice] [--reason "..."]
-npx spec-man learn generate [--task T01] [--level beginner|guided|practice]
-npx spec-man learn status [--json]
-npx spec-man learn error "<sintoma>" [--cause "..."] [--rule "..."] [--lesson <id>]
-npx spec-man learn hint [--level 1|2|3] [--lesson <id>]
-npx spec-man learn checkpoint --cmd "npm test" [--evidence "..."]
-npx spec-man learn complete [--lesson <id>]
-npx spec-man learn review [--lesson <id>]
-npx spec-man learn seal [--lesson <id>]
-npx spec-man learn solution [--lesson <id>]
+npx @wester.toliveira/spec-man start "<demanda>" --learn --stack node-ts --level beginner
+npx @wester.toliveira/spec-man learn level [beginner|guided|practice] [--reason "..."]
+npx @wester.toliveira/spec-man learn generate [--task T01] [--level beginner|guided|practice]
+npx @wester.toliveira/spec-man learn status [--json]
+npx @wester.toliveira/spec-man learn error "<sintoma>" [--cause "..."] [--rule "..."] [--lesson <id>]
+npx @wester.toliveira/spec-man learn hint [--level 1|2|3] [--lesson <id>]
+npx @wester.toliveira/spec-man learn checkpoint --cmd "npm test" [--evidence "..."]
+npx @wester.toliveira/spec-man learn complete [--lesson <id>]
+npx @wester.toliveira/spec-man learn review [--lesson <id>]
+npx @wester.toliveira/spec-man learn seal [--lesson <id>]
+npx @wester.toliveira/spec-man learn solution [--lesson <id>]
 ```
 
 ---
@@ -120,14 +120,14 @@ Executa validação determinística de JSON Schemas (`state.json`, `config.toml`
 ### `status`, `doctor`, `mcp`, `add-engine`, `update`, `uninstall`, `squad` e `demo`
 
 ```bash
-npx spec-man status [agente] [--json]       # Report do Architect ou de um agente
-npx spec-man doctor [--json]                # Integridade SHA-256, schemas, modo, módulos, Git, conectores
-npx spec-man mcp [list|add <ids>]           # Catálogo e instalação de MCPs
-npx spec-man add-engine <harness>           # Adiciona suporte a outro harness
-npx spec-man update [--dry-run] [--clean]   # Atualiza skills/templates preservando customizações
-npx spec-man uninstall [--dry-run] [--yes]  # Remove arquivos intactos e apenas o bloco delimitado do SpecMan
-npx spec-man squad [--learn] [--no-anim]    # Galeria neon dos 10 agentes (9 Core ou Learn)
-npx spec-man demo [--fast]                  # Simulação completa das 7 Fases → PR
+npx @wester.toliveira/spec-man status [agente] [--json]       # Report do Architect ou de um agente
+npx @wester.toliveira/spec-man doctor [--json]                # Integridade SHA-256, schemas, modo, módulos, Git, conectores
+npx @wester.toliveira/spec-man mcp [list|add <ids>]           # Catálogo e instalação de MCPs
+npx @wester.toliveira/spec-man add-engine <harness>           # Adiciona suporte a outro harness
+npx @wester.toliveira/spec-man update [--dry-run] [--clean]   # Atualiza skills/templates preservando customizações
+npx @wester.toliveira/spec-man uninstall [--dry-run] [--yes]  # Remove arquivos intactos e apenas o bloco delimitado do SpecMan
+npx @wester.toliveira/spec-man squad [--learn] [--no-anim]    # Galeria neon dos 10 agentes (9 Core ou Learn)
+npx @wester.toliveira/spec-man demo [--fast]                  # Simulação completa das 7 Fases → PR
 ```
 
 ---
@@ -201,16 +201,16 @@ Mantém o repositório `SpecMan` como fonte única versionada no Git espelhando 
 
 ```bash
 # Pré-visualizar sem gravar nada em disco
-npx spec-man openbot sync --dry-run
+npx @wester.toliveira/spec-man openbot sync --dry-run
 
 # Sincronizar para ~/OpenBot (preserva model/provider em agent.json e protege edições locais via SHA-256)
-npx spec-man openbot sync [--target ~/OpenBot] [--force] [--json]
+npx @wester.toliveira/spec-man openbot sync [--target ~/OpenBot] [--force] [--json]
 
 # Ver status de sincronização e drift (.specman-mirror.json)
-npx spec-man openbot status [--target ~/OpenBot] [--json]
+npx @wester.toliveira/spec-man openbot status [--target ~/OpenBot] [--json]
 
 # Importar ajustes feitos no OpenBot de volta para agents/ no Git
-npx spec-man openbot pull [--target ~/OpenBot] [--dry-run] [--json]
+npx @wester.toliveira/spec-man openbot pull [--target ~/OpenBot] [--dry-run] [--json]
 ```
 
 Seção opcional em `.specman/config.toml`:

@@ -1,5 +1,5 @@
 {
-  "name": "spec-man",
+  "name": "@wester.toliveira/spec-man",
   "version": "4.0.0",
   "description": "Multi-agent Specification-Driven Development (SDD) CLI for existing codebases (lite, control, learn) with deterministic diff enforcement, unforgeable human gates, and 14 AI harnesses",
   "bin": {

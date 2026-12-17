@@ -44,7 +44,7 @@ test('topoSortTasks e buildIssuePayload montam Blocked by #N, files_scope, AC-xx
   assert.ok(payload.body.includes('Blocked by #42'));
   assert.ok(payload.body.includes('`src/users.ts`'));
   assert.ok(payload.body.includes('AC-01.1'));
-  assert.ok(payload.body.includes('npx spec-man validate --diff --task T02'));
+  assert.ok(payload.body.includes('npx @wester.toliveira/spec-man validate --diff --task T02'));
 });
 
 test('install --full configura SpecMan + OpenBot + Super-Board em 1 comando e push/pull funcionam com idempotência', async () => {

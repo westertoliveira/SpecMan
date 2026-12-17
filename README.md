@@ -48,34 +48,34 @@ Pedir código direto no chat funciona para scripts pequenos, mas em projetos rea
 
 ## Instalação Rápida
 
-Canal oficial de distribuição: **npm** (`npx spec-man`). Alternativa via GitHub: `npx github:westertoliveira/SpecMan`. Na raiz de qualquer projeto (novo ou existente):
+Canal oficial de distribuição: **npm** (`npx @wester.toliveira/spec-man`). Alternativa via GitHub: `npx github:westertoliveira/SpecMan`. Na raiz de qualquer projeto (novo ou existente):
 
 ```bash
 # Instalação completa em 1 comando: SpecMan + espelho OpenBot + integração Super-Board
-npx spec-man install --full --yes
+npx @wester.toliveira/spec-man install --full --yes
 
 # Wizard interativo (detecta harnesses, exibe splashscreen neon e pergunta se deseja OpenBot/Super-Board)
-npx spec-man install
+npx @wester.toliveira/spec-man install
 
 # Simular antes de escrever qualquer arquivo (ideal para repositórios corporativos)
-npx spec-man install --dry-run
+npx @wester.toliveira/spec-man install --dry-run
 
 # Instalação enxuta apenas do SpecMan (offline, cria backup automático para rollback)
-npx spec-man install --yes --offline
+npx @wester.toliveira/spec-man install --yes --offline
 
 # Combinações seletivas
-npx spec-man install --with-openbot --with-superboard --yes
+npx @wester.toliveira/spec-man install --with-openbot --with-superboard --yes
 ```
 
 Quer testar as splashscreens neon e uma simulação antes de instalar?
 
 ```bash
-npx spec-man squad          # Galeria neon animada dos 9 agentes Core
-npx spec-man squad --learn  # Splash do SpecLearn (Mentor Professor)
-npx spec-man demo           # Simulação completa das 7 Fases → PR & Release
+npx @wester.toliveira/spec-man squad          # Galeria neon animada dos 9 agentes Core
+npx @wester.toliveira/spec-man squad --learn  # Splash do SpecLearn (Mentor Professor)
+npx @wester.toliveira/spec-man demo           # Simulação completa das 7 Fases → PR & Release
 ```
 
-> Atualizando de uma versão anterior? Rode `npx spec-man update --yes` — o comando atualiza agentes/templates preservando customizações e salva backup em `.specman/.backups/`. A partir da v4.0.0 não há migração automática de agentes legados de versões anteriores; se você vem de uma instalação antiga, reinstale os 10 agentes atuais.
+> Atualizando de uma versão anterior? Rode `npx @wester.toliveira/spec-man update --yes` — o comando atualiza agentes/templates preservando customizações e salva backup em `.specman/.backups/`. A partir da v4.0.0 não há migração automática de agentes legados de versões anteriores; se você vem de uma instalação antiga, reinstale os 10 agentes atuais.
 
 ---
 
@@ -164,13 +164,13 @@ Use os mesmos 10 agentes, avatares HD (`512×512`) e o workflow completo das 7 F
 
 ```bash
 # Espelha os 10 agentes, avatares HD, skills e o workflow das 7 fases para o OpenBot
-npx spec-man openbot sync
+npx @wester.toliveira/spec-man openbot sync
 
 # Verifica drift (SHA-256) entre SpecMan e OpenBot
-npx spec-man openbot status
+npx @wester.toliveira/spec-man openbot status
 
 # Traz customizações feitas no OpenBot de volta para o projeto
-npx spec-man openbot pull
+npx @wester.toliveira/spec-man openbot pull
 ```
 
 O `openbot sync` preserva automaticamente o `model` e `provider` configurados pelo usuário em cada `agent.json` e registra o manifesto `.specman-mirror.json`.
@@ -181,19 +181,19 @@ Transforme o `tasks.md` aprovado pelo Planner em cards Kanban ordenados topologi
 
 ```bash
 # Instala/configura o super-board e gera .specman/superboard-guardrails.md
-npx spec-man superboard setup
+npx @wester.toliveira/spec-man superboard setup
 
 # Publica as tasks aprovadas (exige gate `plan` aprovado) como issues no Kanban
-npx spec-man superboard push
+npx @wester.toliveira/spec-man superboard push
 
 # Sincroniza status concluídos/em progresso do board de volta para tasks.md
-npx spec-man superboard pull
+npx @wester.toliveira/spec-man superboard pull
 
 # Verifica estado da integração e mapeamento de cards
-npx spec-man superboard status
+npx @wester.toliveira/spec-man superboard status
 ```
 
-Também disponível via `npx spec-man connect superboard` ou automaticamente em `npx spec-man install --full`.
+Também disponível via `npx @wester.toliveira/spec-man connect superboard` ou automaticamente em `npx @wester.toliveira/spec-man install --full`.
 
 ---
 
@@ -203,13 +203,13 @@ Quer aprender uma tecnologia, replicar um caso de uso ou adaptar um projeto de r
 
 ```bash
 # Aprender um tema/tecnologia do zero com Roadmap Progressivo por Fases
-npx spec-man --learn "microsserviços com Spring Boot e Kafka" --stack java-spring
+npx @wester.toliveira/spec-man --learn "microsserviços com Spring Boot e Kafka" --stack java-spring
 
 # Ou usando o alias dedicado
 npx speclearn "Next.js App Router com autenticação e Prisma"
 
 # Adaptar um projeto de referência (pasta local ou repo Git) em modo guiado
-npx spec-man start "Adaptação para minha clínica" --from ./projeto-referencia --learn
+npx @wester.toliveira/spec-man start "Adaptação para minha clínica" --from ./projeto-referencia --learn
 ```
 
 O **Mentor (`specman-mentor`)** escreve **apenas no chat e em `.specman/learn/**`** (nunca altera seu código-fonte) e entrega pré-requisitos, árvore de pastas, explicação visual, código completo comentado, testes práticos e checkpoints de fixação. Veja [docs/LEARN.md](docs/LEARN.md).
@@ -222,12 +222,12 @@ O Spec-Man valida as regras do projeto de forma determinística tanto localmente
 
 ```bash
 # Valida artefatos de uma fase específica
-npx spec-man validate --phase requirements
-npx spec-man validate --phase design
-npx spec-man validate --phase tasks
+npx @wester.toliveira/spec-man validate --phase requirements
+npx @wester.toliveira/spec-man validate --phase design
+npx @wester.toliveira/spec-man validate --phase tasks
 
 # Valida o diff contra files_scope, segredos, migrations sem gate, alterações na KB sem kb_update e testes apagados
-npx spec-man validate --diff --base origin/main
+npx @wester.toliveira/spec-man validate --diff --base origin/main
 ```
 
 No GitHub Actions, adicione a action oficial do repositório (`action.yml`) para bloquear PRs que violem o escopo ou gates obrigatórios. Veja [docs/CONTROL.md](docs/CONTROL.md).

@@ -45,7 +45,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/m
 
 1. **E1 — Roadmap Progressivo:** leia `references/phase-pedagogy.md`. Crie `.specman/learn/roadmap.md` (`.specman/templates/learn/roadmap-template.md`) com fases graduais e pré-requisitos verificáveis (sem overengineering).
 2. **E2 — Aula Didática:** respeite o nível em `progress.json` (`beginner` via `.specman/templates/learn/lesson-beginner.md`, `guided` via `.specman/templates/learn/lesson-guided.md`, `practice` via `.specman/templates/learn/lesson-practice.md`). Introduza no máximo **1 conceito novo por lição**; entregue no chat e em `.specman/learn/**`.
-3. **E3 — Checkpoint e Erro vira Aula:** registre erros reais do aluno em `.specman/learn/error-notebook.md`, atualize `concept-map.md`, revele dicas graduais (`hints.md` via `.specman/templates/hints-template.md`) e só avance após evidência real + 3 fixações. Rode `npx spec-man validate --diff --actor mentor`.
+3. **E3 — Checkpoint e Erro vira Aula:** registre erros reais do aluno em `.specman/learn/error-notebook.md`, atualize `concept-map.md`, revele dicas graduais (`hints.md` via `.specman/templates/hints-template.md`) e só avance após evidência real + 3 fixações. Rode `npx @wester.toliveira/spec-man validate --diff --actor mentor`.
 
 ## Checklists do Escopo
 
@@ -64,7 +64,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/m
 ## Situações Especiais
 
 - **Aluno pede para o Mentor "escrever o código direto no projeto":** recuse gentilmente, mostre o bloco comentado no chat/guia e oriente onde o aluno deve digitar.
-- **Mudança de nível (`beginner` → `guided` → `practice`):** só muda por decisão explícita do humano (`npx spec-man learn level ...`).
+- **Mudança de nível (`beginner` → `guided` → `practice`):** só muda por decisão explícita do humano (`npx @wester.toliveira/spec-man learn level ...`).
 
 ## Estilo de Comunicação
 

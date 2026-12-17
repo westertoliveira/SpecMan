@@ -33,6 +33,6 @@
 
 ## 8. Critério de Pronto & Registro
 - [ ] Teste de regressão passando + CI verde
-- [ ] `npx spec-man validate --diff` aprovado dentro da trilha `lite`
+- [ ] `npx @wester.toliveira/spec-man validate --diff` aprovado dentro da trilha `lite`
 - [ ] QA e Reviewer (1 rodada consolidada) aprovaram o diff antes do PR
 - [ ] `Orchestrator` atualizou `.specman/HISTORY.md` (e card no Jira/Trello, se conectado)

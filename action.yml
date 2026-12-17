@@ -76,10 +76,10 @@ runs:
           ARGS+=("--strict")
         fi
 
-        if [ -f "./bin/specman.js" ] && [ -f "./package.json" ] && grep -q '"name": "spec-man"' ./package.json; then
+        if [ -f "./bin/specman.js" ] && [ -f "./package.json" ] && grep -q '"name": "@wester.toliveira/spec-man"' ./package.json; then
           OUTPUT=$(node ./bin/specman.js "${ARGS[@]}")
         else
-          OUTPUT=$(npx --yes "spec-man@${INPUT_VERSION}" "${ARGS[@]}")
+          OUTPUT=$(npx --yes "@wester.toliveira/spec-man@${INPUT_VERSION}" "${ARGS[@]}")
         fi
         EXIT_CODE=$?
 

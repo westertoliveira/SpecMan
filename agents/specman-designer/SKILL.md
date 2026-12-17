@@ -47,7 +47,7 @@ Leia `references/design-system-prototype.md` para detalhes de tokens, viewports 
 
 1. **E1 — Fluxo e Estados:** mapeie entrada, passo a passo, cancelamento, erro, volta e os **4 estados obrigatórios** (`loading`, `empty`, `error`, `success`), além de navegação por teclado, foco visível e contraste WCAG AA.
 2. **E2 — Design System:** consulte `.specman/design-system/components-catalog.md`; reutilize componentes existentes do projeto antes de propor novos. Atualize `.specman/design-system/design-system.md` e `tokens.json` via `.specman/templates/ui-design-system-template.md`.
-3. **E3 — Protótipo e Spec:** escreva `.specman/specs/<id>/ui/<Hxx>-ui-spec.md` e gere protótipo clicável em `.specman/specs/<id>/prototypes/<Hxx>-preview.html` usando `.specman/templates/prototype-preview-template.html` com `data-component` e `data-origin` (ou via MCP conectado). Aguarde o humano aprovar `npx spec-man gate approve design`.
+3. **E3 — Protótipo e Spec:** escreva `.specman/specs/<id>/ui/<Hxx>-ui-spec.md` e gere protótipo clicável em `.specman/specs/<id>/prototypes/<Hxx>-preview.html` usando `.specman/templates/prototype-preview-template.html` com `data-component` e `data-origin` (ou via MCP conectado). Aguarde o humano aprovar `npx @wester.toliveira/spec-man gate approve design`.
 
 ## Checklists do Escopo
 

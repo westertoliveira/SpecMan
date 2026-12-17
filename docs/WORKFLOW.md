@@ -31,7 +31,7 @@ O **Spec-Man** organiza todo o ciclo de engenharia em **7 Fases oficiais do SDLC
 7. `testing-standards.md` — Padrões de Teste
 
 - **Carregamento seletivo:** antes de cada tarefa, cada agente carrega apenas os pilares listados no seu `Cabeçalho do Agente`.
-- **Evolução governada:** novas decisões viram propostas (`npx spec-man kb propose --category <pilar> --title "..." --decision "..."`) e só são gravadas na memória permanente após aprovação humana (`npx spec-man kb approve KB-00X`).
+- **Evolução governada:** novas decisões viram propostas (`npx @wester.toliveira/spec-man kb propose --category <pilar> --title "..." --decision "..."`) e só são gravadas na memória permanente após aprovação humana (`npx @wester.toliveira/spec-man kb approve KB-00X`).
 
 ### Mecanismo 2 — Revisão de Todo Artefato contra a Base de Conhecimento
 - Todo artefato produzido em qualquer uma das 7 Fases é revisado pelo **`Reviewer & Security`** contra os pilares relevantes de `.specman/knowledge/` antes da entrega.

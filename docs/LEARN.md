@@ -7,10 +7,10 @@
 Você não precisa abrir Jira ou GitFlow para estudar. Passe diretamente o **projeto, tema, tecnologia ou demanda** que quer aprender:
 
 ```bash
-# Via binário dedicado speclearn (ou npx spec-man --learn)
+# Via binário dedicado speclearn (ou npx @wester.toliveira/spec-man --learn)
 speclearn "microsserviços com Spring Boot" --stack java-spring --dir ./estudo-microsservicos
-npx spec-man --learn "REST API com Quarkus" --stack quarkus
-npx spec-man mode learn                                   # alterna o repo para SpecLearn com splash do Mentor + Pac-Man
+npx @wester.toliveira/spec-man --learn "REST API com Quarkus" --stack quarkus
+npx @wester.toliveira/spec-man mode learn                                   # alterna o repo para SpecLearn com splash do Mentor + Pac-Man
 speclearn phase                                           # lista as fases evolutivas (Fase 1 → Fase 2 → Fase 3)
 speclearn phase next                                      # evolui o mesmo projeto da Fase 1 para a Fase 2!
 ```
@@ -47,7 +47,7 @@ Em vez de empilhar 4 microsserviços, Kafka, Docker e Kubernetes antes de domina
 3. **Configuração explicada na primeira vez** — nenhuma dependência ou configuração aparece sem explicação.
 4. **Erro vira aula antes de correção pronta** — primeiro diagnóstico e leitura do erro, depois ajuste.
 5. **Checkpoint sem evidência não fecha lesson** — comando real executado ou evidência verificável obrigatória.
-6. **Mentor escreve só em `.specman/learn/**`, nunca no código do aluno** — validado deterministicamente por `npx spec-man validate --diff --actor mentor`.
+6. **Mentor escreve só em `.specman/learn/**`, nunca no código do aluno** — validado deterministicamente por `npx @wester.toliveira/spec-man validate --diff --actor mentor`.
 
 ---
 
@@ -63,7 +63,7 @@ O modo Learn **não exige configuração de perfil prévia** — ele já inicia 
 
 **Progressão por evidência com decisão humana (nunca automática):**
 - O SpecMan registra evidência por lição (conceito, nível no início, dica máxima, checkpoints com evidência, fixação e tempo).
-- Ele pode sugerir avançar quando houver evidência acumulada, mas **nunca** altera o nível sozinho — a troca sempre ocorre por comando explícito humano: `npx spec-man learn level guided` (ou `beginner` / `practice`).
+- Ele pode sugerir avançar quando houver evidência acumulada, mas **nunca** altera o nível sozinho — a troca sempre ocorre por comando explícito humano: `npx @wester.toliveira/spec-man learn level guided` (ou `beginner` / `practice`).
 - O campo `profile` em `.specman/learn/progress.json` (`level`, `target_stack`, `session_minutes`, `language`) é totalmente **opcional** — arquivos antigos sem `profile` continuam válidos.
 
 ### As 12 Seções Obrigatórias de `lesson-beginner.md`
@@ -95,19 +95,19 @@ O modo Learn **não exige configuração de perfil prévia** — ele já inicia 
 ## 5. Comandos CLI e Chat
 
 ```bash
-npx spec-man start "<demanda>" --learn --stack quarkus                  # padrão: --level beginner (bem detalhado)
-npx spec-man start "<demanda>" --learn --stack quarkus --level guided   # esqueleto TODO(learn) + hints
-npx spec-man learn level                                                # mostra nível atual e evidência acumulada
-npx spec-man learn level guided                                         # altera nível por decisão humana (nunca automático)
-npx spec-man learn generate [--task T01] [--level beginner|guided|practice]
-npx spec-man learn status
-npx spec-man learn error "<sintoma>" --cause "..." --rule "..."         # registra erro no Caderno de Erros
-npx spec-man learn hint [--level 1|2|3]
-npx spec-man learn checkpoint --cmd "npm test"                          # aprova com evidência e libera mini-desafio
-npx spec-man learn complete
-npx spec-man learn review
-npx spec-man learn solution   # revela solution.md lacrada com registro no progress.json
-npx spec-man validate --diff --actor mentor   # garante Mentor escrevendo apenas em .specman/learn/**
+npx @wester.toliveira/spec-man start "<demanda>" --learn --stack quarkus                  # padrão: --level beginner (bem detalhado)
+npx @wester.toliveira/spec-man start "<demanda>" --learn --stack quarkus --level guided   # esqueleto TODO(learn) + hints
+npx @wester.toliveira/spec-man learn level                                                # mostra nível atual e evidência acumulada
+npx @wester.toliveira/spec-man learn level guided                                         # altera nível por decisão humana (nunca automático)
+npx @wester.toliveira/spec-man learn generate [--task T01] [--level beginner|guided|practice]
+npx @wester.toliveira/spec-man learn status
+npx @wester.toliveira/spec-man learn error "<sintoma>" --cause "..." --rule "..."         # registra erro no Caderno de Erros
+npx @wester.toliveira/spec-man learn hint [--level 1|2|3]
+npx @wester.toliveira/spec-man learn checkpoint --cmd "npm test"                          # aprova com evidência e libera mini-desafio
+npx @wester.toliveira/spec-man learn complete
+npx @wester.toliveira/spec-man learn review
+npx @wester.toliveira/spec-man learn solution   # revela solution.md lacrada com registro no progress.json
+npx @wester.toliveira/spec-man validate --diff --actor mentor   # garante Mentor escrevendo apenas em .specman/learn/**
 ```
 
 No chat: `/specman start "<demanda>" --learn [--level beginner|guided|practice]`, `/specman learn status|level|generate|error|hint|checkpoint|complete|review|solution`.
@@ -141,7 +141,7 @@ No chat: `/specman start "<demanda>" --learn [--level beginner|guided|practice]`
 
 ---
 
-## 7. Validação Determinística (`npx spec-man validate`)
+## 7. Validação Determinística (`npx @wester.toliveira/spec-man validate`)
 
 No modo `learn`, `validate` falha deterministicamente quando:
 - `lesson.md` no nível `beginner` não possui **Conceito novo**, **Configuração explicada** ou **Checkpoint com evidência**;

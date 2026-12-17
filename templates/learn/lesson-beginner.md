@@ -77,7 +77,7 @@ Antes de executar o comando acima, pare 30 segundos e preveja:
 - **Erro típico em `{{STACK}}`:** descreva o erro mais comum nesta etapa, qual trecho da mensagem de erro observar e como investigar antes de pedir correção pronta.
 
 ## 10. Checkpoint com Evidência
-Execute o comando abaixo e registre a evidência real com `npx spec-man learn checkpoint --cmd "{{CHECKPOINT}}"`:
+Execute o comando abaixo e registre a evidência real com `npx @wester.toliveira/spec-man learn checkpoint --cmd "{{CHECKPOINT}}"`:
 ```bash
 {{CHECKPOINT}}
 ```

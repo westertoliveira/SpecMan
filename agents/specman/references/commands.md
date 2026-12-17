@@ -4,7 +4,7 @@ Leia este arquivo quando o usuário invocar um comando de controle ou precisar d
 
 ## Comandos de controle e SDLC
 
-1. **`gate task` | `gate autopilot` (ou `auto`)** — siga `references/gate-controller.md` e atualize via `npx spec-man gate ...`.
+1. **`gate task` | `gate autopilot` (ou `auto`)** — siga `references/gate-controller.md` e atualize via `npx @wester.toliveira/spec-man gate ...`.
 2. **`pause` / `resume [id]`** — salva `handoff.md`, move `active_demand` para `paused_demands` ou retoma via `references/step-02-resume.md`.
 3. **`amend <descrição>`** — registra emenda em `requirements.md`, avalia impacto em `design.md`/`tasks.md` com o humano antes de devolver para Build.
 4. **`sync`** — aciona `Architect` (`discovery-reverse.md`) em atualização incremental de `project-soul.md`, `project-profile.json` e `steering/*`.
@@ -20,7 +20,7 @@ Leia este arquivo quando o usuário invocar um comando de controle ou precisar d
 14. **`pr-status`** — executa `gh pr view` e `gh pr checks`, lista apontamentos e oferece corrigir até ficar verde.
 15. **`mode control | learn`** — alterna entre `control` e `learn` respeitando `allow_learn_mode`.
 16. **`learn <assunto>` / `hint` / `checkpoint` / `review` / `solution`** — modo SpecLearn com `specman-mentor` (somente `.specman/learn/**`; humano escreve o código).
-17. **`connect [jira|trello|linear|github|superboard|penpot|pendev|figcraft|stitch|figma]`** — configura MCP ou integração via `npx spec-man connect <provider>`; sincronização de board segue `references/tracker-sync.md`.
+17. **`connect [jira|trello|linear|github|superboard|penpot|pendev|figcraft|stitch|figma]`** — configura MCP ou integração via `npx @wester.toliveira/spec-man connect <provider>`; sincronização de board segue `references/tracker-sync.md`.
 18. **`openbot sync | pull | status`** — espelha os 10 agentes, pilares KB e workflow de 7 fases entre o repo `SpecMan` e o workspace local do `openbot.run`.
 19. **`superboard setup | push | pull | status`** — integra `backlog.json` ao GitHub Project Kanban do `EricTechPro/super-board` (com `Blocked by #N`, `files_scope` e guardrails `validate --diff`).
 20. **`kb status | propose | approve | reject`** — gerencia a Base de Conhecimento viva em `.specman/knowledge/` (7 pilares).

@@ -45,7 +45,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/o
 | **7. Operations & Maintenance** | `Ops & Release` + `Orchestrator` | Health pós-deploy, `.specman/ops/incident-*.md`, rollback (`git revert`), propostas KB | **👤 gate `rollback`** · **👤 gate `kb_update`** (`specman kb approve`) |
 
 ### Os 3 Mecanismos Obrigatórios
-1. **Base de Conhecimento Viva (`.specman/knowledge/`):** antes de cada tarefa, cada agente carrega apenas os pilares relevantes ao seu papel. Novas decisões são propostas via `npx spec-man kb propose` e só entram na memória após aprovação humana (`npx spec-man kb approve` / gate `kb_update`).
+1. **Base de Conhecimento Viva (`.specman/knowledge/`):** antes de cada tarefa, cada agente carrega apenas os pilares relevantes ao seu papel. Novas decisões são propostas via `npx @wester.toliveira/spec-man kb propose` e só entram na memória após aprovação humana (`npx @wester.toliveira/spec-man kb approve` / gate `kb_update`).
 2. **Revisão de Todo Artefato contra a KB:** `Reviewer & Security` verifica cada artefato antes da entrega; se reprovado, retorna com descobertas objetivas e contador de ciclo (`X / max_review_cycles`).
 3. **Escalonamento & Aprovação Humana:** escala imediatamente para decisão humana quando: (a) atingir `max_review_cycles` / `max_auto_fix_retries`, (b) encontrar item ambíguo, ou (c) tocar atividade baseada em risco (`payment`, `auth`, `pii`, `multi_tenant`, `db_migration`, `pr_merge`, `deploy`, `rollback`, `kb_update`).
 
@@ -83,7 +83,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/o
 ## Situações Especiais
 
 - **Limite de tentativas atingido ou item ambíguo:** pare o loop imediatamente, apresente as descobertas/opções `[1] a/b/c` e aguarde decisão humana.
-- **Atividade de risco (`payment`, `auth`, `pii`, `multi_tenant`, `db_migration`):** exija `npx spec-man gate approve risk_approval` (ou `db_migration`) antes de seguir.
+- **Atividade de risco (`payment`, `auth`, `pii`, `multi_tenant`, `db_migration`):** exija `npx @wester.toliveira/spec-man gate approve risk_approval` (ou `db_migration`) antes de seguir.
 
 ## Estilo de Comunicação
 

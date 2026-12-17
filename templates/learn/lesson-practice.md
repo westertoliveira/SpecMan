@@ -22,7 +22,7 @@ checkpoint: "{{CHECKPOINT}}"
 {{FILES_SCOPE_LIST}}
 
 ## 2. Requisitos e Restrições
-- Implemente sem código pronto; use `npx spec-man learn hint --level 1|2|3` apenas se travar.
+- Implemente sem código pronto; use `npx @wester.toliveira/spec-man learn hint --level 1|2|3` apenas se travar.
 - A solução de referência está lacrada em `solution.md` (SHA-256).
 
 ## 3. Checkpoint com Evidência

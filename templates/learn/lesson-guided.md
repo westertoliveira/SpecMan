@@ -26,7 +26,7 @@ checkpoint: "{{CHECKPOINT}}"
 ## 3. Esqueleto com Lacunas `TODO(learn)`
 ```{{CODE_LANG}}
 // TODO(learn): implemente a lógica principal da task {{TASK_ID}} seguindo o critério de pronto
-// Dica progressiva disponível via: npx spec-man learn hint --level 1
+// Dica progressiva disponível via: npx @wester.toliveira/spec-man learn hint --level 1
 ```
 
 ## 4. Passo a Passo e Armadilhas

@@ -38,7 +38,7 @@
 
 - **Fix mínimo aplicado (arquivos no `files_scope`):** ...
 - **Prevenção (steering/regra/teste):** ...
-- **Validação:** `npx spec-man validate --diff` → PASS/FAIL · `git diff --stat`
+- **Validação:** `npx @wester.toliveira/spec-man validate --diff` → PASS/FAIL · `git diff --stat`
 
 ## 7. Handoff
 

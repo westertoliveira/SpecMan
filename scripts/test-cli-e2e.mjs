@@ -36,7 +36,7 @@ try {
   const ver = runCli(tmpProject, ['--version']).trim();
   check(/^\d+\.\d+\.\d+$/.test(ver), `--version retornou versão válida (${ver})`);
   const help = runCli(tmpProject, ['--help']);
-  check(help.includes('npx spec-man <comando>') && help.includes('gate [modo]') && help.includes('squad') && help.includes('demo'), '--help exibiu comandos esperados');
+  check(help.includes('npx @wester.toliveira/spec-man <comando>') && help.includes('gate [modo]') && help.includes('squad') && help.includes('demo'), '--help exibiu comandos esperados');
   check(help.includes('SPEC-MAN') && help.includes('Orchestrator') && help.includes('Reviewer'), 'painel apresenta Spec-Man e os agentes');
 
   const squadOut = runCli(tmpProject, ['squad']);

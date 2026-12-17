@@ -88,7 +88,7 @@ if (!command || command === '--help' || command === '-h') {
   spec-man v${pkg.version}  ·  10 Agentes · 7 Fases SDLC · 3 Mecanismos (KB + Revisão + Escalonamento Humano)
 
   Uso:
-    npx spec-man <comando>           (ou "specman <comando>")
+    npx @wester.toliveira/spec-man <comando>           (ou "specman <comando>")
     npx speclearn "<tema|projeto>"   (ou "specman --learn \"<tema|projeto>\"")
 
   Comandos:
@@ -140,7 +140,7 @@ if (!command || command === '--help' || command === '-h') {
     console.log(chalk.hex('#facc15').bold(`  ▶ Sessão/demanda em andamento detectada: ${d.id} (modo: ${d.mode} · estágio: ${d.stage})`));
     console.log(chalk.gray(`    Próxima ação: ${d.nextAction}`));
     const resumeHint = d.mode === 'learn' ? '/speclearn' : '/specman';
-    console.log(chalk.gray(`    Rode "npx spec-man resume" ou abra "${resumeHint}" no chat para continuar automaticamente.\n`));
+    console.log(chalk.gray(`    Rode "npx @wester.toliveira/spec-man resume" ou abra "${resumeHint}" no chat para continuar automaticamente.\n`));
   }
 
   if (showIntro) {
@@ -162,7 +162,7 @@ if (!commands[command]) {
     process.exit(0);
   }
   console.error(`\n  Comando desconhecido: "${command}"`);
-  console.error('  Execute "npx spec-man --help" para ver os comandos disponíveis.\n');
+  console.error('  Execute "npx @wester.toliveira/spec-man --help" para ver os comandos disponíveis.\n');
   process.exit(1);
 }
 

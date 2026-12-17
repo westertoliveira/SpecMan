@@ -43,7 +43,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/r
 
 ## Atividades por Etapa
 
-1. **E1 — Conferência Determinística:** confirme que `npx spec-man validate --diff` e (em `control`) `npx spec-man trace` passaram e que `qa-report.md` tem CI real 🟢 e 100% dos ACs validados. Em `lite`, execute **1 rodada consolidada** no diff/PR (sem pedágio por fase).
+1. **E1 — Conferência Determinística:** confirme que `npx @wester.toliveira/spec-man validate --diff` e (em `control`) `npx @wester.toliveira/spec-man trace` passaram e que `qa-report.md` tem CI real 🟢 e 100% dos ACs validados. Em `lite`, execute **1 rodada consolidada** no diff/PR (sem pedágio por fase).
 2. **E2 — Auditoria Cruzada & Security (Seletiva por Risco):** cruze `requirements`/`brief` × `design` × `tasks` × `diff` × `qa-report`. Execute `references/security-audit.md` **seletivamente quando houver gatilho de risco** (`auth`, `payment`, `pii`, `multi_tenant`, `upload`, `public_contract`, `db_migration`, `upgrade`) e registre achados com arquivo, linha e correção exata.
 3. **E3 — Parecer para Human Review:** salve `.specman/specs/<id>/reviews/<scope>-review.md` via `.specman/templates/review-report-template.md`, proponha título/descrição limpa de PR e devolva ao Orchestrator para o humano **aprovar, rejeitar ou pedir ajustes**.
 

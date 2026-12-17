@@ -5,10 +5,10 @@ O modo **`control`** é o padrão do SpecMan para repositórios corporativos, si
 ## 1. Instalação Segura no Repositório
 ```bash
 # 1. Veja exatamente o que será criado/mesclado antes de gravar nada
-npx spec-man install --dry-run
+npx @wester.toliveira/spec-man install --dry-run
 
 # 2. Instale em modo offline/local (preserva AGENTS.md/CLAUDE.md e cria backup automático)
-npx spec-man install --yes --offline
+npx @wester.toliveira/spec-man install --yes --offline
 ```
 
 ## 2. Governança + `CODEOWNERS` + Branch Protection
@@ -26,12 +26,12 @@ active = "control"
 > /schemas/                @org/tech-leads
 > /.github/workflows/      @org/platform
 > ```
-> Qualquer alteração nesses arquivos sem gate `policy` aprovado em terminal interativo é bloqueada pelo `npx spec-man validate --diff`.
+> Qualquer alteração nesses arquivos sem gate `policy` aprovado em terminal interativo é bloqueada pelo `npx @wester.toliveira/spec-man validate --diff`.
 
 ## 3. Fluxo Diário (Com Roteamento `lite` vs `control`)
 1. **Triagem rápida (`specman start` ou `/specman start`):**
    ```bash
-   npx spec-man start "corrigir cor do botão salvar na tela de perfil"
+   npx @wester.toliveira/spec-man start "corrigir cor do botão salvar na tela de perfil"
    ```
    - **1 task sem risco crítico (`lite`):** cria `brief.md` único + registra em `.specman/HISTORY.md` (`#001, #002...`) + branch GitFlow → **Dev → QA → Reviewer → PR**.
    - **2+ tasks ou gatilho de risco (`control`):** ativa `Architect`, `Planner` (se >1 task) e especialistas por gatilho (`Security`, `UX/UI`, `DB`).
@@ -40,8 +40,8 @@ active = "control"
 3. **Execução:** `specman` coordena ondas dentro do `files_scope`; no gate `task` (padrão) você revisa cada tarefa antes de avançar.
 4. **Hook local + CI no PR:**
    ```bash
-   npx spec-man hooks install           # valida antes de cada git push
-   npx spec-man validate --diff --strict
-   npx spec-man trace                   # gera matriz REQ -> AC -> Task -> Commit -> Gate
+   npx @wester.toliveira/spec-man hooks install           # valida antes de cada git push
+   npx @wester.toliveira/spec-man validate --diff --strict
+   npx @wester.toliveira/spec-man trace                   # gera matriz REQ -> AC -> Task -> Commit -> Gate
    ```
 5. **Merge:** o squad nunca aprova o próprio PR nem faz merge em `main`/`develop`.

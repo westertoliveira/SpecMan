@@ -1,40 +1,49 @@
-# Protocolo de Delegação para Subagentes (`spec-man`)
+# Protocolo de Delegação Real para Subagentes (`spec-man` v5)
 
-O **Orchestrator (`specman`)** coordena os especialistas respeitando as capacidades do hospedeiro:
+> **Regra de ouro:** **NUNCA** invoque um subagente genérico sem ID/papel oficial. Cada etapa do fluxo deve ser executada pelo **subagente nomeado `specman-<role>`** (definições geradas em `.claude/agents/<id>.md`, `.agents/agents/<id>.md` e `.specman/_config/subagents.json`).
 
-## 1. Capacidades do hospedeiro e isolamento
-- Delegue em paralelo apenas quando o hospedeiro permitir e os `files_scope` forem disjuntos; caso contrário, execute sequencialmente e registre a limitação.
-- Isole `QA & CI` e `Reviewer & Security` de quem implementou sempre que possível.
-- **Carregamento da Base de Conhecimento:** todo subagente deve carregar os pilares de `.specman/knowledge/` listados em seu `Cabeçalho do Agente` antes de iniciar a tarefa.
+## 1. Cadeia de Handoff entre Papéis
 
-## 2. Template Obrigatório de Prompt para Delegação
+Cada agente conhece seu `next_agents` oficial (em `lib/agents/registry.js`):
+- **Se o hospedeiro permitir delegação direta entre subagentes:** invoque diretamente o próximo `specman-<role>` pelo ID oficial.
+- **Se o hospedeiro permitir apenas 1 nível (orquestrador → subagente):** retorne um bloco `HANDOFF_PACKET` e o **Orchestrator (`specman`)** é obrigado a invocar exatamente aquele `next_agent` pelo ID oficial.
 
-```text
-Você está atuando como **[Papel]** no fluxo spec-man.
-Inicie sua resposta com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/<icone>.png`) ao lado do nome do papel (se o ambiente não renderizar imagem, use apenas `**Papel:**` sem emojis/símbolos substitutos). Quando houver 2+ instâncias em paralelo, numere `<Papel> #1`, `<Papel> #2`...
-
-1. Leia suas instruções em: `<caminho-skills>/<id-do-skill>/SKILL.md` (e o playbook em `references/` aplicável)
-2. Carregue os pilares da Base de Conhecimento listados no seu Cabeçalho (`.specman/knowledge/*.md`)
-3. Leia `.specman/templates/communication-guide.md`
-4. Context Slice mínimo:
-   - Alma: `.specman/context/project-soul.md`
-   - Handoff: `.specman/specs/<id>/handoff.md` (se existir)
-   - Artefatos específicos desta etapa: [listar apenas os necessários]
-5. Escopo exato desta chamada: [Fase 1–7 + tarefa/escopo]
-6. Ao concluir: salve os artefatos obrigatórios, proponha atualização na KB (`specman kb propose`) se houver nova decisão e retorne resumo objetivo (máx. 10 linhas) para o checkpoint.
+```yaml
+HANDOFF_PACKET:
+  from_agent: specman-business-analyst
+  next_agent: specman-architect
+  intent_command: /feature
+  autonomy_level: 4
+  artifacts_ready:
+    - .specman/specs/<id>/intent.md
+    - .specman/specs/<id>/requirements.md
+  kb_pillars:
+    - architecture-patterns
+    - security-policies
+  flagged: []
+  gate_required: null
+  next_action: "Gerar design.md (+ Contracts + Threat Model)"
 ```
 
-## 3. Tabela Oficial das 10 Skills (9 Core + 1 Mentor)
+## 2. Capacidades do hospedeiro e isolamento
+- Delegue em paralelo apenas quando o hospedeiro permitir, cada task tiver seu próprio worktree (quando possível) e os `files_scope` forem disjuntos.
+- Isole **`specman-qa-engineer`** (Fresh Verifier, contexto limpo) e **`specman-security-reviewer`** de quem implementou.
+- **Session Loop (Fase 4):** todo agente implementador executa **`Explore (somente leitura) → Plan (sem edições) → Implement (files_scope + locked_tests) → Verify (até passar ou max_retries) → Commit`**.
+- **Carregamento seletivo da KB:** cada subagente carrega apenas os pilares de `.specman/knowledge/` listados no seu `Cabeçalho do Agente`.
 
-| Avatar PNG (`24×24`) | Papel no Chat | Especialidade | Fases | Caminho do Skill |
-| :---: | :--- | :--- | :--- | :--- |
-| `orchestrator.png` | **Orchestrator** | Coordenação, Ondas, Checkpoints & Gates | Todas | `specman/SKILL.md` |
-| `architect.png` | **Architect** | Discovery, Requirements, Design (+ Threat Model) & Upgrade | 1 e 2 | `specman-arquiteto/SKILL.md` |
-| `designer.png` | **Designer** | UX & UI (Fluxos, Design System & Protótipo) | 2 *(UI)* | `specman-designer/SKILL.md` |
-| `planner.png` | **Planner** | Decomposição (`tasks.md` + `backlog.json` + `files_scope`) | 3 | `specman-planner/SKILL.md` |
-| `backend-dev.png` | **Backend Dev** (`#1`, `#2`...) | APIs, Domínio, DB/Migrations & Debug/RCA | 4 *(Back)* | `specman-dev-senior-backend/SKILL.md` |
-| `frontend-dev.png` | **Frontend Dev** (`#1`, `#2`...) | UI, Estado, 4 Estados, A11y & Debug UI | 4 *(Front)* | `specman-dev-senior-frontend/SKILL.md` |
-| `qa-engineer.png` | **QA & CI** | Esteira CI real, ACs, Bordas & Regressão | 5 | `specman-qa/SKILL.md` |
-| `reviewer.png` | **Reviewer & Security** | Revisão de TODO artefato contra KB + OWASP/LGPD + PR | Todas + 5 | `specman-reviewer/SKILL.md` |
-| `ops.png` | **Ops & Release** | Deploy, Smoke Test, Monitoramento, Incidentes & Rollback | 6 e 7 | `specman-ops/SKILL.md` |
-| `mentor.png` | **Mentor (SpecLearn)** | Ensino didático e ilustrativo (`.specman/learn/**`) | Modo `learn` | `specman-mentor/SKILL.md` |
+## 3. Tabela Oficial dos 12 Agentes (11 Core + 1 Mentor)
+
+| ID Oficial (`subagent_type`) | Papel no Chat | Especialidade | Fases | Skill |
+| :--- | :--- | :--- | :--- | :--- |
+| `specman` | **Orchestrator** | Roteamento `/intent`, loops, ondas, checkpoints & gates | Todas | `specman/SKILL.md` |
+| `specman-product-manager` | **Product Manager** | Escopo, `Non-goals` & aceite de `intent.md` | 1 | `specman-product-manager/SKILL.md` |
+| `specman-business-analyst` | **Business Analyst** | `requirements.md` & `AC-xx.y` (`GIVEN/WHEN/THEN`) | 1 | `specman-business-analyst/SKILL.md` |
+| `specman-architect` | **Architect** | Discovery, `design.md`, `Contracts` & *Threat Model* | 1 e 2 | `specman-architect/SKILL.md` |
+| `specman-product-designer` | **Product Designer** | Entrevista UX/UI (`ui/<Hxx>-brief.md`), tokens & protótipo | 2 *(UI)* | `specman-product-designer/SKILL.md` |
+| `specman-planner` | **Delivery Planner** | `tasks.md` (`[P]`, `locked_tests`, `files_scope`) | 3 | `specman-planner/SKILL.md` |
+| `specman-backend-engineer` | **Backend Engineer** | APIs, domínio, DB/migrations & *Session Loop* | 4 *(Back)* | `specman-backend-engineer/SKILL.md` |
+| `specman-frontend-engineer` | **Frontend Engineer** | UI, 4 estados, WCAG AA & *Session Loop* | 4 *(Front)* | `specman-frontend-engineer/SKILL.md` |
+| `specman-qa-engineer` | **QA Engineer** | Fresh Verifier, CI real, *locked tests* & `verify.md` | 5 | `specman-qa-engineer/SKILL.md` |
+| `specman-security-reviewer` | **Security Reviewer** | Revisão KB + OWASP/LGPD + `FLAGGED` em `review.md` | Todas + 5 | `specman-security-reviewer/SKILL.md` |
+| `specman-release-ops` | **Release & Ops Engineer** | `release.md`, smoke `/health`, incidentes, rollback & `compound-note.md` | 6 e 7 | `specman-release-ops/SKILL.md` |
+| `specman-mentor` | **Learning Mentor** | `autonomy-level` 0–2 (`.specman/learn/**`) | 0–2 | `specman-mentor/SKILL.md` |

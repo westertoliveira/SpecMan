@@ -93,7 +93,7 @@ test('modo learn cria licao, registra dicas progressivas, checkpoint e valida so
     assert.equal(started.learn_level, 'guided');
     assert.equal(started.stack, 'quarkus');
     assert.ok(started.active_agents.includes('specman-mentor'));
-    assert.ok(!started.active_agents.includes('specman-dev-senior-backend'));
+    assert.ok(!started.active_agents.includes('specman-backend-engineer'));
 
     const lessonId = started.current_lesson;
     const lessonDir = join(tmp, '.specman', 'learn', lessonId);
@@ -528,7 +528,7 @@ test('renderLogo exibe os 9 agentes core (com Planner e Ops) sem wrap', async ()
   const { default: chalk } = await import('chalk');
   const out = renderLogo(chalk, { columns: 100 });
   assert.match(out, /SPEC-MAN/);
-  assert.match(out, /9 Agentes/);
+  assert.match(out, /11 Agentes/);
   assert.match(out, /Orchestrator/);
   assert.match(out, /Architect/);
   assert.match(out, /Designer/);

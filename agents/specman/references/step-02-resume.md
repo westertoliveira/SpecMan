@@ -14,5 +14,5 @@ Sempre que `/specman` for ativado com uma demanda em andamento (`active_demand` 
    - Se faltarem `requirements.md`, `design.md` (incluindo escavação do módulo alvo se faltante) ou `tasks.md`, gere os artefatos ausentes.
    - Se o plano (`tasks.md`) não estiver aprovado (em modo `control`), apresente-o para aprovação + ofereça conexão Jira/Trello/Linear/GitHub (`npx @wester.toliveira/spec-man connect`).
    - Se houver tarefas pendentes ou interrompidas, retome da primeira tarefa pronta no último estado confirmado.
-   - Depois da implementação, execute CI, QA, `npx @wester.toliveira/spec-man validate --diff` e Reviewer; quando houver empacotamento/deploy, finalize com `Ops & Release` (`specman-ops`) para build, smoke test e `release-report.md`.
+   - Depois da implementação, execute CI, QA, `npx @wester.toliveira/spec-man validate --diff` e Reviewer; quando houver empacotamento/deploy, finalize com `Ops & Release` (`specman-release-ops`) para build, smoke test e `release-report.md`.
    - Em modo `control`, solicite autorização antes de push ou abertura de PR; nunca aprove o próprio PR nem faça merge em `main` ou `develop`.

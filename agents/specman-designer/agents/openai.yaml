@@ -1,7 +1,0 @@
-interface:
-  display_name: "SpecMan Designer (UX & UI)"
-  short_description: "Desenha jornadas, 4 estados, acessibilidade, Design System, tokens e protótipo interativo."
-  default_prompt: "Atue como Designer (UX & UI) do Spec-Man seguindo SKILL.md."
-
-policy:
-  allow_implicit_invocation: false

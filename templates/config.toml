@@ -6,8 +6,13 @@ name = "{{PROJECT_NAME}}"
 output_folder = "{{OUTPUT_FOLDER}}"
 
 [mode]
-active = "control"                # control (SpecMan) | learn (SpecLearn)
-allow_learn_mode = true           # Permite ativar o modo SpecLearn (aprendizado guiado progressivo)
+active = "control"                # control (SpecMan) | learn (SpecLearn) — alias legado de [autonomy]
+allow_learn_mode = true           # Permite ativar o modo SpecLearn (autonomy-level 0–2)
+
+[autonomy]
+level = 4                         # 0 autocomplete | 1 guided-example | 2 pair-programming | 3 reviewed-task | 4 spec-driven | 5 supervised-autopilot | 6 dark-factory
+default_intent = "feature"        # task | feature | refactor | bugfix | optimize | migrate | design | beautify | debug
+explore_before_implement = true   # Exige etapa Explore (somente leitura) no Session Loop antes de planejar/editar
 
 [knowledge]
 enabled = true                    # Base de Conhecimento viva em .specman/knowledge/ (7 pilares)
@@ -34,7 +39,8 @@ doc_language = "{{DOC_LANGUAGE}}"
 requirements_design = false   # Revisão intermediária opcional de requisitos e design
 tasks = true                  # Aprovação obrigatória do plano antes da implementação
 parallel_dispatch = false     # Opcional: se true, Tech Lead pede confirmação antes de cada onda paralela
-design = true                 # Gate interativo de UX/UI após requirements.md quando a demanda envolve frontend
+design_brief = true           # Gate humano após entrevista UX/UI (ui/<Hxx>-brief.md), antes de gerar protótipo
+design = true                 # Gate interativo de UX/UI após protótipo quando a demanda envolve frontend
 db_migration = true           # Trava de segurança: pausa se DB Specialist sinalizar mudança crítica de schema
 execution_level = "{{GATE_MODE}}"   # task (padrão) | autopilot (alterável a qualquer momento)
 pr_merge = true               # Autorização obrigatória antes de push ou abertura de PR
@@ -53,6 +59,10 @@ block_secrets = true              # Bloqueia segredos/credenciais e arquivos .en
 require_migration_gate = true     # Exige aprovação registrada em gates-log.jsonl para migrations
 require_dependency_approval = true # Exige aprovação para novas dependências em manifestos
 block_deleted_tests = true        # Bloqueia exclusão de arquivos de teste sem exceção aprovada
+block_locked_test_edits = true    # Bloqueia edição/enfraquecimento de testes travados (regressão) sem gate humano
+warn_spec_drift = true            # Alerta quando código de produção muda sem atualização de spec/contrato
+block_spec_drift = false          # Se true, transforma spec drift em erro bloqueante no validate --diff
+locked_test_globs = []            # Ex.: ["tests/regression/**"]
 max_diff_files = 25               # Limite máximo de arquivos alterados por PR/diff
 max_diff_lines = 1200             # Limite máximo de linhas alteradas (adições + remoções)
 migration_globs = [
@@ -90,12 +100,6 @@ require_clean_tree = true
 provider = "{{TRACKER_PROVIDER}}"      # auto | jira | trello | github | linear | local
 sync_local_board = true
 sync_mode = "checkpoints"             # checkpoints (backlog, início história/épico, fim de onda, QA, PR) | task
-
-[openbot]
-enabled = false                       # Ative para espelhar os 10 agentes + pilares KB + workflow de 7 fases no openbot.run
-root_dir = "~/OpenBot"                # Caminho local do workspace OpenBot
-sync_mode = "bidirectional"           # push | pull | bidirectional
-preserve_model_config = true          # Nunca sobrescreve o modelo/provider escolhido no OpenBot
 
 [superboard]
 enabled = false                       # Ative para integrar backlog.json ao GitHub Project Kanban (EricTechPro/super-board)

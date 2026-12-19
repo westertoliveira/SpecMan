@@ -47,24 +47,20 @@ test('topoSortTasks e buildIssuePayload montam Blocked by #N, files_scope, AC-xx
   assert.ok(payload.body.includes('npx @wester.toliveira/spec-man validate --diff --task T02'));
 });
 
-test('install --full configura SpecMan + OpenBot + Super-Board em 1 comando e push/pull funcionam com idempotência', async () => {
+test('install --full configura SpecMan + Super-Board em 1 comando e push/pull funcionam com idempotência', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'specman-sb-full-'));
-  const openbotDir = mkdtempSync(join(tmpdir(), 'specman-sb-ob-'));
   const prevCwd = process.cwd();
   try {
     initRepo(dir);
     process.chdir(dir);
 
-    // 1. Instalação unificada --full (SpecMan + OpenBot + SuperBoard)
-    await install(['--yes', '--full', '--engines=claude-code', `--openbot-dir=${openbotDir}`, '--no-anim']);
+    // 1. Instalação unificada --full (SpecMan + SuperBoard)
+    await install(['--yes', '--full', '--engines=claude-code', '--no-anim']);
 
     assert.equal(existsSync(join(dir, '.specman', 'knowledge', 'security-policies.md')), true);
     assert.equal(existsSync(join(dir, '.specman', 'superboard-guardrails.md')), true);
-    assert.equal(existsSync(join(openbotDir, 'Shared', 'Workflows', 'specman-sdlc-7-phases.json')), true);
-    assert.equal(existsSync(join(openbotDir, 'Agents', 'specman-planner', 'avatar.png')), true);
 
     const cfgText = readFileSync(join(dir, '.specman', 'config.toml'), 'utf8');
-    assert.match(cfgText, /\[openbot\][\s\S]*enabled = true/);
     assert.match(cfgText, /\[superboard\][\s\S]*enabled = true/);
     assert.match(cfgText, /repo = "acme\/demo-app"/);
 
@@ -147,6 +143,5 @@ test('install --full configura SpecMan + OpenBot + Super-Board em 1 comando e pu
   } finally {
     process.chdir(prevCwd);
     rmSync(dir, { recursive: true, force: true });
-    rmSync(openbotDir, { recursive: true, force: true });
   }
 });

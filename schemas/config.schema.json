@@ -18,6 +18,17 @@
         "allow_learn_mode": { "type": "boolean" }
       }
     },
+    "autonomy": {
+      "type": "object",
+      "properties": {
+        "level": { "type": "integer", "minimum": 0, "maximum": 6 },
+        "default_intent": {
+          "type": "string",
+          "enum": ["task", "feature", "refactor", "bugfix", "optimize", "migrate", "design", "beautify", "debug"]
+        },
+        "explore_before_implement": { "type": "boolean" }
+      }
+    },
     "knowledge": {
       "type": "object",
       "properties": {
@@ -63,6 +74,7 @@
         "requirements_design": { "type": "boolean" },
         "tasks": { "type": "boolean" },
         "parallel_dispatch": { "type": "boolean" },
+        "design_brief": { "type": "boolean" },
         "design": { "type": "boolean" },
         "db_migration": { "type": "boolean" },
         "execution_level": { "type": "string", "enum": ["task", "autopilot"] },
@@ -88,6 +100,10 @@
         "require_migration_gate": { "type": "boolean" },
         "require_dependency_approval": { "type": "boolean" },
         "block_deleted_tests": { "type": "boolean" },
+        "block_locked_test_edits": { "type": "boolean" },
+        "warn_spec_drift": { "type": "boolean" },
+        "block_spec_drift": { "type": "boolean" },
+        "locked_test_globs": { "type": "array", "items": { "type": "string" } },
         "max_diff_files": { "type": "integer", "minimum": 1 },
         "max_diff_lines": { "type": "integer", "minimum": 1 },
         "migration_globs": { "type": "array", "items": { "type": "string" } },
@@ -120,15 +136,6 @@
         "provider": { "type": "string", "enum": ["auto", "jira", "trello", "github", "linear", "local"] },
         "sync_local_board": { "type": "boolean" },
         "sync_mode": { "type": "string", "enum": ["checkpoints", "task"] }
-      }
-    },
-    "openbot": {
-      "type": "object",
-      "properties": {
-        "enabled": { "type": "boolean" },
-        "root_dir": { "type": "string" },
-        "sync_mode": { "type": "string", "enum": ["push", "pull", "bidirectional"] },
-        "preserve_model_config": { "type": "boolean" }
       }
     },
     "superboard": {

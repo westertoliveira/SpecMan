@@ -1,27 +1,26 @@
-# Catálogo de Comandos do Orchestrator
+# Catálogo de Comandos do Orchestrator (`spec-man` v5)
 
-Leia este arquivo quando o usuário invocar um comando de controle ou precisar do passo a passo detalhado.
+## Comandos por Intenção (`/intent`)
 
-## Comandos de controle e SDLC
+1. **`/task <intent>`** — tarefa pequena e clara (`intent` curto → `Explore → Plan → Implement → Verify → Commit`).
+2. **`/feature <intent>`** — feature completa (7 fases: `product-manager` → `business-analyst` → `architect` (+ `product-designer` se UI) → `planner` → Devs → `qa-engineer` → `security-reviewer` → `release-ops`).
+3. **`/refactor <intent>`** — baseline no `specman-qa-engineer` → `Explore` + invariantes no `specman-architect` → implementação → re-baseline → review.
+4. **`/bugfix <intent>`** — evidência → **locked test** (vermelho→verde) → fix mínimo → fresh verify (`verify.md`) → review.
+5. **`/debug <intent>`** *(alias: `investigate`)* — 100% somente leitura; `specman-architect`/Devs geram RCA ou `.specman/investigations/<slug>.md`.
+6. **`/optimize <intent>`** — benchmark baseline → hipótese → otimização → re-benchmark antes/depois.
+7. **`/migrate <intent>`** *(alias: `upgrade`)* — breaking changes + rollback → `dependency_approval` → execução incremental → smoke test.
+8. **`/design <intent>`** — **entrevista humana UX/UI obrigatória** (`ui/<Hxx>-brief.md` + gate `design_brief`) → tokens/4 estados → protótipo (`gate design`).
+9. **`/beautify <intent>`** — refino visual sem mudar lógica: entrevista rápida → tokens/spacing/a11y → screenshot antes/depois.
 
-1. **`gate task` | `gate autopilot` (ou `auto`)** — siga `references/gate-controller.md` e atualize via `npx @wester.toliveira/spec-man gate ...`.
-2. **`pause` / `resume [id]`** — salva `handoff.md`, move `active_demand` para `paused_demands` ou retoma via `references/step-02-resume.md`.
-3. **`amend <descrição>`** — registra emenda em `requirements.md`, avalia impacto em `design.md`/`tasks.md` com o humano antes de devolver para Build.
-4. **`sync`** — aciona `Architect` (`discovery-reverse.md`) em atualização incremental de `project-soul.md`, `project-profile.json` e `steering/*`.
-5. **`status [agente]`** — mostra progresso (`Épico → História → Task → Subtask`), entregas e `git diff --stat` (consolidado ou filtrado por agente).
-6. **`design-system`** — aciona `Architect` (catalogar componentes) → `Designer` (`design-system.md` + `tokens.json`) → `Frontend Dev` (tela DEV se solicitado).
-7. **`start <demanda>`** — classifica tipo (`bugfix`, `hotfix`, `ui_tweak`, `refactor`, `upgrade`, `feature`), gatilhos de risco e branch GitFlow; oferece `[1] lite` vs `[2] control`.
-8. **`investigate <fluxo>` (Reverse-Engineering)** — 100% somente leitura; `Architect` (`discovery-reverse.md`) gera `.specman/investigations/<slug>.md` com link `file://` e atualiza `steering/*`.
-9. **`refactor <alvo>`** — baseline obrigatório no `QA & CI` → `Architect` gera `design.md` com invariantes → aprovação → Devs → `QA & CI` → `Reviewer`.
-10. **`upgrade <stack ou tecnologia>`** — `Architect` (`upgrade-migration.md`) mapeia breaking changes, deprecations e plano incremental → aprovação + `dependency_approval` → Devs → baseline + `QA & CI` → `Reviewer` → smoke test.
-11. **`hotfix <descrição>`** — `Backend`/`Frontend Dev` (`debug-rca.md`) faz RCA + teste de regressão vermelho→verde + fix mínimo → `QA & CI` → `Reviewer` → autorização de PR/deploy.
-12. **`deploy` / `release`** — após Human Review aprovado e autorização explícita, `Backend Dev` (`release-deploy.md`) empacota e `QA & CI` executa smoke test (`/health` + fluxo core).
-13. **`incident <sintoma>` / `rollback <Txx|Onda|SHA>`** — siga `references/ops-feedback.md`: registra incidente em `.specman/ops/`, reverte com `git revert` (nunca `git reset --hard`) e retroalimenta `steering/*` + `HISTORY.md`.
-14. **`pr-status`** — executa `gh pr view` e `gh pr checks`, lista apontamentos e oferece corrigir até ficar verde.
-15. **`mode control | learn`** — alterna entre `control` e `learn` respeitando `allow_learn_mode`.
-16. **`learn <assunto>` / `hint` / `checkpoint` / `review` / `solution`** — modo SpecLearn com `specman-mentor` (somente `.specman/learn/**`; humano escreve o código).
-17. **`connect [jira|trello|linear|github|superboard|penpot|pendev|figcraft|stitch|figma]`** — configura MCP ou integração via `npx @wester.toliveira/spec-man connect <provider>`; sincronização de board segue `references/tracker-sync.md`.
-18. **`openbot sync | pull | status`** — espelha os 10 agentes, pilares KB e workflow de 7 fases entre o repo `SpecMan` e o workspace local do `openbot.run`.
-19. **`superboard setup | push | pull | status`** — integra `backlog.json` ao GitHub Project Kanban do `EricTechPro/super-board` (com `Blocked by #N`, `files_scope` e guardrails `validate --diff`).
-20. **`kb status | propose | approve | reject`** — gerencia a Base de Conhecimento viva em `.specman/knowledge/` (7 pilares).
-21. **`ajuda` | `help`** — leia `references/help.md` e apresente o guia simples dos 10 agentes, 7 fases e 3 mecanismos.
+## Comandos de Controle & Governança
+
+- **`autonomy <0..6>`** — ajusta `[autonomy] level` (`0 autocomplete`, `1 guided-example`, `2 pair-programming`, `3 reviewed-task`, `4 spec-driven`, `5 supervised-autopilot`, `6 dark-factory`).
+- **`gate task` | `gate autopilot`** — aliases legados para níveis `3` e `5` (`references/gate-controller.md`).
+- **`pause` / `resume [id]`** — salva/retoma `handoff.md`.
+- **`amend <descrição>`** — registra emenda em `requirements.md` e avalia impacto.
+- **`sync`** — atualiza `project-soul.md`, `project-profile.json` e `steering/*`.
+- **`status [agente]`** — progresso, `autonomy-level` e `Flow & Quality Signals` (*leading metrics*).
+- **`hooks install [--pre-commit]`** — instala `pre-push` e/ou `pre-commit` determinístico.
+- **`kb status | propose | approve | reject`** — Base de Conhecimento viva (7 pilares).
+- **`pr-status`** — checks do CI remoto e comentários de review.
+- **`help`** — leia `references/help.md`.

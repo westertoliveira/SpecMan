@@ -24,7 +24,7 @@ test('state.schema.json aceita state válido v2.3', () => {
     paused_demands: [],
     project_excavated: false,
     engines: ['claude-code', 'antigravity'],
-    agents: ['specman', 'specman-arquiteto'],
+    agents: ['specman', 'specman-architect'],
     checkpoints: {},
     created_files: [],
     merged_files: ['AGENTS.md'],
@@ -57,14 +57,14 @@ test('migrateState converte gate_mode legado (history/wave), descarta agentes le
     gate_mode: 'history',
     git_strategy: 'story',
     engines: ['codex'],
-    agents: ['specman', 'specman-qa', 'specman-market', 'specman-factory', 'agente-custom', 'specman'],
+    agents: ['specman', 'specman-qa-engineer', 'specman-market', 'specman-factory', 'agente-custom', 'specman'],
   };
   const { state, migrationsApplied } = migrateState(legacy, '2.4.0');
   assert.equal(state.schema_version, CURRENT_SCHEMA_VERSION);
   assert.equal(state.mode, 'control');
   assert.equal(state.gate_mode, 'autopilot');
   assert.equal(state.version, '2.4.0');
-  assert.deepEqual(state.agents, ['specman', 'specman-qa']);
+  assert.deepEqual(state.agents, ['specman', 'specman-qa-engineer']);
   assert.ok(Array.isArray(state.merged_files));
   assert.ok(migrationsApplied.length >= 3);
   assert.ok(migrationsApplied.some((m) => m.includes('agentes legados/desconhecidos removidos: 4')));

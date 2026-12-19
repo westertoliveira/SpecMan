@@ -1,44 +1,39 @@
-# Guia Detalhado do Fluxo Spec-Man (10 Agentes · 7 Fases · 3 Mecanismos)
+# Guia Detalhado do Fluxo Spec-Man (v5 — 12 Agentes · 3 Loops · `autonomy-level 0–6`)
 
-O **Spec-Man** organiza todo o ciclo de engenharia em **7 Fases oficiais do SDLC**, operadas por **10 agentes equilibrados** (9 Core + 1 Mentor) e sustentadas por **3 Mecanismos Transversais**, com todos os artefatos centralizados em **`.specman/`**.
+O **Spec-Man** organiza o desenvolvimento AI-Native em **3 loops aninhados** (*Lifecycle*, *Unit*, *Session*), operados por **12 agentes nomeados** (11 Core + 1 Learning Mentor) com **gates humanos insubstituíveis**.
 
 ---
 
-## 1. As 7 Fases Oficiais
+## 1. Os 3 Loops Aninhados
 
-| Fase | Nome Oficial | Agente(s) | Entregas | Revisão & Gate |
+1. **Lifecycle Loop (Feature — dias/semanas):** as **7 Fases** oficiais abaixo, fechando com `incident → novo intent.md` e `+1 eval`.
+2. **Unit Loop (Story/Módulo — horas/dias):** `Spec → Plan → Tasks → Implement → Verify → Review & Merge → Compound (compound-note.md)`.
+3. **Session Loop (Task — minutos, worktree próprio quando paralelo):** **`Explore` (somente leitura)** → `Plan` (sem edições) → `Implement` (`files_scope` + `locked_tests`) → `Verify` (repete até passar ou `max_auto_fix_retries`) → `Commit`.
+
+## 2. As 7 Fases Oficiais & 12 Agentes
+
+| Fase | Nome Oficial | Agente(s) (`subagent_type`) | Artefatos | Revisão & Gate |
 | :---: | :--- | :--- | :--- | :--- |
-| **1** | **Requirements & Analysis** | `Architect` | `.specman/context/project-soul.md`, `.specman/steering/*`, `requirements.md` *(ou `brief.md` / `investigations/*`)* | `Reviewer` vs KB · ambiguidades escalam ao humano |
-| **2** | **Design & Architecture** | `Architect` + `Designer` *(se UI)* | `design.md` *(+ Threat Model)*, `ui-spec.md`, protótipo interativo | `Reviewer` vs KB · **👤 gate `design`** *(se UI)* · `risk_approval` |
-| **3** | **Planning & Decomposition** | `Planner` | `tasks.md` + `backlog.json` (`files_scope`, `depends_on`, `AC-xx.y`) | `Reviewer` vs KB · **👤 gate `plan`** |
-| **4** | **Implementation & Build** | `Orchestrator` → `Backend Dev` + `Frontend Dev` *(ou `Mentor` em `learn`)* | Código + testes no `files_scope`, migrations reversíveis, RCA, `tasks/<Txx>-summary.md` | **Checkpoint ao fim de cada task** · **👤 `db_migration` / `risk_approval`** |
-| **5** | **Test & Verification** | `QA & CI` → `Reviewer & Security` | `qa-report.md` (CI real + 100% ACs), `validate --diff`, `trace`, `reviews/*.md` | `Reviewer` vs KB + OWASP/LGPD · **👤 gate `pr_merge`** |
-| **6** | **Deployment & Release** | `Ops & Release` + `QA & CI` | `Dockerfile`/CI-CD/`RUNBOOK.md`, `release-report.md`, smoke test `/health` | `Reviewer` vs KB · `validate --phase release` · **👤 gate `deploy`** |
-| **7** | **Operations & Maintenance** | `Ops & Release` + `Orchestrator` | Health pós-deploy, `.specman/ops/incident-*.md`, rollback (`git revert`), propostas KB | **👤 gate `rollback`** · **👤 gate `kb_update`** |
+| **1** | **Requirements & Analysis** | `specman-product-manager` → `specman-business-analyst` | `intent.md`, `requirements.md` (`GIVEN/WHEN/THEN`, `Non-goals`, `Open Questions`) | **👤 `intent`** · `specman-security-reviewer` vs KB |
+| **2** | **Design & Architecture** | `specman-architect` + `specman-product-designer` *(se UI)* | `design.md` (`Contracts`, *Threat Model*), **`ui/<Hxx>-brief.md`**, `ui/<Hxx>-spec.md`, `ui/<Hxx>-preview.html` | **👤 `design_brief`** *(após entrevista)* · **👤 `design`** *(após protótipo)* |
+| **3** | **Planning & Decomposition** | `specman-planner` | `tasks.md` (`[P]`, *Session Loop*), `backlog.json` (`files_scope`, `locked_tests`) | **👤 `plan`** |
+| **4** | **Implementation & Build** | `specman-backend-engineer` + `specman-frontend-engineer` *(ou `specman-mentor` níveis 0–2)* | Código + testes no `files_scope`, `tasks/<Txx>-summary.md` | **Session Loop** · **👤 `db_migration` / `risk_approval`** |
+| **5** | **Test & Verification** | `specman-qa-engineer` *(Fresh Verifier)* → `specman-security-reviewer` | **`verify.md`**, `validate --diff`, `trace`, **`review.md`** (`FLAGGED`) | **👤 `pr_merge`** |
+| **6** | **Deployment & Release** | `specman-release-ops` + `specman-qa-engineer` | `Dockerfile`/CI-CD/`RUNBOOK.md`, **`release.md`**, smoke `/health` | **👤 `deploy`** |
+| **7** | **Operations & Maintenance** | `specman-release-ops` + `specman-product-manager` | `.specman/ops/incident-*.md` (`Route` + `Eval Case`), **`compound-note.md`**, rollback (`git revert`) | **👤 `rollback`** · **👤 `kb_update`** |
 
----
+## 3. Escala `autonomy-level` (`0` a `6`)
 
-## 2. Os 3 Mecanismos Transversais
+- **`0` `autocomplete`:** código no terminal/`.md`; humano transcreve.
+- **`1` `guided-example`:** 1 exemplo completo + TODOs; humano implementa o restante.
+- **`2` `pair-programming`:** 1 micro-passo por vez explicando e aguardando ok.
+- **`3` `reviewed-task`:** 1 task completa por vez e pausa com diff.
+- **`4` `spec-driven` *(padrão)*:** humano aprova specs/gates; agente executa tasks/ondas com harness + Fresh Verifier.
+- **`5` `supervised-autopilot`:** ondas paralelas em worktrees até o PR para gate humano.
+- **`6` `dark-factory` *(experimental)*:** *specs in, software out* com *locked tests* + eval suite obrigatórios.
 
-### Mecanismo 1 — Base de Conhecimento Viva (`.specman/knowledge/`)
-7 pilares instalados automaticamente em `.specman/knowledge/`:
-1. `architecture-patterns.md` — Padrões de Arquitetura
-2. `security-policies.md` — Políticas de Segurança
-3. `coding-conventions.md` — Convenções de Código
-4. `approved-tech-stack.md` — Stack de Tecnologias Aprovadas
-5. `past-decisions.md` — Decisões Passadas (ADRs)
-6. `design-patterns.md` — Padrões de Design (UX/UI)
-7. `testing-standards.md` — Padrões de Teste
+## 4. Os 3 Mecanismos Transversais
 
-- **Carregamento seletivo:** antes de cada tarefa, cada agente carrega apenas os pilares listados no seu `Cabeçalho do Agente`.
-- **Evolução governada:** novas decisões viram propostas (`npx @wester.toliveira/spec-man kb propose --category <pilar> --title "..." --decision "..."`) e só são gravadas na memória permanente após aprovação humana (`npx @wester.toliveira/spec-man kb approve KB-00X`).
-
-### Mecanismo 2 — Revisão de Todo Artefato contra a Base de Conhecimento
-- Todo artefato produzido em qualquer uma das 7 Fases é revisado pelo **`Reviewer & Security`** contra os pilares relevantes de `.specman/knowledge/` antes da entrega.
-- Se reprovado, retorna ao autor com descobertas objetivas e contador de ciclo (`X / max_review_cycles`, padrão `2`).
-
-### Mecanismo 3 — Escalonamento & Aprovação Humana
-O fluxo pausa e escala imediatamente ao humano em 3 situações:
-1. **Limite de falhas atingido** (`max_review_cycles` / `max_auto_fix_retries` esgotados).
-2. **Itens ambíguos** (requisitos incompletos ou conflito com a KB).
-3. **Atividades baseadas em risco** (`payment`, `auth`, `pii`, `multi_tenant`, `db_migration`, `policy`, `pr_merge`, `deploy`, `rollback`, `kb_update` → gates interativos com SHA-256 em `gates-log.jsonl`).
+1. **Base de Conhecimento & Compound Loop (`check → rule → note`):** prefira um check automático (teste/lint/hook) antes de gravar regra em prosa na KB (`.specman/knowledge/`).
+2. **Revisão Independente com `FLAGGED`:** `specman-security-reviewer` destaca no topo apenas o que exige julgamento humano (mudança de contrato, risco, ambiguidade).
+3. **Escalonamento & Gates Humanos:** `gate approve` exige TTY e cadeia SHA-256 em `gates-log.jsonl`.

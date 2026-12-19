@@ -34,7 +34,7 @@ test('Base de Conhecimento cria os 7 pilares e só grava decisão após aprovaç
       title: 'Validar assinatura HMAC em todos os webhooks',
       decision: 'Todo endpoint de webhook deve validar assinatura HMAC SHA-256 antes de processar payload.',
       rationale: 'Evita spoof de eventos de pagamento.',
-      author: 'specman-arquiteto',
+      author: 'specman-architect',
     });
     assert.equal(prop.ok, true);
     assert.equal(prop.id, 'KB-001');

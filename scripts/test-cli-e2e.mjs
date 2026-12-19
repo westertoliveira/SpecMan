@@ -61,15 +61,15 @@ try {
   check(readFileSync(join(tmpProject, 'AGENTS.md'), 'utf8').includes('.agents/skills/specman/SKILL.md'), 'instrução compartilhada aponta para a skill Spec-Man');
   check(existsSync(join(tmpProject, 'GEMINI.md')), 'GEMINI.md criado');
   check(existsSync(join(tmpProject, '.claude', 'skills', 'specman', 'SKILL.md')), 'Orquestrador (/specman) instalado em .claude/skills/');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-arquiteto', 'SKILL.md')), 'Architect (specman-arquiteto) instalado em .agents/skills/');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-arquiteto', 'agents', 'openai.yaml')), 'openai.yaml transportado para .agents/skills/');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-designer', 'SKILL.md')), 'Designer (specman-designer) instalado');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-dev-senior-backend', 'SKILL.md')), 'Dev Senior Backend (specman-dev-senior-backend) instalado');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-dev-senior-frontend', 'SKILL.md')), 'Dev Senior Frontend (specman-dev-senior-frontend) instalado');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-qa', 'SKILL.md')), 'QA & CI (specman-qa) instalado');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-reviewer', 'SKILL.md')), 'Reviewer & Security (specman-reviewer) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-architect', 'SKILL.md')), 'Architect (specman-architect) instalado em .agents/skills/');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-architect', 'agents', 'openai.yaml')), 'openai.yaml transportado para .agents/skills/');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-product-designer', 'SKILL.md')), 'Designer (specman-product-designer) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-backend-engineer', 'SKILL.md')), 'Dev Senior Backend (specman-backend-engineer) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-frontend-engineer', 'SKILL.md')), 'Dev Senior Frontend (specman-frontend-engineer) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-qa-engineer', 'SKILL.md')), 'QA & CI (specman-qa-engineer) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-security-reviewer', 'SKILL.md')), 'Reviewer & Security (specman-security-reviewer) instalado');
   check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-planner', 'SKILL.md')), 'Planner (specman-planner) instalado');
-  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-ops', 'SKILL.md')), 'Ops & Release (specman-ops) instalado');
+  check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-release-ops', 'SKILL.md')), 'Ops & Release (specman-release-ops) instalado');
   check(existsSync(join(tmpProject, '.specman', 'knowledge', 'architecture-patterns.md')), 'Base de Conhecimento (7 pilares) instalada em .specman/knowledge/');
   check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-mentor', 'SKILL.md')), 'Mentor / SpecLearn (specman-mentor) instalado');
   check(existsSync(join(tmpProject, '.specman', 'specs')), 'Estrutura .specman/specs/ criada');
@@ -77,11 +77,14 @@ try {
   const cfgInit = readFileSync(join(tmpProject, '.specman', 'config.toml'), 'utf8');
   check(/parallel_dispatch = false/.test(cfgInit) && /max_parallel_devs = 3/.test(cfgInit), 'config.toml contém gates de paralelismo e max_parallel_devs');
 
-  // Verificar lockstep pós-transporte
-  const architectSkill = readFileSync(join(tmpProject, '.agents', 'skills', 'specman-arquiteto', 'SKILL.md'), 'utf8');
-  const architectYaml = readFileSync(join(tmpProject, '.agents', 'skills', 'specman-arquiteto', 'agents', 'openai.yaml'), 'utf8');
-  check(/^disable-model-invocation:\s*true$/m.test(architectSkill), 'flag disable-model-invocation preservada após instalação');
-  check(/allow_implicit_invocation:\s*false/m.test(architectYaml), 'flag allow_implicit_invocation preservada após instalação');
+  // Verificar delegação real de subagentes nomeados pós-transporte
+  const architectSkill = readFileSync(join(tmpProject, '.agents', 'skills', 'specman-architect', 'SKILL.md'), 'utf8');
+  const architectYaml = readFileSync(join(tmpProject, '.agents', 'skills', 'specman-architect', 'agents', 'openai.yaml'), 'utf8');
+  check(!/^disable-model-invocation:\s*true$/m.test(architectSkill), 'skill especialista habilitada para invocação como subagente nomeado');
+  check(/allow_implicit_invocation:\s*true/m.test(architectYaml), 'openai.yaml habilitado para invocação implícita (lockstep)');
+  check(existsSync(join(tmpProject, '.agents', 'agents', 'specman-architect.md')), 'subagente nativo .agents/agents/specman-architect.md gerado');
+  check(existsSync(join(tmpProject, '.claude', 'agents', 'specman-architect.md')), 'subagente nativo .claude/agents/specman-architect.md gerado');
+  check(existsSync(join(tmpProject, '.specman', '_config', 'subagents.json')), 'manifesto .specman/_config/subagents.json gerado');
 
   // 3. gate task (padrão) / autopilot (e aliases)
   runCli(tmpProject, ['gate', 'task']);
@@ -129,7 +132,7 @@ try {
   check(existsSync(join(tmpProject, '.cursorrules')), 'add-engine cursor criou .cursorrules');
 
   // 7. update preservando arquivo modificado pelo usuário e atualizando SVGs intactos
-  const customSkillPath = join(tmpProject, '.agents', 'skills', 'specman-qa', 'SKILL.md');
+  const customSkillPath = join(tmpProject, '.agents', 'skills', 'specman-qa-engineer', 'SKILL.md');
   writeFileSync(customSkillPath, readFileSync(customSkillPath, 'utf8') + '\n<!-- custom-user-note -->\n', 'utf8');
   const ghostPath = join(tmpProject, '.specman', 'assets', 'ghosts', 'orchestrator.svg');
   rmSync(ghostPath, { force: true });

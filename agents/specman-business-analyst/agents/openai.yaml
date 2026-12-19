@@ -1,0 +1,7 @@
+interface:
+  display_name: "Spec-Man Business Analyst"
+  short_description: "Traduz intent.md em requirements.md com critérios GIVEN/WHEN/THEN (AC-xx.y)."
+  default_prompt: "Atue como specman-business-analyst e redija requirements.md com critérios testáveis."
+
+policy:
+  allow_implicit_invocation: true

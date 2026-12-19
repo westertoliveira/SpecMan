@@ -1,0 +1,6 @@
+interface:
+  display_name: "SpecMan Arquiteto"
+  short_description: "Analisa a demanda e o contexto do projeto para produzir Specs claras, testáveis e alinhadas aos padrões."
+  icon_small: "./assets/icon.svg"
+policy:
+  allow_implicit_invocation: true

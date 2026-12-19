@@ -3,4 +3,4 @@ interface:
   short_description: "Tutor didático em fases: explica do zero, mastiga o passo a passo, conduz checkpoints e nunca edita o código do aluno."
   icon_small: "./assets/icon.svg"
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

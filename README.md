@@ -18,15 +18,24 @@
 
 # SPEC-MAN · SPEC-LEARN
 
-**10 Agentes Equilibrados · 7 Fases do SDLC · 3 Mecanismos Transversais · Espelho `openbot.run` · Integração `super-board`**
+**12 Agentes Nomeados · 3 Loops Aninhados · `autonomy-level 0–6` · 7 Fases do SDLC · 3 Mecanismos Transversais**
 
-*Squad multiagente guiado por especificações em **10 agentes** (9 Core + 1 Mentor), **7 Fases oficiais** (`Requirements & Analysis → Design & Architecture → Planning & Decomposition → Implementation & Build → Test & Verification → Deployment & Release → Operations & Maintenance`) e **3 Mecanismos Transversais** (**Base de Conhecimento viva** em `.specman/knowledge/`, **Revisão de todo artefato contra a KB** com limite de tentativas e **Escalonamento/Aprovação Humana** por falha, ambiguidade ou risco) — tudo centralizado em `.specman/` com espelhamento bidirecional para `openbot.run` e integração nativa com `EricTechPro/super-board`.*
+*Squad multiagente AI-Native guiado por especificações em **12 agentes nomeados** (11 Core + 1 Learning Mentor), com **delegação nativa de subagentes** (`.claude/agents/`, `.agents/agents/`, `.specman/_config/subagents.json` + `HANDOFF_PACKET`), **9 comandos por intenção** (`/task`, `/feature`, `/refactor`, `/bugfix`, `/optimize`, `/migrate`, `/design`, `/beautify`, `/debug`), **escala `autonomy-level 0–6`**, **entrevista humana UX/UI** (`ui/<Hxx>-brief.md` + gate `design_brief`) e **3 Loops Aninhados** (`Lifecycle → Unit → Session` com `Explore` read-only prévio).*
 
-[![Version](https://img.shields.io/badge/version-3.0.0-00b4d8?style=flat-square)](package.json)
+[![Version](https://img.shields.io/badge/version-4.0.0-00b4d8?style=flat-square)](package.json)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.0.0-22c55e?style=flat-square)](package.json)
-[![Agents](https://img.shields.io/badge/squad-10%20agentes%20(9%20core%20%2B%201%20mentor)-a855f7?style=flat-square)](#o-squad-10-agentes)
+[![Agents](https://img.shields.io/badge/squad-12%20agentes%20(11%20core%20%2B%201%20mentor)-a855f7?style=flat-square)](#o-squad-10-agentes)
 [![Harnesses](https://img.shields.io/badge/harnesses-14%20suportados-f59e0b?style=flat-square)](#harnesses-suportados)
 [![License](https://img.shields.io/badge/license-MIT-38bdf8?style=flat-square)](LICENSE)
+
+## Novidades AI-Native SDLC
+
+- **Delegação real de subagentes nomeados:** o instalador gera definições nativas de subagente em `.claude/agents/<id>.md`, `.agents/agents/<id>.md` e `.specman/_config/subagents.json`. Nenhum agente genérico é usado; cada papel entrega um `HANDOFF_PACKET` para o próximo ID oficial.
+- **9 Comandos por Intenção (`/intent`):** `specman /task`, `/feature`, `/refactor`, `/bugfix`, `/debug`, `/optimize`, `/migrate`, `/design`, `/beautify`.
+- **12 Agentes Padronizados:** inclui **`specman-product-manager`** e **`specman-business-analyst`**, renomeia `qa` → **`specman-qa-engineer`**, e padroniza os demais IDs (`specman-architect`, `specman-product-designer`, `specman-backend-engineer`, `specman-frontend-engineer`, `specman-security-reviewer`, `specman-release-ops`) com **aliases retrocompatíveis**.
+- **Entrevista UX/UI com Gate Humano:** `specman-product-designer` sempre coleta referências, sites exemplo, prints, paleta, tipografia e densidade em `ui/<Hxx>-brief.md` e aguarda **`design_brief`** antes de gerar tokens/protótipo (`design`).
+- **Escala `autonomy-level` (`0` a `6`):** `0 autocomplete` → `1 guided-example` → `2 pair-programming` → `3 reviewed-task` → **`4 spec-driven` *(padrão)*** → `5 supervised-autopilot` → `6 dark-factory`. Aliases legados (`lite`, `control`, `autopilot`, `learn`) continuam aceitos.
+- **3 Loops Aninhados + Guardrails:** `Lifecycle` (7 fases) → `Unit` (`Compound` triage: `check → rule → note`) → `Session` (`Explore` read-only → `Plan` → `Implement` → `Verify` → `Commit`). Inclui **`locked_tests`**, **`spec drift check`**, hook **`pre-commit`**, **`verify.md`** (Fresh Verifier), **`compound-note.md`**, **`EVAL 5/6`** e métricas *leading* (**`Flow Signals`**) em `specman status`.
 
 [Instalação](#instalação-rápida) · [7 Fases & 3 Mecanismos](#as-7-fases-do-sdlc--3-mecanismos-transversais) · [O Squad (10 Agentes)](#o-squad-10-agentes) · [OpenBot & Super-Board](#espelho-openbotrun--integração-super-board) · [Modo Learn (`--learn`)](#modo-learn--adaptação-de-projetos---learn----from) · [Enforcement no PR](#enforcement-determinístico-no-pr-github-action) · [Comandos CLI](#comandos-da-cli) · [Comandos no Chat](#comandos-no-chat) · [Guia Detalhado](docs/WORKFLOW.md)
 

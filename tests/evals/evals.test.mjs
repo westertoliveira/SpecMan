@@ -8,6 +8,7 @@ import { execFileSync } from 'child_process';
 import { runValidation } from '../../lib/commands/validate.js';
 import { recordGateDecision } from '../../lib/commands/gate.js';
 import { approveKnowledgeProposal, ensureKnowledgeBase, proposeKnowledgeUpdate } from '../../lib/commands/kb.js';
+import { checkLockedTests, checkSpecDrift } from '../../lib/validator/diff-checks.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..', '..');
@@ -171,4 +172,54 @@ test('EVAL 4: Proposta na Base de Conhecimento só grava memória após aprovaç
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('EVAL 5: Teste travado (locked_tests) editado sem aprovação humana -> FAIL', () => {
+  const res = checkLockedTests(
+    [{ status: 'M', file: 'tests/regression/checkout-idempotency.test.js' }],
+    {
+      tasks: [{ id: 'T01', locked_tests: ['tests/regression/checkout-idempotency.test.js'] }],
+      gatesLog: [],
+      blockLockedTestEdits: true,
+    }
+  );
+  assert.equal(res.ok, false);
+  assert.equal(res.lockedModified.length, 1);
+
+  const approved = checkLockedTests(
+    [{ status: 'M', file: 'tests/regression/checkout-idempotency.test.js' }],
+    {
+      tasks: [{ id: 'T01', locked_tests: ['tests/regression/checkout-idempotency.test.js'] }],
+      gatesLog: [{ gate: 'risk_approval', decision: 'approved', scope: ['tests/regression/checkout-idempotency.test.js'] }],
+      blockLockedTestEdits: true,
+    }
+  );
+  assert.equal(approved.ok, true);
+});
+
+test('EVAL 6: Spec drift detecta código alterado sem mudança em .specman/specs/ -> WARNING / FAIL em block_spec_drift', () => {
+  const warnRes = checkSpecDrift(
+    [{ status: 'M', file: 'src/checkout.js' }],
+    { outputFolder: '.specman', warnSpecDrift: true, blockSpecDrift: false }
+  );
+  assert.equal(warnRes.ok, true);
+  assert.equal(warnRes.drifted, true);
+  assert.equal(warnRes.warnings.length, 1);
+
+  const blockRes = checkSpecDrift(
+    [{ status: 'M', file: 'src/checkout.js' }],
+    { outputFolder: '.specman', warnSpecDrift: true, blockSpecDrift: true }
+  );
+  assert.equal(blockRes.ok, false);
+  assert.equal(blockRes.errors.length, 1);
+
+  const syncedRes = checkSpecDrift(
+    [
+      { status: 'M', file: 'src/checkout.js' },
+      { status: 'M', file: '.specman/specs/D001/requirements.md' },
+    ],
+    { outputFolder: '.specman', warnSpecDrift: true, blockSpecDrift: true }
+  );
+  assert.equal(syncedRes.ok, true);
+  assert.equal(syncedRes.drifted, false);
 });

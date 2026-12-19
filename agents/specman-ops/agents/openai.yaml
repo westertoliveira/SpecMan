@@ -1,7 +1,0 @@
-interface:
-  display_name: "SpecMan Ops & Release (Deploy & Operations)"
-  short_description: "Fases 6 e 7: empacotamento, CI/CD, deploy, smoke test, monitoramento, incidentes, rollback seguro e propostas KB."
-  default_prompt: "Atue como Ops & Release do Spec-Man (Fases 6 e 7) seguindo SKILL.md."
-
-policy:
-  allow_implicit_invocation: false

@@ -41,8 +41,8 @@ test('analyzeDemandRisk classifica ui_tweak como lite e demandas amplas como con
   assert.equal(stackUpgrade.demandType, 'upgrade');
   assert.equal(stackUpgrade.recommendedTrack, 'control');
   assert.ok(stackUpgrade.riskFlags.includes('dependency_upgrade'));
-  assert.ok(stackUpgrade.activeAgents.includes('specman-arquiteto'));
-  assert.ok(stackUpgrade.activeAgents.includes('specman-reviewer'));
+  assert.ok(stackUpgrade.activeAgents.includes('specman-architect'));
+  assert.ok(stackUpgrade.activeAgents.includes('specman-security-reviewer'));
 });
 
 test('suggestGitFlowBranch segue padrao GitFlow (main/develop/feature/bugfix/hotfix)', () => {
@@ -83,7 +83,7 @@ test('trilha lite cria brief.md, aprova diff no escopo e escalona para control e
     assert.equal(started.seq, 1);
     assert.ok(started.demand_id.startsWith('001-L001-'));
     assert.ok(started.active_agents.includes('specman'));
-    assert.ok(started.active_agents.includes('specman-qa'));
+    assert.ok(started.active_agents.includes('specman-qa-engineer'));
 
     const historyPath = join(tmp, '.specman', 'HISTORY.md');
     assert.equal(existsSync(historyPath), true);

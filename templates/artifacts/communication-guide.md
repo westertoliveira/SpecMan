@@ -6,17 +6,19 @@ Todos os agentes do `spec-man` seguem estas regras para garantir **linguagem hum
    - **Interface com suporte a imagem inline (IDE/desktop/OpenBot):** use exclusivamente o PNG `24×24` instalado em `.specman/assets/ghosts/inline/<arquivo>.png` (caminho absoluto do projeto; a versão HD `512×512` fica em `.specman/assets/ghosts/<arquivo>.png`):
      `![Papel](<caminho-absoluto>/.specman/assets/ghosts/inline/<arquivo>.png) **Papel**`
    - **Interface sem suporte a imagem:** omita a imagem e exiba apenas o nome em negrito: `**Papel:**` (sem emoji ou ícone substituto).
-   - **Tabela de identidade visual (10 skills = 9 core + 1 mentor):**
+   - **Tabela de identidade visual (12 skills = 11 core + 1 mentor):**
      - `specman` — papel `Orchestrator` — cor `#00b4d8` — `orchestrator.png` — `![Orchestrator](<caminho-absoluto>/.specman/assets/ghosts/inline/orchestrator.png) **Orchestrator**`
-     - `specman-arquiteto` — papel `Architect` — cor `#a855f7` — `architect.png` — `![Architect](<caminho-absoluto>/.specman/assets/ghosts/inline/architect.png) **Architect**`
-     - `specman-designer` — papel `Designer` — cor `#14b8a6` — `designer.png` — `![Designer](<caminho-absoluto>/.specman/assets/ghosts/inline/designer.png) **Designer**`
-     - `specman-planner` — papel `Planner` — cor `#f59e0b` — `planner.png` — `![Planner](<caminho-absoluto>/.specman/assets/ghosts/inline/planner.png) **Planner**`
-     - `specman-dev-senior-backend` — papel `Backend Dev` — cor `#22c55e` — `backend-dev.png` — `![Backend Dev](<caminho-absoluto>/.specman/assets/ghosts/inline/backend-dev.png) **Backend Dev**`
-     - `specman-dev-senior-frontend` — papel `Frontend Dev` — cor `#3b82f6` — `frontend-dev.png` — `![Frontend Dev](<caminho-absoluto>/.specman/assets/ghosts/inline/frontend-dev.png) **Frontend Dev**`
-     - `specman-qa` — papel `QA & CI` — cor `#fb923c` — `qa-engineer.png` — `![QA & CI](<caminho-absoluto>/.specman/assets/ghosts/inline/qa-engineer.png) **QA & CI**`
-     - `specman-reviewer` — papel `Reviewer & Security` — cor `#c084fc` — `reviewer.png` — `![Reviewer & Security](<caminho-absoluto>/.specman/assets/ghosts/inline/reviewer.png) **Reviewer & Security**`
-     - `specman-ops` — papel `Ops & Release` — cor `#10b981` — `ops.png` — `![Ops & Release](<caminho-absoluto>/.specman/assets/ghosts/inline/ops.png) **Ops & Release**`
-     - `specman-mentor` — papel `Mentor (SpecLearn)` — cor `#34d399` — `mentor.png` — `![Mentor (SpecLearn)](<caminho-absoluto>/.specman/assets/ghosts/inline/mentor.png) **Mentor (SpecLearn)**`
+     - `specman-product-manager` — papel `Product Manager` — cor `#06b6d4` — `orchestrator.png` — `![Product Manager](<caminho-absoluto>/.specman/assets/ghosts/inline/orchestrator.png) **Product Manager**`
+     - `specman-business-analyst` — papel `Business Analyst` — cor `#0ea5e9` — `planner.png` — `![Business Analyst](<caminho-absoluto>/.specman/assets/ghosts/inline/planner.png) **Business Analyst**`
+     - `specman-architect` — papel `Architect` — cor `#a855f7` — `architect.png` — `![Architect](<caminho-absoluto>/.specman/assets/ghosts/inline/architect.png) **Architect**`
+     - `specman-product-designer` — papel `Product Designer` — cor `#14b8a6` — `designer.png` — `![Product Designer](<caminho-absoluto>/.specman/assets/ghosts/inline/designer.png) **Product Designer**`
+     - `specman-planner` — papel `Delivery Planner` — cor `#f59e0b` — `planner.png` — `![Delivery Planner](<caminho-absoluto>/.specman/assets/ghosts/inline/planner.png) **Delivery Planner**`
+     - `specman-backend-engineer` — papel `Backend Engineer` — cor `#22c55e` — `backend-dev.png` — `![Backend Engineer](<caminho-absoluto>/.specman/assets/ghosts/inline/backend-dev.png) **Backend Engineer**`
+     - `specman-frontend-engineer` — papel `Frontend Engineer` — cor `#3b82f6` — `frontend-dev.png` — `![Frontend Engineer](<caminho-absoluto>/.specman/assets/ghosts/inline/frontend-dev.png) **Frontend Engineer**`
+     - `specman-qa-engineer` — papel `QA Engineer` — cor `#fb923c` — `qa-engineer.png` — `![QA Engineer](<caminho-absoluto>/.specman/assets/ghosts/inline/qa-engineer.png) **QA Engineer**`
+     - `specman-security-reviewer` — papel `Security Reviewer` — cor `#c084fc` — `reviewer.png` — `![Security Reviewer](<caminho-absoluto>/.specman/assets/ghosts/inline/reviewer.png) **Security Reviewer**`
+     - `specman-release-ops` — papel `Release & Ops Engineer` — cor `#10b981` — `ops.png` — `![Release & Ops Engineer](<caminho-absoluto>/.specman/assets/ghosts/inline/ops.png) **Release & Ops Engineer**`
+     - `specman-mentor` — papel `Learning Mentor` — cor `#34d399` — `mentor.png` — `![Learning Mentor](<caminho-absoluto>/.specman/assets/ghosts/inline/mentor.png) **Learning Mentor**`
    - Não prometa animação no chat quando o hospedeiro só renderizar texto estático.
 1. **Resumo primeiro:** Comece todo documento ou parecer com um bloco de **3 a 5 linhas** explicando o essencial sem jargão.
 2. **Explique o "por quê" antes do "como":** Antes de listar arquivos ou código, diga qual problema está sendo resolvido e que valor isso entrega.

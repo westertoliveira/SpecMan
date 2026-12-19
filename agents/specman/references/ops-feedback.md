@@ -1,13 +1,17 @@
-# Playbook: Estágios 7 (Monitoring & Operations) e 8 (Feedback Loop)
+# Playbook: Fases 6–7 (Deploy, Monitoramento, Incidentes & Compound Loop)
 
-## Estágio 7 — Monitoring & Operations
-1. **Health Check pós-deploy:** confirme com `QA & CI` ou `Backend Dev` que `/health` e o fluxo principal respondem sem erros novos nos logs/métricas.
-2. **Registro de incidente:** se houver degradação ou falha em produção, crie `.specman/ops/incident-<YYYYMMDD>-<slug>.md` usando `.specman/templates/incident-template.md` com severidade (`SEV-1/2/3`), sintoma, impacto e evidência.
-3. **Rollback seguro:** quando necessário reverter uma entrega, execute **`git revert <sha>`** (nunca `git reset --hard`), volte o status da task em `backlog.json`, atualize `board.md` e `.specman/HISTORY.md`, e notifique o humano/canal.
-4. **Causa raiz:** para bugs críticos pós-deploy, despache `Backend Dev` ou `Frontend Dev` com o playbook `references/debug-rca.md` exigindo teste de regressão vermelho→verde.
+## Fase 7 — Monitoring & Operations
+1. **Health Check pós-deploy:** confirme com `specman-qa-engineer` ou `specman-backend-engineer` que `/health` e o fluxo principal respondem sem erros novos.
+2. **Registro de incidente:** crie `.specman/ops/incident-<YYYYMMDD>-<slug>.md` usando `.specman/templates/incident-template.md` com severidade (`SEV-1/2/3`), sintoma, impacto e evidência.
+3. **Roteamento por tamanho (PDF p. 126):**
+   - **Pequeno e isolado (sem mudar contrato):** `Route: small-pr` → `/bugfix` com **locked test** (vermelho→verde) + review.
+   - **Maior ou altera contrato/fluxo:** `Route: new-intent` → handoff para `specman-product-manager` abrir novo `intent.md` na Fase 1.
+4. **Regra `1 incidente → +1 eval`:** todo incidente resolvido em produção deve adicionar **1 novo caso de regressão** em `tests/evals/` (ou `.specman/evals/`).
+5. **Rollback seguro:** execute **`git revert <sha>`** (nunca `git reset --hard`) e atualize `board.md` e `.specman/HISTORY.md`.
 
-## Estágio 8 — Feedback Loop
-Ao encerrar uma entrega em produção ou resolver um incidente:
-1. **Retroalimente o contexto do projeto:** acione `Architect` para registrar lições técnicas, limites reais de performance/custo ou novas invariantes em `.specman/steering/tech.md`, `structure.md` ou `modules/<mod>.md`.
-2. **Atualize o histórico:** grave o desfecho real (entregue, revertido, métrica observada) em `.specman/HISTORY.md`.
-3. **Alinhe próxima iteração:** se o sinal de produção revelar dívida técnica ou oportunidade de produto, registre como próximo item candidato no backlog ou abra nova demanda com `/specman start`.
+## Compound Loop (Triage: Check → Rule → Note)
+Ao encerrar cada unidade/story ou incidente, registre `.specman/specs/<id>/compound-note.md` (template `.specman/templates/compound-note-template.md`):
+1. **O código/teste já mostra?** → *skip* (evite duplicar prosa).
+2. **Um check automático pega?** → crie **teste / locked test / regra de lint / hook**.
+3. **Não é automatizável?** → adicione regra curta em `AGENTS.md`/`steering/modules/*.md` ou proponha na KB (`specman kb propose`).
+4. **Mantenha `AGENTS.md` enxuto** com ponteiros para `steering/` e `knowledge/` (evite *instruction bloat*).

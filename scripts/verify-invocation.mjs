@@ -71,14 +71,11 @@ for (const name of skillDirs) {
 
   if (!claudeUserOnly) {
     modelInvokedCount++;
-    if (name !== 'specman') {
-      fail(`${name}: apenas o orquestrador "specman" deve ser model-invoked`);
-    }
   }
 }
 
-if (modelInvokedCount === 1) {
-  pass(`Lockstep de invocação íntegro (apenas specman é model-invoked; ${skillDirs.length - 1} skills são user/orchestrator-invoked)`);
+if (modelInvokedCount === skillDirs.length) {
+  pass(`Lockstep de invocação íntegro (${modelInvokedCount}/${skillDirs.length} skills habilitadas como subagentes nomeados)`);
 }
 pass(`Versões de todas as skills verificadas contra package.json (v${PKG_VERSION})`);
 

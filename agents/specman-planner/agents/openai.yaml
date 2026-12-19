@@ -4,4 +4,4 @@ interface:
   default_prompt: "Atue como Planner do Spec-Man (Fase 3) seguindo SKILL.md."
 
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true

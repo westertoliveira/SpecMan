@@ -1,0 +1,6 @@
+interface:
+  display_name: "SpecMan QA Independente"
+  short_description: "Testa entregas de forma independente, valida critérios de aceite, casos de borda e segurança, e emite parecer."
+  icon_small: "./assets/icon.svg"
+policy:
+  allow_implicit_invocation: true

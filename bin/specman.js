@@ -40,7 +40,6 @@ const commands = {
   validate:     () => import('../lib/commands/validate.js'),
   doctor:       () => import('../lib/commands/doctor.js'),
   mcp:          () => import('../lib/commands/mcp.js'),
-  openbot:      () => import('../lib/commands/openbot.js'),
   superboard:   () => import('../lib/commands/superboard.js'),
   'add-engine': () => import('../lib/commands/add-engine.js'),
   uninstall:    () => import('../lib/commands/uninstall.js'),
@@ -97,8 +96,8 @@ if (!command || command === '--help' || command === '-h') {
     kb [status|init|propose|approve|reject]  Base de Conhecimento viva (.specman/knowledge/) com aprovação humana
     --learn "<assunto>"           Atalho direto para o Modo SpecLearn: passe projeto, tema, tecnologia ou demanda
     learn [assunto|phase|status|level|generate|error|hint|checkpoint|complete|review|solution]  Modo SpecLearn progressivo por fases
-    install                       Instala o spec-man, os 10 agentes e os 7 pilares da Base de Conhecimento
-                                  Opções: --full | --with-openbot | --with-superboard | --openbot-dir <dir> | --mode=control|learn | --yes | --dry-run | --offline | --rollback [id] | --json
+    install                       Instala o spec-man, os 12 agentes e os 7 pilares da Base de Conhecimento
+                                  Opções: --full | --with-superboard | --mode=control|learn | --yes | --dry-run | --offline | --rollback [id] | --json
     mode [control|learn]          Alterna entre SpecMan (control) e SpecLearn (learn) com splash
     resume [--json]               Detecta e mostra o estágio físico da demanda/sessão em andamento para retomada automática
     connect <provider> [--json]   Conecta Jira/Trello/Linear/GitHub ou Penpot/Pen.dev/FigCraft/Stitch/Figma em 1 passo
@@ -112,7 +111,6 @@ if (!command || command === '--help' || command === '-h') {
     validate [opções]             Valida schemas, fases (requirements|design|tasks|release) e --diff
     doctor [--json]               Verifica saúde da instalação, schemas, modo, módulos, harnesses, Git e conectores
     mcp [list|add]                Conecta MCPs (Jira, Trello, Figma, Stitch, IntelliJ, Playwright...)
-    openbot [sync|pull|status]    Espelha os 10 agentes, pilares KB e workflow de 7 fases entre SpecMan e openbot.run
     superboard [setup|push|pull|status]  Integra backlog.json ao GitHub Project Kanban do EricTechPro/super-board
     update [--dry-run] [--clean]  Atualiza agentes e templates preservando customizações
     add-engine                    Adiciona suporte a mais harnesses (Claude, Codex, Gemini, etc.)

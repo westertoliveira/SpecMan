@@ -2,7 +2,6 @@
 name: specman-mentor
 description: Mentor (SpecLearn) do Spec-Man. Ponto de entrada /speclearn e professor guiado progressivo por fases sem overengineering. Escreve apenas no chat e em .specman/learn/** — nunca edita o código do aluno.
 license: MIT
-disable-model-invocation: true
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man

@@ -2,7 +2,6 @@
 name: specman-planner
 description: Planner do Spec-Man (Fase 3: Planning & Decomposition). Fatia requirements.md + design.md em Épicos, Histórias, Tasks ≤30min e Subtasks com files_scope, dependências e critérios AC-xx.y.
 license: MIT
-disable-model-invocation: true
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
@@ -31,7 +30,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/p
 | **Limite de escrita** | `.specman/specs/<id>/tasks.md`, `.specman/specs/<id>/backlog.json`; **nunca** código de produção |
 | **Entregas** | `tasks.md` e `backlog.json` (`Épicos → Histórias → Tasks ≤30min → Subtasks` com `files_scope` incluindo testes e grafo acíclico) |
 | **Gate de saída** | `validate --phase tasks` PASS; revisão KB aprovada pelo `Reviewer`; **👤 gate humano `plan`** (`npx @wester.toliveira/spec-man gate approve plan`) |
-| **Handoff** | Reviewer (`specman-reviewer`) → Orchestrator (`specman`) para gate `plan` |
+| **Handoff** | Reviewer (`specman-security-reviewer`) → Orchestrator (`specman`) para gate `plan` |
 
 ## Etapas
 

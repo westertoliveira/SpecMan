@@ -22,7 +22,7 @@
 
 *Squad multiagente AI-Native guiado por especificações em **12 agentes nomeados** (11 Core + 1 Learning Mentor), com **delegação nativa de subagentes** (`.claude/agents/`, `.agents/agents/`, `.specman/_config/subagents.json` + `HANDOFF_PACKET`), **9 comandos por intenção** (`/task`, `/feature`, `/refactor`, `/bugfix`, `/optimize`, `/migrate`, `/design`, `/beautify`, `/debug`), **escala `autonomy-level 0–6`**, **entrevista humana UX/UI** (`ui/<Hxx>-brief.md` + gate `design_brief`) e **3 Loops Aninhados** (`Lifecycle → Unit → Session` com `Explore` read-only prévio).*
 
-[![Version](https://img.shields.io/badge/version-4.0.0-00b4d8?style=flat-square)](package.json)
+[![Version](https://img.shields.io/badge/version-5.0.0-00b4d8?style=flat-square)](package.json)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.0.0-22c55e?style=flat-square)](package.json)
 [![Agents](https://img.shields.io/badge/squad-12%20agentes%20(11%20core%20%2B%201%20mentor)-a855f7?style=flat-square)](#o-squad-10-agentes)
 [![Harnesses](https://img.shields.io/badge/harnesses-14%20suportados-f59e0b?style=flat-square)](#harnesses-suportados)

@@ -524,12 +524,15 @@ test('error-notebook, concept-map, revisão de erro antigo antes do conceito nov
   }
 });
 
-test('renderLogo exibe os 9 agentes core (com Planner e Ops) sem wrap', async () => {
+test('renderLogo exibe os 11 agentes core (com PM, BA, Planner e Ops) sem wrap', async () => {
   const { default: chalk } = await import('chalk');
-  const out = renderLogo(chalk, { columns: 100 });
+  const stripAnsi = (s) => s.replace(/\x1b\[[0-9;]*m/g, '');
+  const out = stripAnsi(renderLogo(chalk, { columns: 100 }));
   assert.match(out, /SPEC-MAN/);
   assert.match(out, /11 Agentes/);
   assert.match(out, /Orchestrator/);
+  assert.match(out, /Product Mgr/);
+  assert.match(out, /Business An\./);
   assert.match(out, /Architect/);
   assert.match(out, /Designer/);
   assert.match(out, /Planner/);
@@ -540,7 +543,7 @@ test('renderLogo exibe os 9 agentes core (com Planner e Ops) sem wrap', async ()
   assert.match(out, /Ops & Release/);
   assert.doesNotMatch(out, /CAMADA SPECS/i);
 
-  const learnOut = renderLearnLogo(chalk, { columns: 104 });
+  const learnOut = stripAnsi(renderLearnLogo(chalk, { columns: 104 }));
   assert.match(learnOut, /Mentor/);
   assert.match(learnOut, /Orchestrator/);
   assert.match(learnOut, /Architect/);

@@ -4,9 +4,9 @@ import { execFileSync } from 'child_process';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { analyzeDemandRisk, startDemand, suggestGitFlowBranch } from '../../lib/commands/start.js';
-import { runValidation } from '../../lib/commands/validate.js';
-import install from '../../lib/commands/install.js';
+import { analyzeDemandRisk, startDemand, suggestGitFlowBranch } from '../../dist/commands/start.js';
+import { runValidation } from '../../dist/commands/validate.js';
+import install from '../../dist/commands/install.js';
 
 function initGitRepo(dir) {
   execFileSync('git', ['init', '-b', 'main'], { cwd: dir, stdio: 'ignore' });

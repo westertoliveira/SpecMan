@@ -4,7 +4,7 @@ import {
   CURRENT_SCHEMA_VERSION,
   migrateState,
   validateAgainstSchema,
-} from '../../lib/utils/schema-validator.js';
+} from '../../dist/utils/schema-validator.js';
 
 test('state.schema.json aceita state válido v2.3', () => {
   const validState = {

@@ -7,7 +7,7 @@ import {
   loadProjectConfig,
   parseToml,
   updateTomlKey,
-} from '../../lib/utils/config-loader.js';
+} from '../../dist/utils/config-loader.js';
 
 test('parseToml interpreta seções, tipos, comentários inline e arrays multilinhas', () => {
   const toml = `

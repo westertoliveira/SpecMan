@@ -5,10 +5,10 @@ import { tmpdir } from 'os';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { execFileSync } from 'child_process';
-import { runValidation } from '../../lib/commands/validate.js';
-import { recordGateDecision } from '../../lib/commands/gate.js';
-import { approveKnowledgeProposal, ensureKnowledgeBase, proposeKnowledgeUpdate } from '../../lib/commands/kb.js';
-import { checkLockedTests, checkSpecDrift } from '../../lib/validator/diff-checks.js';
+import { runValidation } from '../../dist/commands/validate.js';
+import { recordGateDecision } from '../../dist/commands/gate.js';
+import { approveKnowledgeProposal, ensureKnowledgeBase, proposeKnowledgeUpdate } from '../../dist/commands/kb.js';
+import { checkLockedTests, checkSpecDrift } from '../../dist/validator/diff-checks.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..', '..');

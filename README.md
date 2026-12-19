@@ -22,7 +22,7 @@
 
 *Squad multiagente AI-Native guiado por especificações em **12 agentes nomeados** (11 Core + 1 Learning Mentor), com **delegação nativa de subagentes** (`.claude/agents/`, `.agents/agents/`, `.specman/_config/subagents.json` + `HANDOFF_PACKET`), **9 comandos por intenção** (`/task`, `/feature`, `/refactor`, `/bugfix`, `/optimize`, `/migrate`, `/design`, `/beautify`, `/debug`), **escala `autonomy-level 0–6`**, **entrevista humana UX/UI** (`ui/<Hxx>-brief.md` + gate `design_brief`) e **3 Loops Aninhados** (`Lifecycle → Unit → Session` com `Explore` read-only prévio).*
 
-[![Version](https://img.shields.io/badge/version-5.0.0-00b4d8?style=flat-square)](package.json)
+[![Version](https://img.shields.io/badge/version-6.0.0-00b4d8?style=flat-square)](package.json)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.0.0-22c55e?style=flat-square)](package.json)
 [![Agents](https://img.shields.io/badge/squad-12%20agentes%20(11%20core%20%2B%201%20mentor)-a855f7?style=flat-square)](#o-squad-10-agentes)
 [![Harnesses](https://img.shields.io/badge/harnesses-14%20suportados-f59e0b?style=flat-square)](#harnesses-suportados)
@@ -37,7 +37,7 @@
 - **Escala `autonomy-level` (`0` a `6`):** `0 autocomplete` → `1 guided-example` → `2 pair-programming` → `3 reviewed-task` → **`4 spec-driven` *(padrão)*** → `5 supervised-autopilot` → `6 dark-factory`. Aliases legados (`lite`, `control`, `autopilot`, `learn`) continuam aceitos.
 - **3 Loops Aninhados + Guardrails:** `Lifecycle` (7 fases) → `Unit` (`Compound` triage: `check → rule → note`) → `Session` (`Explore` read-only → `Plan` → `Implement` → `Verify` → `Commit`). Inclui **`locked_tests`**, **`spec drift check`**, hook **`pre-commit`**, **`verify.md`** (Fresh Verifier), **`compound-note.md`**, **`EVAL 5/6`** e métricas *leading* (**`Flow Signals`**) em `specman status`.
 
-[Instalação](#instalação-rápida) · [7 Fases & 3 Mecanismos](#as-7-fases-do-sdlc--3-mecanismos-transversais) · [O Squad (10 Agentes)](#o-squad-10-agentes) · [OpenBot & Super-Board](#espelho-openbotrun--integração-super-board) · [Modo Learn (`--learn`)](#modo-learn--adaptação-de-projetos---learn----from) · [Enforcement no PR](#enforcement-determinístico-no-pr-github-action) · [Comandos CLI](#comandos-da-cli) · [Comandos no Chat](#comandos-no-chat) · [Guia Detalhado](docs/WORKFLOW.md)
+[Instalação](#instalação-rápida) · [7 Fases & 3 Mecanismos](#as-7-fases-do-sdlc--3-mecanismos-transversais) · [O Squad (12 Agentes)](#o-squad-12-agentes) · [Super-Board](#integração-nativa-com-erictechprosuper-board-kanban-de-issues) · [Modo Learn (`--learn`)](#modo-learn--adaptação-de-projetos---learn----from) · [Enforcement no PR](#enforcement-determinístico-no-pr-github-action) · [Comandos CLI](#comandos-da-cli) · [Comandos no Chat](#comandos-no-chat) · [Guia Detalhado](docs/WORKFLOW.md)
 
 </div>
 
@@ -60,10 +60,10 @@ Pedir código direto no chat funciona para scripts pequenos, mas em projetos rea
 Canal oficial de distribuição: **npm** (`npx @wester.toliveira/spec-man`). Alternativa via GitHub: `npx github:westertoliveira/SpecMan`. Na raiz de qualquer projeto (novo ou existente):
 
 ```bash
-# Instalação completa em 1 comando: SpecMan + espelho OpenBot + integração Super-Board
+# Instalação completa em 1 comando: SpecMan + integração Super-Board
 npx @wester.toliveira/spec-man install --full --yes
 
-# Wizard interativo (detecta harnesses, exibe splashscreen neon e pergunta se deseja OpenBot/Super-Board)
+# Wizard interativo (detecta harnesses, exibe splashscreen neon e pergunta se deseja Super-Board)
 npx @wester.toliveira/spec-man install
 
 # Simular antes de escrever qualquer arquivo (ideal para repositórios corporativos)
@@ -72,8 +72,8 @@ npx @wester.toliveira/spec-man install --dry-run
 # Instalação enxuta apenas do SpecMan (offline, cria backup automático para rollback)
 npx @wester.toliveira/spec-man install --yes --offline
 
-# Combinações seletivas
-npx @wester.toliveira/spec-man install --with-openbot --with-superboard --yes
+# Com Super-Board explícito
+npx @wester.toliveira/spec-man install --with-superboard --yes
 ```
 
 Quer testar as splashscreens neon e uma simulação antes de instalar?
@@ -84,7 +84,7 @@ npx @wester.toliveira/spec-man squad --learn  # Splash do SpecLearn (Mentor Prof
 npx @wester.toliveira/spec-man demo           # Simulação completa das 7 Fases → PR & Release
 ```
 
-> Atualizando de uma versão anterior? Rode `npx @wester.toliveira/spec-man update --yes` — o comando atualiza agentes/templates preservando customizações e salva backup em `.specman/.backups/`. A partir da v4.0.0 não há migração automática de agentes legados de versões anteriores; se você vem de uma instalação antiga, reinstale os 10 agentes atuais.
+> Atualizando de uma versão anterior? Rode `npx @wester.toliveira/spec-man update --yes` — o comando atualiza agentes/templates preservando customizações e salva backup em `.specman/.backups/`. A v5.0.0 introduz 12 agentes nomeados com delegação nativa e aliases retrocompatíveis.
 
 ---
 
@@ -139,52 +139,35 @@ flowchart TB
 
 ---
 
-## O Squad (10 Agentes)
+## O Squad (12 Agentes)
 
-Todos os agentes possuem cabeçalho padronizado (**Fase**, **Base de Conhecimento (lê)**, **Lê**, **Produz**, **Entrega**) e identidade visual baseada exclusivamente nos PNGs do Pac-Man (`24×24` inline em `.specman/assets/ghosts/inline/*.png` para chat e `512×512` HD para OpenBot, sem emojis de fallback).
+Todos os agentes possuem cabeçalho padronizado (**Fase**, **Base de Conhecimento (lê)**, **Lê**, **Produz**, **Entrega**), definições nativas de subagente (`.claude/agents/`, `.agents/agents/`, `.specman/_config/subagents.json`) e identidade visual em PNG (`24×24` inline em `.specman/assets/ghosts/inline/*.png`).
 
-### 9 Agentes Core (`control`)
+### 11 Agentes Core
 
 | Agente | Skill | Fase(s) | Responsabilidade Principal |
 | :--- | :--- | :--- | :--- |
-| **Orchestrator** | `specman` | Todas (1–7) | Roteamento, checkpoints de estado, controle de gates/escalonamento e orquestração de ondas |
-| **Architect** | `specman-arquiteto` | Fases 1 e 2 | Descoberta do repositório, `requirements.md` (EARS + `AC-xx.y`), `design.md` e ADRs |
-| **Designer** | `specman-designer` | Fase 2 (UI) | `ui-spec.md`, tokens, estados de interface, fluxos e acessibilidade (WCAG AA) |
-| **Planner** | `specman-planner` | Fase 3 | Decomposição em `tasks.md` / `subtasks.md`, grafo de ondas paralelas e `files_scope` |
-| **Backend Dev** | `specman-dev-senior-backend` | Fase 4 (Back) | Implementação de APIs, regras de negócio, integrações, migrations e testes backend |
-| **Frontend Dev** | `specman-dev-senior-frontend` | Fase 4 (Front) | Implementação de UI, estado, acessibilidade, integrações e testes frontend |
-| **QA & CI** | `specman-qa` | Fase 5 | Execução de CI/testes (`ci-report.md`), validação E2E/ACs (`qa-report.md`) e regressão |
-| **Reviewer & Security** | `specman-reviewer` | Mecanismo 2 (Todas) + Fase 5 | Revisão independente contra a KB, OWASP/segurança, `validate --diff` e `pr-review.md` |
-| **Ops & Release** | `specman-ops` | Fases 6 e 7 | Deploy/release (`release-report.md`), monitoramento, incidentes, rollback e feedback loop |
+| **Orchestrator** | `specman` | Todas (1–7) | Roteamento `/intent`, loops *Lifecycle/Unit/Session*, checkpoints e gates |
+| **Product Manager** | `specman-product-manager` | Fase 1 | Visão de produto, escopo, `Non-goals` e aceite de `intent.md` |
+| **Business Analyst** | `specman-business-analyst` | Fase 1 | Entrevista de negócio, `requirements.md` (`AC-xx.y` em `GIVEN/WHEN/THEN`) |
+| **Architect** | `specman-architect` | Fases 1 e 2 | Discovery, `design.md` (`Contracts`, *Threat Model*), ADRs e guardrails |
+| **Product Designer** | `specman-product-designer` | Fase 2 (UI) | Entrevista UX/UI (`ui/<Hxx>-brief.md` + gate `design_brief`), tokens e protótipo (`design`) |
+| **Delivery Planner** | `specman-planner` | Fase 3 | `tasks.md` (`[P]`, *Session Loop*), `backlog.json`, `files_scope` e `locked_tests` |
+| **Backend Engineer** | `specman-backend-engineer` | Fase 4 (Back) | APIs, domínio, migrations reversíveis, RCA e *Session Loop* |
+| **Frontend Engineer** | `specman-frontend-engineer` | Fase 4 (Front) | UI, estado, 4 estados, WCAG AA, `/beautify` e *Session Loop* |
+| **QA Engineer** | `specman-qa-engineer` | Fase 5 | Fresh Verifier, CI real, `locked_tests`, evals e `verify.md` |
+| **Security Reviewer** | `specman-security-reviewer` | Todas + Fase 5 | Revisão KB + OWASP/LGPD + `FLAGGED` em `review.md` |
+| **Release & Ops Engineer** | `specman-release-ops` | Fases 6 e 7 | `release.md`, smoke `/health`, incidentes, rollback (`git revert`) e `compound-note.md` |
 
-### 1 Agente de Aprendizado (`learn`)
+### 1 Agente de Aprendizado (`autonomy-level 0–2`)
 
 | Agente | Skill | Escopo | Responsabilidade Principal |
 | :--- | :--- | :--- | :--- |
-| **Mentor (Professor)** | `specman-mentor` | `.specman/learn/**` | Ensina qualquer projeto, caso de uso, tema, tecnologia ou aplicação de forma didática, simples e ilustrativa |
+| **Learning Mentor** | `specman-mentor` | `.specman/learn/**` | Ensino didático progressivo (`autocomplete`, `guided-example`, `pair-programming`) |
 
 ---
 
-## Espelho `openbot.run` & Integração `super-board`
-
-### 1. Espelhamento Bidirecional com `openbot.run`
-
-Use os mesmos 10 agentes, avatares HD (`512×512`) e o workflow completo das 7 Fases dentro do **OpenBot** sem depender manualmente de copiar arquivos:
-
-```bash
-# Espelha os 10 agentes, avatares HD, skills e o workflow das 7 fases para o OpenBot
-npx @wester.toliveira/spec-man openbot sync
-
-# Verifica drift (SHA-256) entre SpecMan e OpenBot
-npx @wester.toliveira/spec-man openbot status
-
-# Traz customizações feitas no OpenBot de volta para o projeto
-npx @wester.toliveira/spec-man openbot pull
-```
-
-O `openbot sync` preserva automaticamente o `model` e `provider` configurados pelo usuário em cada `agent.json` e registra o manifesto `.specman-mirror.json`.
-
-### 2. Integração Nativa com `EricTechPro/super-board` (Kanban de Issues)
+## Integração Nativa com `EricTechPro/super-board` (Kanban de Issues)
 
 Transforme o `tasks.md` aprovado pelo Planner em cards Kanban ordenados topologicamente no `super-board`, com dependências `Blocked by #N`, `files_scope` e `AC-xx.y`:
 
@@ -247,7 +230,8 @@ No GitHub Actions, adicione a action oficial do repositório (`action.yml`) para
 
 | Comando | Descrição |
 | :--- | :--- |
-| `specman install [--full] [--with-openbot] [--with-superboard] [--yes] [--dry-run]` | Instala SpecMan (e opcionalmente OpenBot + Super-Board) em projeto novo ou existente |
+| `specman install [--full] [--with-superboard] [--yes] [--dry-run]` | Instala SpecMan (e opcionalmente Super-Board) em projeto novo ou existente |
+| `specman autonomy [<0..6>\|status\|list] [--json]` | Consulta ou altera `[autonomy] level` (`0 autocomplete` → `6 dark-factory`) |
 | `specman update [--yes]` | Atualiza skills e templates preservando customizações |
 | `specman mode [control\|learn]` | Consulta ou alterna entre Modo Control e Modo Learn |
 | `specman start <demanda> [--from <origem>] [--learn]` | Inicia uma nova demanda (`lite`/`control`) ou adaptação de projeto |
@@ -255,7 +239,7 @@ No GitHub Actions, adicione a action oficial do repositório (`action.yml`) para
 | `specman kb status\|init\|propose\|approve\|reject` | Gerencia os 7 pilares e propostas da Base de Conhecimento (aprovação exige TTY humano) |
 | `specman gate list\|approve\|reject\|revoke` | Gerencia aprovações humanas (`requirements`, `design`, `plan`, `policy`, `db_migration`, `risk_approval`, `kb_update`, `pr_merge`, `deploy`, `rollback`) |
 | `specman validate [--phase <fase>] [--diff]` | Valida artefatos, escopo de diff, segredos, migrations e proteção da KB |
-| `specman openbot sync\|pull\|status` | Espelhamento bidirecional de agentes, avatares HD e workflow com `openbot.run` |
+| `specman hooks install [--pre-commit]` | Instala hook determinístico `pre-push` ou `pre-commit` |
 | `specman superboard setup\|push\|pull\|status` | Integração Kanban de tasks/issues com `EricTechPro/super-board` |
 | `specman connect <github\|gitlab\|jira\|linear\|superboard>` | Configura integrações externas do projeto |
 | `specman modules [status\|stale]` | Detecta módulos de `.specman/steering/modules/` desatualizados |
@@ -280,7 +264,7 @@ Referência completa de flags em [docs/CLI_REFERENCE.md](docs/CLI_REFERENCE.md).
 | `/specman deploy` / `/specman incident` / `/specman rollback` | Fases 6 e 7: release controlado, triagem de incidente e rollback |
 | `/specman pr-status` | Verifica checks de CI remoto e comentários de review no PR |
 | `/specman sync` | Atualiza Alma e Steering (`product`, `tech`, `structure` e módulos) |
-| `/specman help` | Explica os 10 agentes, as 7 fases e os 3 mecanismos em linguagem simples |
+| `/specman help` | Explica os 12 agentes, os 3 loops aninhados, `autonomy-level 0–6` e os 3 mecanismos |
 | `/speclearn <tema>` | Ativa o Mentor (`specman-mentor`) em modo aprendizado guiado |
 
 ---
@@ -289,7 +273,7 @@ Referência completa de flags em [docs/CLI_REFERENCE.md](docs/CLI_REFERENCE.md).
 
 Funciona localmente e sem telemetria em **14 harnesses**:
 
-`Antigravity` · `Claude Code` · `Cursor` · `Windsurf` · `GitHub Copilot` · `Codex CLI` · `Cline` · `Roo Code` · `Kilo Code` · `Continue` · `Aider` · `Gemini CLI` · `OpenCode` · `OpenBot`
+`Antigravity` · `Claude Code` · `Cursor` · `Windsurf` · `GitHub Copilot` · `Codex CLI` · `Cline` · `Roo Code` · `Kilo Code` · `Continue` · `Aider` · `Gemini CLI` · `OpenCode` · `Kiro`
 
 ---
 
@@ -297,7 +281,7 @@ Funciona localmente e sem telemetria em **14 harnesses**:
 
 ```text
 .specman/
-├── config.toml                       # Configuração do projeto, gates, OpenBot e Super-Board
+├── config.toml                       # Configuração do projeto, autonomy-level, gates e Super-Board
 ├── state.json                        # Demanda ativa, fase atual e checkpoints
 ├── superboard-guardrails.md          # Regras para agentes operarem com Super-Board (quando habilitado)
 ├── assets/ghosts/                    # Avatares SVG, PNG HD (512x512) e inline (24x24)
@@ -325,7 +309,7 @@ Funciona localmente e sem telemetria em **14 harnesses**:
 - [Guia do Fluxo de Trabalho (7 Fases + 3 Mecanismos)](docs/WORKFLOW.md)
 - [Guia do Modo Control & Enforcement no PR](docs/CONTROL.md)
 - [Guia do Modo SpecLearn (Mentor)](docs/LEARN.md)
-- [Catálogo dos 10 Agentes](docs/AGENTS.md)
+- [Catálogo dos 12 Agentes](docs/AGENTS.md)
 - [Referência Completa da CLI](docs/CLI_REFERENCE.md)
 - [Exemplo Completo (`orders-mvp`)](examples/orders-mvp/README.md)
 

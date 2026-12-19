@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import { AGENT_REGISTRY } from '../lib/agents/registry.js';
+import { AGENT_REGISTRY } from '../dist/agents/registry.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');

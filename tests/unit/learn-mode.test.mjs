@@ -4,8 +4,8 @@ import { execFileSync } from 'child_process';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import install from '../../lib/commands/install.js';
-import { startDemand } from '../../lib/commands/start.js';
+import install from '../../dist/commands/install.js';
+import { startDemand } from '../../dist/commands/start.js';
 import {
   completeLesson,
   generateLessonsFromBacklog,
@@ -15,9 +15,9 @@ import {
   revealSolution,
   sealSolution,
   setLearnLevel,
-} from '../../lib/commands/learn.js';
-import { animateSplash, animateSquadEntrance, renderLearnLogo, renderLogo } from '../../lib/utils/banner.js';
-import { runValidation } from '../../lib/commands/validate.js';
+} from '../../dist/commands/learn.js';
+import { animateSplash, animateSquadEntrance, renderLearnLogo, renderLogo } from '../../dist/utils/banner.js';
+import { runValidation } from '../../dist/commands/validate.js';
 
 function initRepo(dir) {
   execFileSync('git', ['init', '-b', 'main'], { cwd: dir, stdio: 'ignore' });

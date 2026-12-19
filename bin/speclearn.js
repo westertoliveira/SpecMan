@@ -10,7 +10,7 @@ import {
   clearTerminalForLogo,
   renderLearnHeader,
   renderLearnLogo,
-} from '../lib/utils/banner.js';
+} from '../dist/utils/banner.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(join(__dirname, '../package.json'), 'utf8'));
@@ -75,10 +75,10 @@ if (first === 'squad') {
 }
 
 if (first === 'mode') {
-  const mod = await import('../lib/commands/mode.js');
+  const mod = await import('../dist/commands/mode.js');
   await mod.default(['learn', ...args.slice(1)]);
   process.exit(0);
 }
 
-const learnMod = await import('../lib/commands/learn.js');
+const learnMod = await import('../dist/commands/learn.js');
 await learnMod.default(args);

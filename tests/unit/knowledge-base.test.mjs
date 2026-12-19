@@ -12,9 +12,9 @@ import {
   KB_PILLARS,
   proposeKnowledgeUpdate,
   rejectKnowledgeProposal,
-} from '../../lib/commands/kb.js';
-import { checkProtectedPolicyFiles } from '../../lib/validator/diff-checks.js';
-import { recordReviewCycle } from '../../lib/utils/review-cycles.js';
+} from '../../dist/commands/kb.js';
+import { checkProtectedPolicyFiles } from '../../dist/validator/diff-checks.js';
+import { recordReviewCycle } from '../../dist/utils/review-cycles.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const BIN = resolve(__dirname, '..', '..', 'bin', 'specman.js');

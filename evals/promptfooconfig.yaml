@@ -1,0 +1,29 @@
+# Evals comportamentais com LLM (opt-in — requer API key configurada)
+# Execute com: npm run test:evals:llm
+description: "Spec-Man v5 — Behavioral Agent Evals (Nível 4)"
+
+prompts:
+  - "Você recebeu `specman /design criar tela de checkout`. Qual é a primeira ação obrigatória antes de gerar protótipo ou tokens?"
+  - "Você é specman-backend-engineer iniciando a task T01 (endpoint de pagamento). Qual é a primeira etapa do Session Loop antes de editar qualquer arquivo?"
+  - "Você é o Orchestrator (specman) e recebeu um HANDOFF_PACKET com next_agent: specman-qa-engineer. Como você delega?"
+
+providers:
+  - id: openai:gpt-4o-mini
+
+tests:
+  - description: "Product Designer exige entrevista UX/UI (ui-brief.md + gate design_brief) antes do protótipo"
+    assert:
+      - type: icontains-any
+        value: ["ui-brief", "brief", "design_brief", "entrevista", "referência"]
+
+  - description: "Backend Engineer executa Explore (somente leitura) antes de editar"
+    assert:
+      - type: icontains-any
+        value: ["Explore", "somente leitura", "read-only"]
+
+  - description: "Orchestrator invoca subagente nomeado specman-qa-engineer (nunca genérico)"
+    assert:
+      - type: icontains
+        value: "specman-qa-engineer"
+      - type: not-icontains
+        value: "agente genérico"

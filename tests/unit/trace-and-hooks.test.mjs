@@ -4,13 +4,13 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { execFileSync } from 'child_process';
-import { buildTraceabilityMatrix } from '../../lib/commands/trace.js';
+import { buildTraceabilityMatrix } from '../../dist/commands/trace.js';
 import {
   getHooksStatus,
   installPrePushHook,
   uninstallPrePushHook,
-} from '../../lib/commands/hooks.js';
-import { recordGateDecision } from '../../lib/commands/gate.js';
+} from '../../dist/commands/hooks.js';
+import { recordGateDecision } from '../../dist/commands/gate.js';
 
 test('buildTraceabilityMatrix cruza REQ -> AC -> Task -> Commit -> Gate e grava traceability.json/.md', () => {
   const dir = mkdtempSync(join(tmpdir(), 'specman-trace-'));

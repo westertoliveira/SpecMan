@@ -126,7 +126,7 @@ npx @wester.toliveira/spec-man mcp [list|add <ids>]           # Catálogo e inst
 npx @wester.toliveira/spec-man add-engine <harness>           # Adiciona suporte a outro harness
 npx @wester.toliveira/spec-man update [--dry-run] [--clean]   # Atualiza skills/templates preservando customizações
 npx @wester.toliveira/spec-man uninstall [--dry-run] [--yes]  # Remove arquivos intactos e apenas o bloco delimitado do SpecMan
-npx @wester.toliveira/spec-man squad [--learn] [--no-anim]    # Galeria neon dos 10 agentes (9 Core ou Learn)
+npx @wester.toliveira/spec-man squad [--learn] [--no-anim]    # Galeria neon dos 12 agentes (11 Core ou Learn)
 npx @wester.toliveira/spec-man demo [--fast]                  # Simulação completa das 7 Fases → PR
 ```
 
@@ -195,30 +195,13 @@ provider = "auto"                   # "auto" | "jira" | "trello" | "github" | "l
 
 ---
 
-## Espelhamento com `openbot.run` (`specman openbot`)
-
-Mantém o repositório `SpecMan` como fonte única versionada no Git espelhando os **10 agentes**, `AGENTS.md`, `avatar.png` (`512×512`), playbooks e o workflow de **7 fases do SDLC** com seu workspace local do `openbot.run`:
+## Nível de Autonomia (`specman autonomy`)
 
 ```bash
-# Pré-visualizar sem gravar nada em disco
-npx @wester.toliveira/spec-man openbot sync --dry-run
+# Consultar nível atual e listar todos os níveis (0–6)
+npx @wester.toliveira/spec-man autonomy status [--json]
+npx @wester.toliveira/spec-man autonomy list [--json]
 
-# Sincronizar para ~/OpenBot (preserva model/provider em agent.json e protege edições locais via SHA-256)
-npx @wester.toliveira/spec-man openbot sync [--target ~/OpenBot] [--force] [--json]
-
-# Ver status de sincronização e drift (.specman-mirror.json)
-npx @wester.toliveira/spec-man openbot status [--target ~/OpenBot] [--json]
-
-# Importar ajustes feitos no OpenBot de volta para agents/ no Git
-npx @wester.toliveira/spec-man openbot pull [--target ~/OpenBot] [--dry-run] [--json]
-```
-
-Seção opcional em `.specman/config.toml`:
-
-```toml
-[openbot]
-enabled = true
-root_dir = "~/OpenBot"
-sync_mode = "bidirectional"
-preserve_model_config = true
+# Alterar nível (atualiza [autonomy] level em .specman/config.toml e sincroniza state.json)
+npx @wester.toliveira/spec-man autonomy 4
 ```

@@ -9,14 +9,14 @@ import {
   Writer,
   removeManagedBlock,
   upsertManagedBlock,
-} from '../../lib/installer/writer.js';
+} from '../../dist/installer/writer.js';
 import {
   createBackup,
   finalizeBackup,
   listBackups,
   restoreBackup,
-} from '../../lib/installer/backup.js';
-import { ENGINES } from '../../lib/installer/detector.js';
+} from '../../dist/installer/backup.js';
+import { ENGINES } from '../../dist/installer/detector.js';
 
 const antigravityEngine = ENGINES.find((e) => e.id === 'antigravity');
 const claudeEngine = ENGINES.find((e) => e.id === 'claude-code');

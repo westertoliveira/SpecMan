@@ -2,8 +2,8 @@
 import { readdirSync, readFileSync, existsSync } from 'fs';
 import { join, resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { ENGINES } from '../lib/installer/detector.js';
-import { ALL_AGENTS } from '../lib/installer/prompts.js';
+import { ENGINES } from '../dist/installer/detector.js';
+import { ALL_AGENTS } from '../dist/installer/prompts.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');

@@ -13,9 +13,9 @@ import {
   animateSplash,
   animateSquadEntrance,
   animateLearnSplash,
-} from '../lib/utils/banner.js';
-import { detectResumableDemand } from '../lib/commands/resume.js';
-import { shouldShowIntro } from '../lib/commands/intro.js';
+} from '../dist/utils/banner.js';
+import { detectResumableDemand } from '../dist/commands/resume.js';
+import { shouldShowIntro } from '../dist/commands/intro.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(join(__dirname, '../package.json'), 'utf8'));
@@ -23,27 +23,28 @@ const pkg = JSON.parse(readFileSync(join(__dirname, '../package.json'), 'utf8'))
 const [, , command, ...args] = process.argv;
 
 const commands = {
-  start:        () => import('../lib/commands/start.js'),
-  install:      () => import('../lib/commands/install.js'),
-  update:       () => import('../lib/commands/update.js'),
-  status:       () => import('../lib/commands/status.js'),
-  gate:         () => import('../lib/commands/gate.js'),
-  mode:         () => import('../lib/commands/mode.js'),
-  kb:           () => import('../lib/commands/kb.js'),
-  resume:       () => import('../lib/commands/resume.js'),
-  connect:      () => import('../lib/commands/connect.js'),
-  modules:      () => import('../lib/commands/modules.js'),
-  trace:        () => import('../lib/commands/trace.js'),
-  hooks:        () => import('../lib/commands/hooks.js'),
-  intro:        () => import('../lib/commands/intro.js'),
-  learn:        () => import('../lib/commands/learn.js'),
-  validate:     () => import('../lib/commands/validate.js'),
-  doctor:       () => import('../lib/commands/doctor.js'),
-  mcp:          () => import('../lib/commands/mcp.js'),
-  superboard:   () => import('../lib/commands/superboard.js'),
-  'add-engine': () => import('../lib/commands/add-engine.js'),
-  uninstall:    () => import('../lib/commands/uninstall.js'),
-  demo:         () => import('../lib/commands/demo.js'),
+  start:        () => import('../dist/commands/start.js'),
+  install:      () => import('../dist/commands/install.js'),
+  update:       () => import('../dist/commands/update.js'),
+  status:       () => import('../dist/commands/status.js'),
+  gate:         () => import('../dist/commands/gate.js'),
+  autonomy:     () => import('../dist/commands/autonomy.js'),
+  mode:         () => import('../dist/commands/mode.js'),
+  kb:           () => import('../dist/commands/kb.js'),
+  resume:       () => import('../dist/commands/resume.js'),
+  connect:      () => import('../dist/commands/connect.js'),
+  modules:      () => import('../dist/commands/modules.js'),
+  trace:        () => import('../dist/commands/trace.js'),
+  hooks:        () => import('../dist/commands/hooks.js'),
+  intro:        () => import('../dist/commands/intro.js'),
+  learn:        () => import('../dist/commands/learn.js'),
+  validate:     () => import('../dist/commands/validate.js'),
+  doctor:       () => import('../dist/commands/doctor.js'),
+  mcp:          () => import('../dist/commands/mcp.js'),
+  superboard:   () => import('../dist/commands/superboard.js'),
+  'add-engine': () => import('../dist/commands/add-engine.js'),
+  uninstall:    () => import('../dist/commands/uninstall.js'),
+  demo:         () => import('../dist/commands/demo.js'),
   squad:        async () => ({
     default: async (cmdArgs = []) => {
       const isLearn = cmdArgs.includes('--learn');
@@ -108,6 +109,7 @@ if (!command || command === '--help' || command === '-h') {
     status [agente] [--json]      Mostra progresso (tasks/subtasks), retomada ou report de um agente
     <agente> status               Atalho: report direto do agente (ex: specman arquiteto status)
     gate [modo] [--json]          Altera gate (task|autopilot) ou registra aprovação (gate approve <gate>)
+    autonomy [<0..6>|status|list] Consulta ou altera autonomy-level (0 autocomplete → 6 dark-factory)
     validate [opções]             Valida schemas, fases (requirements|design|tasks|release) e --diff
     doctor [--json]               Verifica saúde da instalação, schemas, modo, módulos, harnesses, Git e conectores
     mcp [list|add]                Conecta MCPs (Jira, Trello, Figma, Stitch, IntelliJ, Playwright...)

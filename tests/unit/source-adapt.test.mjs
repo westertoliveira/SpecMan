@@ -5,11 +5,11 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'os';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import install from '../../lib/commands/install.js';
-import { startDemand } from '../../lib/commands/start.js';
-import { runValidation } from '../../lib/commands/validate.js';
-import { detectResumableDemand } from '../../lib/commands/resume.js';
-import { inspectSourceProject, isGitSourceRef } from '../../lib/utils/source-inspector.js';
+import install from '../../dist/commands/install.js';
+import { startDemand } from '../../dist/commands/start.js';
+import { runValidation } from '../../dist/commands/validate.js';
+import { detectResumableDemand } from '../../dist/commands/resume.js';
+import { inspectSourceProject, isGitSourceRef } from '../../dist/utils/source-inspector.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..', '..');

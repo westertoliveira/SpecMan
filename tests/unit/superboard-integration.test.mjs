@@ -4,15 +4,15 @@ import { execFileSync } from 'child_process';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import install from '../../lib/commands/install.js';
-import { recordGateDecision } from '../../lib/commands/gate.js';
+import install from '../../dist/commands/install.js';
+import { recordGateDecision } from '../../dist/commands/gate.js';
 import {
   buildIssuePayload,
   pullFromSuperboard,
   pushToSuperboard,
   setupSuperboard,
   topoSortTasks,
-} from '../../lib/commands/superboard.js';
+} from '../../dist/commands/superboard.js';
 
 function initRepo(dir) {
   execFileSync('git', ['init', '-b', 'main'], { cwd: dir, stdio: 'ignore' });

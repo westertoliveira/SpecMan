@@ -8,8 +8,8 @@ import {
   checkProtectedPolicyFiles,
   readGatesLog,
   verifyGatesLogIntegrity,
-} from '../../lib/validator/diff-checks.js';
-import { recordGateDecision, HUMAN_INTERACTIVE_GATES } from '../../lib/commands/gate.js';
+} from '../../dist/validator/diff-checks.js';
+import { recordGateDecision, HUMAN_INTERACTIVE_GATES } from '../../dist/commands/gate.js';
 
 function setupDemand(dir, demandId = 'D001-design') {
   mkdirSync(join(dir, '.specman'), { recursive: true });

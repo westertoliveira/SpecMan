@@ -1,7 +1,6 @@
-// Registro único de agentes do Spec-Man (v5 — 12 Agentes: 11 Core + 1 Mentor · 7 Fases SDLC · Loops Lifecycle/Unit/Session).
-// Fonte de verdade para lista de agentes, aliases legados, subagentes nativos, Base de Conhecimento e validação de skills.
+import type { AgentDefinition, AutonomyLevelDef, IntentCommandDef } from '../types/specman.js';
 
-export const SDLC_PHASES = [
+export const SDLC_PHASES: string[] = [
   '1. Requirements & Analysis',
   '2. Design & Architecture',
   '3. Planning & Decomposition',
@@ -11,7 +10,7 @@ export const SDLC_PHASES = [
   '7. Operations & Maintenance',
 ];
 
-export const AUTONOMY_LEVELS = [
+export const AUTONOMY_LEVELS: AutonomyLevelDef[] = [
   { level: 0, slug: 'autocomplete', label: 'Autocomplete (Manual)', legacyAlias: null, summary: 'Agente mostra o código no terminal/.md; humano transcreve manualmente.' },
   { level: 1, slug: 'guided-example', label: 'Guided Example', legacyAlias: 'learn', summary: 'Agente entrega 1 exemplo completo + TODOs; humano implementa o restante.' },
   { level: 2, slug: 'pair-programming', label: 'Pair Programming', legacyAlias: 'learn:practice', summary: 'Pair-to-pair: 1 micro-passo por vez explicando e aguardando ok.' },
@@ -21,7 +20,7 @@ export const AUTONOMY_LEVELS = [
   { level: 6, slug: 'dark-factory', label: 'Dark Factory (Experimental)', legacyAlias: null, summary: 'Specs in, software out com locked tests e eval suite obrigatórios (merge segue política).' },
 ];
 
-export const INTENT_COMMANDS = [
+export const INTENT_COMMANDS: IntentCommandDef[] = [
   { command: '/task', slug: 'task', summary: 'Tarefa pequena e clara: intent curto → Explore → Plan → Implement → Verify → Commit', agents: ['specman', 'specman-backend-engineer', 'specman-frontend-engineer', 'specman-qa-engineer'], gates: ['plan (se nível >=3)'] },
   { command: '/feature', slug: 'feature', summary: 'Feature completa: 7 fases + Unit/Session loops', agents: ['specman-product-manager', 'specman-business-analyst', 'specman-architect', 'specman-product-designer', 'specman-planner', 'specman-backend-engineer', 'specman-frontend-engineer', 'specman-qa-engineer', 'specman-security-reviewer', 'specman-release-ops'], gates: ['intent', 'spec', 'design_brief', 'design', 'plan', 'pr_merge', 'deploy'] },
   { command: '/refactor', slug: 'refactor', summary: 'Melhoria sem alterar comportamento: baseline QA → invariantes → refactor → re-baseline', agents: ['specman-architect', 'specman-qa-engineer', 'specman-backend-engineer', 'specman-frontend-engineer', 'specman-security-reviewer'], gates: ['plan', 'pr_merge'] },
@@ -33,7 +32,7 @@ export const INTENT_COMMANDS = [
   { command: '/beautify', slug: 'beautify', summary: 'Refino visual sem alterar lógica: entrevista rápida → tokens/a11y → screenshot antes/depois', agents: ['specman-product-designer', 'specman-frontend-engineer', 'specman-qa-engineer'], gates: ['design', 'pr_merge'] },
 ];
 
-export const AGENT_REGISTRY = [
+export const AGENT_REGISTRY: AgentDefinition[] = [
   {
     id: 'specman', tier: 'core', name: 'Orchestrator',
     aliases: ['orchestrator', 'orquestrador'],
@@ -252,15 +251,15 @@ export const AGENT_REGISTRY = [
   },
 ];
 
-export const AGENT_ALIASES = Object.fromEntries(
+export const AGENT_ALIASES: Record<string, string> = Object.fromEntries(
   AGENT_REGISTRY.flatMap((agent) => [
     [agent.id, agent.id],
-    ...(agent.aliases || []).map((alias) => [alias, agent.id]),
+    ...(agent.aliases ?? []).map((alias) => [alias, agent.id]),
   ])
 );
 
-export function resolveAgentId(nameOrAlias) {
+export function resolveAgentId(nameOrAlias?: string | null): string | null {
   if (!nameOrAlias) return null;
   const key = String(nameOrAlias).trim().toLowerCase();
-  return AGENT_ALIASES[key] || null;
+  return AGENT_ALIASES[key] ?? null;
 }

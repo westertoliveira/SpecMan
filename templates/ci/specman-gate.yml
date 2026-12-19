@@ -18,6 +18,6 @@ jobs:
           node-version: 22
 
       - name: Run Spec-Man Gate
-        uses: westertoliveira/SpecMan@v5.0.0
+        uses: westertoliveira/SpecMan@v6.0.0
         with:
           strict: 'true'

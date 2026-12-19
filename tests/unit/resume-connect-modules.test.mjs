@@ -4,9 +4,9 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { execFileSync } from 'child_process';
-import { detectResumableDemand } from '../../lib/commands/resume.js';
-import { connectTracker } from '../../lib/commands/connect.js';
-import { scanMappedModules } from '../../lib/commands/modules.js';
+import { detectResumableDemand } from '../../dist/commands/resume.js';
+import { connectTracker } from '../../dist/commands/connect.js';
+import { scanMappedModules } from '../../dist/commands/modules.js';
 
 function initProject(dir) {
   mkdirSync(join(dir, '.specman'), { recursive: true });

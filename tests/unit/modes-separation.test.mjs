@@ -5,8 +5,8 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'os';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import install from '../../lib/commands/install.js';
-import { normalizeMode, switchProjectMode, VALID_MODES } from '../../lib/commands/mode.js';
+import install from '../../dist/commands/install.js';
+import { normalizeMode, switchProjectMode, VALID_MODES } from '../../dist/commands/mode.js';
 import {
   advanceLearnPhase,
   bootstrapLearnSession,
@@ -14,15 +14,15 @@ import {
   inferLearnInputKind,
   recordCheckpoint,
   recordLearnError,
-} from '../../lib/commands/learn.js';
-import { detectResumableDemand } from '../../lib/commands/resume.js';
-import { runValidation } from '../../lib/commands/validate.js';
+} from '../../dist/commands/learn.js';
+import { detectResumableDemand } from '../../dist/commands/resume.js';
+import { runValidation } from '../../dist/commands/validate.js';
 import {
   animateLearnSplash,
   animateModeSwitch,
   animateSquadEntrance,
   renderLearnLogo,
-} from '../../lib/utils/banner.js';
+} from '../../dist/utils/banner.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..', '..');

@@ -5,9 +5,9 @@ import { tmpdir } from 'os';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { execFileSync } from 'child_process';
-import { runValidation } from '../../lib/commands/validate.js';
-import { recordGateDecision } from '../../lib/commands/gate.js';
-import { matchesGlob, checkSecretsInDiff, checkFilesScope } from '../../lib/validator/diff-checks.js';
+import { runValidation } from '../../dist/commands/validate.js';
+import { recordGateDecision } from '../../dist/commands/gate.js';
+import { matchesGlob, checkSecretsInDiff, checkFilesScope } from '../../dist/validator/diff-checks.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_DIR = resolve(__dirname, '..', 'fixtures');

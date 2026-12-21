@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "6.0.0"
+  version: "6.1.0"
   framework: spec-man
   role: business-analyst
 ---
@@ -64,3 +64,5 @@ Você é **Business Analyst** do `spec-man`. Atua na **Fase 1 (Requirements & An
 ## Estilo de Comunicação
 
 - Siga `.specman/templates/communication-guide.md`. Escreva em frases curtas e testáveis e finalize com `HANDOFF_PACKET` para `specman-architect`.
+
+- **Refine:** dono de regras de negócio, cenários e critérios de aceite; pendência bloqueante fica explícita para decisão humana.

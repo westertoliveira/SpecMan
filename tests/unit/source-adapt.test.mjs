@@ -97,10 +97,9 @@ test('startDemand com --from e --learn extrai source-analysis.md e inicia modo L
       from: JAVA_FIXTURE,
       learn: true,
       stack: 'go',
-      track: 'control',
     });
     assert.equal(started.ok, true, started.error);
-    assert.equal(started.track, 'control');
+    assert.equal(started.mode, 'learn');
     assert.equal(started.learn_mode, true);
     assert.equal(started.learn_level, 'beginner');
     assert.equal(started.stack, 'go');

@@ -1,5 +1,26 @@
 # Changelog
 
+## [6.1.0] — 2026-12-21 (Refine, workspace visual e fechamento de consistência)
+
+### Adicionado
+- **`specman refine`:** refinamentos de especificação por aspecto (15 aspectos genéricos, 9 arquétipos), com sugestão por gatilho, separação fato/proposta/decisão aprovada/pendência/rejeitado/pós-gate, aprovação humana em TTY com SHA-256 e bloqueio do gate `plan` para refinamento bloqueante pendente ou alterado após aprovação. `addendum` permanece como alias legado.
+- **`specman spec workspace`:** projeção visual HTML/CSS/JS offline dos refinamentos, decisões, opções, impacto e histórico. Markdown/JSON em `.specman/` continuam sendo a fonte da verdade.
+- **`specman flow`:** estado/evidência por task (`explore → plan → build → verify → test → review → done`), sem pular etapa e com evidência obrigatória; `validate` cobra coerência com o backlog. Em `lite`, o uso é opcional.
+- **`specman start`:** cria `intent.md` e `brief.md`, define modo/trilha e devolve sugestões de refinamento.
+- **GitHub Projects idempotente:** reusa Project/campo de status/issues/cards existentes, define o status do card por IDs e grava a URL real da issue em `external_id`.
+
+### Alterado
+- **Modelo de modos restaurado e alinhado:** modos `control` e `learn`; `lite` é trilha enxuta dentro de `control`; `learn` é combinável; `autopilot` é ritmo de gates (`gate task|autopilot`), não modo. Aliases legados (`supervised`, `autopilot`, `lite`) são migrados na leitura.
+- **Governança:** rejeitar, adiar ou dispensar refinamento bloqueante exige confirmação humana em TTY, igual à aprovação.
+- **Testes:** `npm run verify`/`npm test` compilam o TypeScript antes de rodar testes que importam `dist/`.
+- **Núcleo 100% TypeScript** (`src/**/*.ts` → `dist/`).
+
+## [6.0.0] — 2026-12-19
+- 12 agentes nomeados (inclui Product Manager e Business Analyst), delegação nativa de subagentes, comandos por intenção (`/intent`), escala `autonomy-level 0–6`, remoção do OpenBot e migração parcial para TypeScript (`src/` → `dist/`).
+
+## [5.0.0] — 2026-12-18
+- Consolidação do squad de 12 agentes nomeados com delegação nativa, IDs oficiais `specman-<role>` e aliases retrocompatíveis.
+
 ## [4.0.0] — 2026-12-17 (Remoção da migração de agentes legados)
 
 ### Breaking Changes

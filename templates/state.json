@@ -22,5 +22,6 @@
   "agents": [],
   "checkpoints": {},
   "created_files": [],
-  "merged_files": []
+  "merged_files": [],
+  "track": "control"
 }

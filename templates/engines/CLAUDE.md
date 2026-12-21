@@ -13,7 +13,7 @@
 - `/specman refactor <alvo>` — melhora código mantendo comportamento
 - `/specman pr-status` — checa CI remoto e comentários no PR
 - `/specman sync` — atualiza Alma e Steering (`product`, `tech`, `structure` e módulos)
-- `/specman help` — explicação simples dos 10 agentes, 7 fases e modos (`lite`, `control`, `learn`)
+- `/specman help` — explicação simples dos 12 agentes, 7 fases e modos (`lite`, `control`, `learn`)
 
 ## Instrução de Execução
 1. Carregue `.claude/skills/specman/SKILL.md` (ou diretamente `.claude/skills/specman-mentor/SKILL.md` para `/speclearn`).

@@ -22,13 +22,17 @@
 
 *Squad multiagente AI-Native guiado por especificações em **12 agentes nomeados** (11 Core + 1 Learning Mentor), com **delegação nativa de subagentes** (`.claude/agents/`, `.agents/agents/`, `.specman/_config/subagents.json` + `HANDOFF_PACKET`), **9 comandos por intenção** (`/task`, `/feature`, `/refactor`, `/bugfix`, `/optimize`, `/migrate`, `/design`, `/beautify`, `/debug`), **escala `autonomy-level 0–6`**, **entrevista humana UX/UI** (`ui/<Hxx>-brief.md` + gate `design_brief`) e **3 Loops Aninhados** (`Lifecycle → Unit → Session` com `Explore` read-only prévio).*
 
-[![Version](https://img.shields.io/badge/version-6.0.0-00b4d8?style=flat-square)](package.json)
+[![Version](https://img.shields.io/badge/version-6.1.0-00b4d8?style=flat-square)](package.json)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.0.0-22c55e?style=flat-square)](package.json)
-[![Agents](https://img.shields.io/badge/squad-12%20agentes%20(11%20core%20%2B%201%20mentor)-a855f7?style=flat-square)](#o-squad-10-agentes)
+[![Agents](https://img.shields.io/badge/squad-12%20agentes%20(11%20core%20%2B%201%20mentor)-a855f7?style=flat-square)](#o-squad-12-agentes)
 [![Harnesses](https://img.shields.io/badge/harnesses-14%20suportados-f59e0b?style=flat-square)](#harnesses-suportados)
 [![License](https://img.shields.io/badge/license-MIT-38bdf8?style=flat-square)](LICENSE)
 
 ## Novidades AI-Native SDLC
+
+- **Modos `control` e `learn`:** núcleo 100% TypeScript. `lite` é a trilha enxuta dentro de `control` (1 task, 1 critério de pronto, 1 `files_scope`, 1 PR reversível); `learn` é combinável com `lite`/`control`; `autopilot` é ritmo de gates (`gate task|autopilot`), não modo.
+- **Refinamento de especificação + workspace visual:** `specman refine` sugere aspectos por gatilho real (15 aspectos genéricos, 9 arquétipos), separa fato/proposta/decisão/pendência/rejeitado/pós-gate, exige aprovação humana em TTY com SHA-256 e bloqueia o gate `plan` enquanto houver bloqueante pendente. `specman spec workspace` gera a projeção visual offline. Veja [docs/REFINE.md](docs/REFINE.md).
+- **GitHub Projects idempotente (7 colunas):** `specman github bootstrap|pull|sync-task` reusa Project/campo de status/issues/cards existentes, define o status do card e não duplica ao rodar de novo.
 
 - **Delegação real de subagentes nomeados:** o instalador gera definições nativas de subagente em `.claude/agents/<id>.md`, `.agents/agents/<id>.md` e `.specman/_config/subagents.json`. Nenhum agente genérico é usado; cada papel entrega um `HANDOFF_PACKET` para o próximo ID oficial.
 - **9 Comandos por Intenção (`/intent`):** `specman /task`, `/feature`, `/refactor`, `/bugfix`, `/debug`, `/optimize`, `/migrate`, `/design`, `/beautify`.
@@ -52,6 +56,42 @@ Pedir código direto no chat funciona para scripts pequenos, mas em projetos rea
 - **Regra de bolso:** **código existente, feature e correção, SpecMan. Produto novo e negócio, SpecFactory** (repositório separado — veja [decisão de separação](docs/DECISION-SPECFACTORY-SEPARATION.md)).
 - **Tudo unificado em `.specman/`:** specs, steering, Base de Conhecimento (`.specman/knowledge/`), operações (`.specman/ops/`), aprendizado (`.specman/learn/`), avatares PNG (`24×24` inline e `512×512` HD) e estado ficam em um único diretório.
 - **Retomada automática e zero lock-in:** sempre que `/specman` inicia, detecta demandas em andamento no `state.json` e no disco para continuar automaticamente. Funciona 100% local/offline e sem telemetria em 14 harnesses.
+
+---
+
+## Quem coordena, modos e fluxo prático
+
+**Quem coordena é o Orchestrator** (`specman`). Ele não escreve o código: ele tria a demanda, decide a trilha, delega para o agente dono de cada aspecto, recebe `HANDOFF_PACKET`s, atualiza checkpoints e para nos gates humanos. O **Planner** fatia em tasks; **Backend/Frontend** implementam dentro do `files_scope`; **QA** prova com testes reais; **Security Reviewer** revisa contra a KB; **Release Ops** cuida de release/rollback; **PM/BA/Architect/Designer** refinam escopo, regras, arquitetura e UX; o **Mentor** ensina no `learn` sem escrever o código do aluno. **Você** aprova gates e decisões consequentes.
+
+Como a coordenação acontece na prática:
+
+1. **Skills + registry:** cada agente tem skill própria, papel, fases, próximo agente e limites de escrita (`.claude/agents/`, `.agents/agents/`, `.specman/_config/subagents.json`). O harness de IA executa os agentes; o SpecMan define o método e a governança — ele **não é um runtime que roda agentes sozinho**.
+2. **Artefatos em `.specman/`:** `intent.md`/`brief.md`, refinamentos, `requirements/design/tasks`, `backlog.json`, `flow-state.json`, `gates-log.jsonl` e KB são a memória compartilhada e a fonte da verdade. O workspace visual é só projeção regenerável.
+3. **CLI determinística:** `validate`/`validate --diff` impõem schemas, `files_scope`, segredos, migrations sem gate, testes apagados, refinamento bloqueante e coerência do fluxo. Gates humanos exigem TTY e ficam registrados com hash do artefato aprovado.
+
+### Modos e trilhas
+
+| Eixo | Valores | Significado |
+| :--- | :--- | :--- |
+| Modo | `control` · `learn` | Desenvolver com controle, ou aprender codando (combinável: `control+learn`, `lite+learn`) |
+| Trilha (dentro de `control`) | `lite` · `control` | `lite` = 1 task pontual sem burocracia; `control` = 2+ fatias ou risco, com Planner e fases |
+| Ritmo de gates | `task` · `autopilot` | Pausar a cada task, ou executar continuamente até o próximo gate humano obrigatório |
+| Autonomia | `autonomy-level 0–6` | Quanto o agente decide sozinho dentro do modo/trilha; não remove gates humanos obrigatórios |
+
+### Fluxo por task (com evidência)
+
+```text
+explore → plan → build → verify → test → review → done
+```
+
+- **Explore** somente leitura → **Plan** (`files_scope` + critério de pronto) → **Build** → **Verify** (diff/escopo) → **Test** (comando real) → **Review** (independente, contra a KB) → **Done**.
+- `specman flow advance <taskId> <etapa> --evidence "<comando/resultado>"` registra etapa, ator e evidência sem pular etapa; retrabalho volta com evidência. `validate` cobra coerência com o backlog.
+- Em `lite`, o checklist do `brief.md` basta — o fluxo registrado é opcional, para não burocratizar correção pontual.
+- Limite honesto: a CLI impõe artefatos, escopo, gates e evidência registrada; quem executa cada etapa é o agente no seu harness seguindo as skills.
+
+### Refinamento antes de virar task
+
+`specman start "<demanda>"` cria `intent.md`/`brief.md`, define modo/trilha e sugere refinamentos por gatilho. Você escolhe quais abrir (`specman refine create <aspecto>`), o agente dono detalha separando fato/proposta/decisão/pendência/rejeitado/pós-gate, você revisa no workspace visual (`specman spec workspace`) e aprova em TTY. O Planner só cria tasks de refinamentos aprovados/dispensados. Em `lite`, nenhum refinamento por padrão.
 
 ---
 
@@ -79,7 +119,7 @@ npx @wester.toliveira/spec-man install --with-superboard --yes
 Quer testar as splashscreens neon e uma simulação antes de instalar?
 
 ```bash
-npx @wester.toliveira/spec-man squad          # Galeria neon animada dos 9 agentes Core
+npx @wester.toliveira/spec-man squad          # Galeria neon animada dos agentes
 npx @wester.toliveira/spec-man squad --learn  # Splash do SpecLearn (Mentor Professor)
 npx @wester.toliveira/spec-man demo           # Simulação completa das 7 Fases → PR & Release
 ```
@@ -163,7 +203,7 @@ Todos os agentes possuem cabeçalho padronizado (**Fase**, **Base de Conheciment
 
 | Agente | Skill | Escopo | Responsabilidade Principal |
 | :--- | :--- | :--- | :--- |
-| **Learning Mentor** | `specman-mentor` | `.specman/learn/**` | Ensino didático progressivo (`autocomplete`, `guided-example`, `pair-programming`) |
+| **Learning Mentor** | `specman-mentor` | `.specman/learn/**` | No `learn`, assume o papel do dev da task sem escrever no projeto: transforma cada subtask pequena em tutorial `.md` detalhado, passo a passo e com exemplos, sem desafios como barreira — aprendizado rápido e direto |
 
 ---
 
@@ -204,7 +244,7 @@ npx speclearn "Next.js App Router com autenticação e Prisma"
 npx @wester.toliveira/spec-man start "Adaptação para minha clínica" --from ./projeto-referencia --learn
 ```
 
-O **Mentor (`specman-mentor`)** escreve **apenas no chat e em `.specman/learn/**`** (nunca altera seu código-fonte) e entrega pré-requisitos, árvore de pastas, explicação visual, código completo comentado, testes práticos e checkpoints de fixação. Veja [docs/LEARN.md](docs/LEARN.md).
+No `learn`, o **Mentor (`specman-mentor`)** é acionado como se fosse o dev que implementa a task, mas **não escreve no projeto**: ele transforma a task em tutorial detalhado, explicando o que adicionar, o que remover e o porquê de cada coisa, com cada subtask pequena em um `.md` fácil, passo a passo e com exemplos, sem desafios como barreira. Por isso tasks e subtasks precisam ser pequenas: uma subtask é um passo aprendível. Ele escreve **apenas no chat e em `.specman/learn/**`** (nunca altera seu código-fonte). Veja [docs/LEARN.md](docs/LEARN.md).
 
 ---
 
@@ -234,7 +274,10 @@ No GitHub Actions, adicione a action oficial do repositório (`action.yml`) para
 | `specman autonomy [<0..6>\|status\|list] [--json]` | Consulta ou altera `[autonomy] level` (`0 autocomplete` → `6 dark-factory`) |
 | `specman update [--yes]` | Atualiza skills e templates preservando customizações |
 | `specman mode [control\|learn]` | Consulta ou alterna entre Modo Control e Modo Learn |
-| `specman start <demanda> [--from <origem>] [--learn]` | Inicia uma nova demanda (`lite`/`control`) ou adaptação de projeto |
+| `specman start <demanda> [--mode control\|learn] [--track lite\|control] [--learn] [--from <origem>]` | Tria a demanda, cria `intent.md`/`brief.md` e sugere refinamentos |
+| `specman refine suggest\|list\|show\|create\|approve\|request-changes\|reject\|defer\|waive` | Refinamentos de especificação por aspecto (alias legado: `addendum`) |
+| `specman spec workspace` | Workspace visual HTML offline dos refinamentos |
+| `specman flow status\|advance\|next` | Estado/evidência por task (explore→plan→build→verify→test→review→done) |
 | `specman learn [status\|level\|generate\|hint\|checkpoint\|complete\|error\|solution]` | Gerencia sessões, níveis (`beginner`/`guided`/`practice`), dicas e checkpoints do modo Learn |
 | `specman kb status\|init\|propose\|approve\|reject` | Gerencia os 7 pilares e propostas da Base de Conhecimento (aprovação exige TTY humano) |
 | `specman gate list\|approve\|reject\|revoke` | Gerencia aprovações humanas (`requirements`, `design`, `plan`, `policy`, `db_migration`, `risk_approval`, `kb_update`, `pr_merge`, `deploy`, `rollback`) |
@@ -295,7 +338,7 @@ Funciona localmente e sem telemetria em **14 harnesses**:
 │   ├── testing-standards.md
 │   └── proposals/                    # Propostas aguardando aprovação humana (kb approve)
 ├── steering/                         # Contexto do repositório (product, tech, structure, modules/)
-├── specs/<id>/                       # Artefatos da demanda (requirements, design, ui-spec, tasks, subtasks,
+├── specs/<id>/                       # intent.md, brief.md, addenda/ (refinamentos), flow-state.json, requirements, design, tasks,
 │   │                                 # ci-report, qa-report, pr-review, release-report, gates-log.json,
 │   └── review-cycles.json            # Mecanismo 2/3: contador de ciclos de revisão e escalonamento
 ├── ops/                              # Fase 7: healthchecks, incidentes, rollbacks e feedback loop
@@ -311,6 +354,7 @@ Funciona localmente e sem telemetria em **14 harnesses**:
 - [Guia do Modo SpecLearn (Mentor)](docs/LEARN.md)
 - [Catálogo dos 12 Agentes](docs/AGENTS.md)
 - [Referência Completa da CLI](docs/CLI_REFERENCE.md)
+- [Refinamento de especificação](docs/REFINE.md)
 - [Exemplo Completo (`orders-mvp`)](examples/orders-mvp/README.md)
 
 ---
@@ -323,7 +367,7 @@ cd SpecMan
 npm test
 ```
 
-A suíte `npm test` executa validação de invocação, auditoria das 10 skills (`verify-skills.mjs`), **55 testes unitários**, **4 evals comportamentais** e **testes E2E da CLI**.
+A suíte `npm test` executa validação de invocação, auditoria das skills (`verify-skills.mjs`), testes unitários, **4 evals comportamentais** e **testes E2E da CLI**.
 
 ---
 

@@ -40,19 +40,34 @@
     },
     "mode": {
       "type": "string",
-      "enum": ["control", "learn"]
+      "enum": [
+        "control",
+        "learn"
+      ]
     },
     "track": {
       "type": "string",
-      "enum": ["lite", "control", "learn"]
+      "enum": [
+        "lite",
+        "control"
+      ]
     },
     "demand_type": {
       "type": "string",
-      "enum": ["feature", "bugfix", "hotfix", "ui_tweak", "refactor"]
+      "enum": [
+        "feature",
+        "bugfix",
+        "hotfix",
+        "ui_tweak",
+        "refactor",
+        "upgrade"
+      ]
     },
     "risk_flags": {
       "type": "array",
-      "items": { "type": "string" }
+      "items": {
+        "type": "string"
+      }
     },
     "history_seq": {
       "type": "integer",
@@ -63,11 +78,20 @@
     },
     "learn_level": {
       "type": "string",
-      "enum": ["beginner", "guided", "practice"]
+      "enum": [
+        "beginner",
+        "guided",
+        "practice"
+      ]
     },
     "learn_input_kind": {
       "type": "string",
-      "enum": ["topic", "technology", "project", "demand"]
+      "enum": [
+        "topic",
+        "technology",
+        "project",
+        "demand"
+      ]
     },
     "current_phase": {
       "type": "integer",
@@ -77,10 +101,16 @@
       "type": "string"
     },
     "source_ref": {
-      "type": ["string", "null"]
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "current_lesson": {
-      "type": ["string", "null"]
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "hint_level": {
       "type": "integer",
@@ -89,55 +119,88 @@
     },
     "gate_mode": {
       "type": "string",
-      "enum": ["task", "autopilot"]
+      "enum": [
+        "task",
+        "autopilot"
+      ]
     },
     "git_strategy": {
       "type": "string",
-      "enum": ["story", "epic", "current"]
+      "enum": [
+        "story",
+        "epic",
+        "current"
+      ]
     },
     "tracker": {
       "type": "object",
       "properties": {
         "provider": {
           "type": "string",
-          "enum": ["auto", "jira", "trello", "github", "linear", "local"]
+          "enum": [
+            "auto",
+            "jira",
+            "trello",
+            "github",
+            "linear",
+            "local"
+          ]
         },
-        "board_id": { "type": "string" },
-        "project_key": { "type": "string" }
+        "board_id": {
+          "type": "string"
+        },
+        "project_key": {
+          "type": "string"
+        }
       }
     },
     "mcps": {
       "type": "array",
-      "items": { "type": "string" }
+      "items": {
+        "type": "string"
+      }
     },
     "active_demand": {
-      "type": ["string", "null"]
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "paused_demands": {
       "type": "array",
-      "items": { "type": "string" }
+      "items": {
+        "type": "string"
+      }
     },
     "project_excavated": {
       "type": "boolean"
     },
     "engines": {
       "type": "array",
-      "items": { "type": "string" }
+      "items": {
+        "type": "string"
+      }
     },
     "agents": {
       "type": "array",
-      "items": { "type": "string" }
+      "items": {
+        "type": "string"
+      }
     },
     "checkpoints": {
       "type": "object"
     },
     "created_files": {
       "type": "array",
-      "items": { "type": "string" }
+      "items": {
+        "type": "string"
+      }
     },
     "merged_files": {
       "type": "array",
-      "items": { "type": "string" }
+      "items": {
+        "type": "string"
+      }
     }
   }
 }

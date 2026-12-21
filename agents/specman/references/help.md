@@ -1,8 +1,8 @@
-# Guia Rápido do Spec-Man (10 Agentes · 7 Fases · 3 Mecanismos)
+# Guia Rápido do Spec-Man (12 Agentes · 7 Fases · 3 Mecanismos)
 
 Apresente este resumo em linguagem simples sempre que o usuário digitar `/specman help` ou `/specman ajuda` (sem alterar arquivos):
 
-## Os 10 Agentes (9 Core + 1 Mentor)
+## Os 12 Agentes (11 Core + 1 Mentor)
 1. **Orchestrator (`specman`):** coordena o fluxo, ondas paralelas, checkpoints ao fim de cada task, `board.md`/`HISTORY.md`, gates humanos e escalonamentos.
 2. **Architect (`specman-architect`):** **Fases 1 e 2** — Discovery, Reverse-Engineering, `requirements.md`, `design.md` (+ Threat Model) e planos de refactor/upgrade.
 3. **Designer (`specman-product-designer`):** **Fase 2 (UI)** — fluxos UX, 4 estados, acessibilidade WCAG AA, Design System e protótipo clicável.
@@ -20,3 +20,10 @@ Apresente este resumo em linguagem simples sempre que o usuário digitar `/specm
 - **Mecanismo 1 (Base de Conhecimento):** `.specman/knowledge/` (7 pilares carregados antes de cada tarefa; novas decisões via `specman kb propose` + aprovação humana `specman kb approve`).
 - **Mecanismo 2 (Revisão contra KB):** todo artefato é revisado antes da entrega com limite de tentativas (`max_review_cycles`).
 - **Mecanismo 3 (Escalonamento Humano):** limite de falhas, ambiguidades e atividades de risco (`payment`, `auth`, `pii`, `db_migration`, `pr_merge`, `deploy`, `rollback`, `kb_update`) escalam para decisão humana.
+
+
+## Refinamento e fluxo
+- `specman refine suggest|create|approve|waive` — refinamentos por aspecto; humano aprova/dispensa bloqueante em TTY.
+- `specman spec workspace` — workspace visual offline (projeção; fonte é `.specman/`).
+- `specman flow advance <task> <etapa> --evidence "..."` — explore→plan→build→verify→test→review→done com evidência.
+- Modos: `control` (trilha `lite` ou `control`) e `learn` combinável; `autopilot` é ritmo de gates.

@@ -14,7 +14,7 @@
 - `/specman upgrade <stack>` — planeja e executa upgrade de stack/tecnologia com breaking changes e rollback
 - `/specman pr-status` — verifica checks do CI remoto e comentários de review no PR
 - `/specman sync` — atualiza Alma e Steering (`product`, `tech`, `structure` e módulos)
-- `/specman help` — explica os 10 agentes, as 7 fases do SDLC e os modos (`lite`, `control`, `learn`) em linguagem simples
+- `/specman help` — explica os 12 agentes, as 7 fases do SDLC e os modos (`lite`, `control`, `learn`) em linguagem simples
 
 ## Comportamento ao ativar
 Quando o usuário digitar `/specman`, `/speclearn` ou `/specman --learn`:

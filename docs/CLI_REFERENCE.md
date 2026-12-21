@@ -53,9 +53,19 @@ npx @wester.toliveira/spec-man install --rollback [backup-id]
 ---
 
 ### `mode [control | learn]`
-Consulta ou alterna o modo operacional com splash animada de transição:
-- **`control` (padrão):** fluxo completo de engenharia em 7 Fases com Base de Conhecimento, revisão e gates humanos.
-- **`learn` (SpecLearn):** ativa o Mentor (`specman-mentor`) em modo aprendizado guiado progressivo (escreve apenas em `.specman/learn/**`).
+Consulta ou alterna o modo oficial. `lite` é trilha dentro de `control`; `autopilot` é ritmo de gates. Aliases legados (`supervised`, `autopilot`, `lite`) são migrados na leitura:
+- **`control` (padrão):** desenvolvimento guiado por specs; trilha `lite` (1 task) ou `control` (fatiado, 7 fases quando aplicável), com KB, revisão e gates humanos.
+- **`learn`:** combinável com `lite`/`control`; Mentor escreve só no chat e em `.specman/learn/**`.
+- **`learn` (SpecLearn):** ativa o Mentor (`specman-mentor`), gerando em `.specman/learn/` o guia completo passo a passo + código-fonte detalhado da task (explicando decisões, motivos e para que serve), sem alterar o código do projeto.
+
+### `refine [suggest | list | show | create | approve | request-changes | reject | defer | waive]`
+Gerencia os **refinamentos de especificação** em `.specman/specs/<id>/addenda/` (veja [REFINE.md](REFINE.md); alias legado: `addendum`). `approve` exige TTY (`APROVAR REFINE <ID>`) e grava `approved_sha256`; rejeitar/adiar/dispensar refinamento **bloqueante** também exige TTY. `request-changes` incrementa a versão, volta para `em_revisao` e marca tasks vinculadas com `needs_review: true`.
+
+### `spec workspace [--demand <id>] [--open] [--check] [--json]`
+Gera o workspace visual HTML/CSS/JS/data 100% offline em `.specman/specs/<id>/workspace/`, adaptando tokens visuais do projeto (`.specman/design-system/tokens.json` ou fallback SpecMan). `--check` detecta workspace desatualizado.
+
+### `github [status | bootstrap | pull | sync-task <taskId> <status>]`
+Detecta projetos novos sem remoto GitHub, pergunta antes de criar repo + GitHub Project (v2) com as 7 colunas (`Backlog`, `Todo`, `In Progress`, `Ready for Test`, `In Review`, `Done`, `Blocked`), faz pull de status ao iniciar/retomar (com fallback offline seguro) e atualiza cards ao concluir/transicionar tasks.
 
 ---
 
@@ -81,6 +91,10 @@ npx @wester.toliveira/spec-man intro [on|off|status] [--control|--learn]
 ```
 
 ---
+
+### `flow [status | advance | next]`
+Estado/evidência por task: `explore → plan → build → verify → test → review → done`, sem pular etapa.
+`specman flow advance <taskId> <etapa> --evidence "<comando/artefato/resultado>"` registra quem fez e com qual evidência em `flow-state.json`; `validate` cobra coerência com o backlog. Em `lite`, opcional.
 
 ### `gate [task | autopilot]` e `gate approve|reject|waive <gate>`
 Consulta/altera o ritmo humano ou registra aprovação auditável em `.specman/specs/<id>/gates-log.jsonl` (cadeia SHA-256 + `artifact_sha256` + `git_user`). Gates humanos (`requirements`, `design`, `plan`, `policy`, `db_migration`, `risk_approval`, `kb_update`, `pr_merge`, `deploy`) exigem terminal interativo real e confirmação digitada (`APROVAR <GATE>`). Gate `design` vincula protótipo/UI/design-system por SHA-256; gate `plan` vincula `tasks.md` + `backlog.json`; gate `deploy` vincula `release-report.md`; alterações posteriores invalidam o gate automaticamente.

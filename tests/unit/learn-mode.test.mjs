@@ -102,8 +102,8 @@ test('modo learn cria licao, registra dicas progressivas, checkpoint e valida so
     assert.equal(existsSync(join(lessonDir, 'solution.md')), true);
     assert.equal(existsSync(join(lessonDir, 'notes.md')), true);
 
-    const briefPath = join(tmp, '.specman', 'specs', started.demand_id, 'brief.md');
-    writeFileSync(briefPath, readFileSync(briefPath, 'utf8').replace('`<!-- caminho/do/arquivo.ext -->`', '`src/app.js`'), 'utf8');
+    const demandDir = join(tmp, '.specman', 'specs', started.demand_id);
+    assert.equal(existsSync(demandDir), true);
 
     // Dicas progressivas
     const hint2 = revealHint(tmp, 2);
@@ -524,12 +524,12 @@ test('error-notebook, concept-map, revisão de erro antigo antes do conceito nov
   }
 });
 
-test('renderLogo exibe os 11 agentes core (com PM, BA, Planner e Ops) sem wrap', async () => {
+test('renderLogo exibe os 12 agentes (11 core + Mentor) sem wrap', async () => {
   const { default: chalk } = await import('chalk');
   const stripAnsi = (s) => s.replace(/\x1b\[[0-9;]*m/g, '');
   const out = stripAnsi(renderLogo(chalk, { columns: 100 }));
   assert.match(out, /SPEC-MAN/);
-  assert.match(out, /11 Agentes/);
+  assert.match(out, /12 Agentes/);
   assert.match(out, /Orchestrator/);
   assert.match(out, /Product Mgr/);
   assert.match(out, /Business An\./);
@@ -541,6 +541,8 @@ test('renderLogo exibe os 11 agentes core (com PM, BA, Planner e Ops) sem wrap',
   assert.match(out, /QA & CI/);
   assert.match(out, /Reviewer/);
   assert.match(out, /Ops & Release/);
+  assert.match(out, /Mentor/);
+  assert.match(out, /Ensina rápido/);
   assert.doesNotMatch(out, /CAMADA SPECS/i);
 
   const learnOut = stripAnsi(renderLearnLogo(chalk, { columns: 104 }));

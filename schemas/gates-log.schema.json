@@ -15,8 +15,12 @@
     "gate": {
       "type": "string",
       "enum": [
+        "intent",
+        "design_brief",
         "requirements",
         "design",
+        "refine",
+        "addendum",
         "plan",
         "task",
         "policy",

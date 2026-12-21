@@ -20,18 +20,20 @@ function initGitRepo(dir) {
   execFileSync('git', ['commit', '-m', 'chore: init'], { cwd: dir, stdio: 'ignore' });
 }
 
-test('analyzeDemandRisk classifica ui_tweak como lite e demandas amplas como control', () => {
+test('analyzeDemandRisk classifica tipo, fatias e gatilhos de risco corretamente', () => {
   const ui = analyzeDemandRisk('trocar cor do botão salvar na tela de perfil');
   assert.equal(ui.demandType, 'ui_tweak');
-  assert.equal(ui.recommendedTrack, 'lite');
+  assert.equal(ui.recommendedMode, 'control');
+  assert.equal(ui.sliceScope, 'single_task');
   assert.ok(ui.riskFlags.includes('frontend'));
 
   const largeFeature = analyzeDemandRisk('criar modulo de assinaturas e cobranca recorrente');
-  assert.equal(largeFeature.recommendedTrack, 'control');
+  assert.equal(largeFeature.recommendedMode, 'control');
+  assert.equal(largeFeature.needsPlanner, true);
 
   const hotfixAuth = analyzeDemandRisk('corrigir erro 500 no login JWT');
   assert.equal(hotfixAuth.demandType, 'hotfix');
-  assert.equal(hotfixAuth.recommendedTrack, 'control');
+  assert.equal(hotfixAuth.recommendedMode, 'control');
   assert.equal(hotfixAuth.sliceScope, 'single_task');
   assert.equal(hotfixAuth.needsPlanner, false);
   assert.equal(hotfixAuth.needsSecurity, true);
@@ -39,7 +41,7 @@ test('analyzeDemandRisk classifica ui_tweak como lite e demandas amplas como con
 
   const stackUpgrade = analyzeDemandRisk('upgrade Spring Boot 2.7 para Spring Boot 3.3 com Java 21');
   assert.equal(stackUpgrade.demandType, 'upgrade');
-  assert.equal(stackUpgrade.recommendedTrack, 'control');
+  assert.equal(stackUpgrade.recommendedMode, 'control');
   assert.ok(stackUpgrade.riskFlags.includes('dependency_upgrade'));
   assert.ok(stackUpgrade.activeAgents.includes('specman-architect'));
   assert.ok(stackUpgrade.activeAgents.includes('specman-security-reviewer'));
@@ -67,8 +69,8 @@ test('suggestGitFlowBranch segue padrao GitFlow (main/develop/feature/bugfix/hot
   }
 });
 
-test('trilha lite cria brief.md, aprova diff no escopo e escalona para control em caminho critico', async () => {
-  const tmp = mkdtempSync(join(tmpdir(), 'specman-lite-'));
+test('startDemand inicia em control (trilha lite), alias autopilot vira gate, learn combinável; cria intent/brief', async () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'specman-modes-start-'));
   const prevCwd = process.cwd();
   try {
     initGitRepo(tmp);
@@ -77,11 +79,11 @@ test('trilha lite cria brief.md, aprova diff no escopo e escalona para control e
     execFileSync('git', ['add', '-A'], { cwd: tmp, stdio: 'ignore' });
     execFileSync('git', ['commit', '-m', 'chore: install specman'], { cwd: tmp, stdio: 'ignore' });
 
-    const started = startDemand(tmp, 'trocar cor do botão salvar na tela de perfil');
+    const started = startDemand(tmp, 'trocar cor do botão salvar na tela de perfil', { mode: 'control' });
     assert.equal(started.ok, true);
-    assert.equal(started.track, 'lite');
+    assert.equal(started.mode, 'control');
     assert.equal(started.seq, 1);
-    assert.ok(started.demand_id.startsWith('001-L001-'));
+    assert.ok(started.demand_id.startsWith('001-D001-'));
     assert.ok(started.active_agents.includes('specman'));
     assert.ok(started.active_agents.includes('specman-qa-engineer'));
 
@@ -93,37 +95,26 @@ test('trilha lite cria brief.md, aprova diff no escopo e escalona para control e
     const constitutionPath = join(tmp, '.specman', 'constitution.md');
     assert.equal(existsSync(constitutionPath), true);
 
-    const briefPath = join(tmp, '.specman', 'specs', started.demand_id, 'brief.md');
-    assert.equal(existsSync(briefPath), true);
+    assert.equal(started.track, 'lite');
+    assert.ok(started.created_files.some((f) => f.endsWith('intent.md')));
+    assert.ok(started.created_files.some((f) => f.endsWith('brief.md')));
+    const autoStarted = startDemand(tmp, 'adicionar endpoint de pedidos', { mode: 'autopilot' });
+    assert.equal(autoStarted.ok, true);
+    assert.equal(autoStarted.mode, 'control');
+    assert.equal(autoStarted.gate_mode, 'autopilot');
 
-    // Preenche files_scope em brief.md apenas para SaveButton.tsx
-    let brief = readFileSync(briefPath, 'utf8');
-    brief = brief.replace('`<!-- caminho/do/arquivo.ext -->`', '`src/profile/SaveButton.tsx`');
-    writeFileSync(briefPath, brief, 'utf8');
+    const learnStarted = startDemand(tmp, 'implementar serviço de autenticação', { mode: 'learn', stack: 'node-ts' });
+    assert.equal(learnStarted.ok, true);
+    assert.equal(learnStarted.mode, 'learn');
+    assert.equal(learnStarted.learn_mode, true);
+    const guidePath = join(tmp, '.specman', 'learn', learnStarted.current_lesson, 'lesson.md');
+    const guideText = readFileSync(guidePath, 'utf8');
+    assert.match(guideText, /Decisões Técnicas e Motivos/i);
+    assert.match(guideText, /Código-fonte completo comentado/i);
 
-    // Altera apenas SaveButton.tsx -> deve passar em lite
-    writeFileSync(join(tmp, 'src', 'profile', 'SaveButton.tsx'), 'export const SaveButton = () => "blue";\n', 'utf8');
-    const okRes = runValidation(tmp, { checkDiff: true });
-    assert.equal(okRes.ok, true, `Esperava validação lite OK, erros: ${okRes.errors.join('; ')}`);
-    assert.equal(okRes.track, 'lite');
-
-    // Toca caminho crítico (src/auth/login.ts) -> deve bloquear e exigir escalonamento para control
-    writeFileSync(join(tmp, 'src', 'auth', 'login.ts'), 'export const login = () => false;\n', 'utf8');
-    const escRes = runValidation(tmp, { checkDiff: true });
-    assert.equal(escRes.ok, false);
-    assert.equal(escRes.checks.liteEscalation?.escalated, true);
-    assert.ok(escRes.errors.some((e) => e.includes('Escalonamento obrigatório (lite → control)')));
-
-    // Risco declarado no state.json também dispara escalonamento lite -> control
-    const statePath = join(tmp, '.specman', 'state.json');
-    const stateObj = JSON.parse(readFileSync(statePath, 'utf8'));
-    stateObj.risk_flags = ['auth'];
-    writeFileSync(statePath, JSON.stringify(stateObj, null, 2), 'utf8');
-    writeFileSync(join(tmp, 'src', 'auth', 'login.ts'), 'export const login = () => true;\n', 'utf8');
-    const riskEscRes = runValidation(tmp, { checkDiff: true });
-    assert.equal(riskEscRes.ok, false);
-    assert.equal(riskEscRes.checks.liteEscalation?.escalated, true);
-    assert.ok(riskEscRes.checks.liteEscalation.reasons.some((r) => r.includes('risco declarado')));
+    const valOk = runValidation(tmp);
+    assert.equal(valOk.ok, true, `Esperava validação OK, erros: ${valOk.errors.join('; ')}`);
+    assert.equal(valOk.mode, 'learn');
   } finally {
     process.chdir(prevCwd);
     rmSync(tmp, { recursive: true, force: true });

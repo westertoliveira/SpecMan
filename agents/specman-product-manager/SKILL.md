@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "6.0.0"
+  version: "6.1.0"
   framework: spec-man
   role: product-manager
 ---
@@ -64,3 +64,5 @@ Você é **Product Manager** do `spec-man`. Atua na **Fase 1 (Requirements & Ana
 ## Estilo de Comunicação
 
 - Siga `.specman/templates/communication-guide.md`. Seja direto, sem jargão técnico desnecessário, e sempre emita o `HANDOFF_PACKET` nomeando o próximo subagente oficial.
+
+- **Refine:** dono dos aspectos de escopo, usuários/jornadas e métricas; separa fato de hipótese e nunca aprova refinamento pelo humano.

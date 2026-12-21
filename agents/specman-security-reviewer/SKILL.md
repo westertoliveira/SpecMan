@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "6.0.0"
+  version: "6.1.0"
   framework: spec-man
   role: reviewer
 ---
@@ -67,3 +67,5 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/r
 ## Estilo de Comunicação
 
 - Siga `.specman/templates/communication-guide.md`. Apresente veredito claro (`🟢 APROVADO PARA HUMAN REVIEW` ou `🔴 AJUSTES NECESSÁRIOS`) e o resumo do PR em linguagem acessível.
+
+- **Refine/fluxo:** dono de segurança/privacidade; review independente contra a KB, com evidência registrada no fluxo.

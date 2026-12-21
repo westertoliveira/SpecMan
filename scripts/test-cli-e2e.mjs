@@ -328,24 +328,27 @@ try {
   const modeLearnJson = JSON.parse(runCli(saasDir, ['mode', 'learn', '--no-anim', '--json']));
   check(modeLearnJson.ok === true && modeLearnJson.mode === 'learn', 'mode learn alternou de control -> learn com sucesso');
 
+  const modeAutoJson = JSON.parse(runCli(saasDir, ['mode', 'autopilot', '--no-anim', '--json']));
+  check(modeAutoJson.ok === true && modeAutoJson.mode === 'control' && modeAutoJson.gate_mode === 'autopilot', 'alias autopilot virou control + gate autopilot');
+
   const modeBackJson = JSON.parse(runCli(saasDir, ['mode', 'control', '--no-anim', '--json']));
-  check(modeBackJson.ok === true && modeBackJson.mode === 'control', 'mode control alternou de learn -> control com sucesso');
+  check(modeBackJson.ok === true && modeBackJson.mode === 'control', 'mode control manteve control com sucesso');
 
   const introOff = JSON.parse(runCli(saasDir, ['intro', 'off', '--json']));
   check(introOff.ok === true && introOff.show_intro === false, 'intro off desativou exibição automática em config.user.toml');
   const introOn = JSON.parse(runCli(saasDir, ['intro', 'on', '--json']));
   check(introOn.ok === true && introOn.show_intro === true, 'intro on reativou exibição automática');
 
-  const startLite = JSON.parse(runCli(saasDir, ['start', 'corrigir typo no botão salvar', '--yes', '--json']));
+  const startBug = JSON.parse(runCli(saasDir, ['start', 'corrigir typo no botão salvar', '--yes', '--json']));
   check(
-    startLite.ok === true &&
-      startLite.track === 'lite' &&
-      startLite.demand_type === 'bugfix' &&
-      startLite.branch.startsWith('bugfix/'),
-    'start classificou bugfix em trilha lite com branch GitFlow e brief.md'
+    startBug.ok === true &&
+      startBug.mode === 'control' &&
+      startBug.demand_type === 'bugfix' &&
+      startBug.branch.startsWith('bugfix/'),
+    'start classificou bugfix em modo control com branch GitFlow'
   );
 
-  const startLearn = JSON.parse(runCli(saasDir, ['start', 'praticar endpoint rest', '--track', 'lite', '--learn', '--stack', 'quarkus', '--yes', '--json']));
+  const startLearn = JSON.parse(runCli(saasDir, ['start', 'praticar endpoint rest', '--learn', '--stack', 'quarkus', '--yes', '--json']));
   check(
     startLearn.ok === true &&
       startLearn.learn_mode === true &&
@@ -362,7 +365,7 @@ try {
 
   // E2E com lesson beginner de exemplo a partir do backlog do Planner
   const learnStartControl = JSON.parse(
-    runCli(saasDir, ['start', 'implementar validador de pedido', '--track', 'control', '--learn', '--stack', 'node-ts', '--level', 'beginner', '--yes', '--json'])
+    runCli(saasDir, ['start', 'implementar validador de pedido', '--learn', '--stack', 'node-ts', '--level', 'beginner', '--yes', '--json'])
   );
   const learnSpecDir = join(saasDir, '.specman', 'specs', learnStartControl.demand_id);
   mkdirSync(learnSpecDir, { recursive: true });
@@ -404,9 +407,10 @@ try {
   check(
     learnGen.ok === true &&
       learnGen.generated_count === 1 &&
-      begLessonText.includes('Código Completo Comentado em Português') &&
+      begLessonText.includes('Decisões Técnicas e Motivos') &&
+      begLessonText.includes('Código-fonte completo comentado') &&
       existsSync(join(saasDir, '.specman', 'learn', 'curriculum.md')),
-    'learn generate --level beginner gerou lesson didática com código comentado e curriculum.md'
+    'learn generate gerou guia detalhado da task com decisões, motivos, código-fonte completo e curriculum.md'
   );
   const learnCp = JSON.parse(runCli(saasDir, ['learn', 'checkpoint', '--lesson', 'T01', '--cmd', 'node -e "process.exit(0)"', '--json']));
   check(learnCp.ok === true && learnCp.status === 'checkpoint_passed', 'learn checkpoint registrou evidência real na lesson beginner');

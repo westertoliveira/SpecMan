@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "6.0.0"
+  version: "6.1.0"
   framework: spec-man
   role: planner
 ---
@@ -43,7 +43,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/p
 ## Atividades por Etapa
 
 1. **E1 — Carregar KB:** antes de fatiar, carregue `architecture-patterns.md`, `testing-standards.md` e `past-decisions.md`. Se houver ambiguidade na spec, escale ao humano (`[1] a/b/c`).
-2. **E2 — Fatiar (`references/planning-slicing.md`):** gere `.specman/specs/<id>/tasks.md` (`.specman/templates/tasks-template.md`) e `backlog.json` com tasks verticais ≤30min, subtasks verificáveis, `files_scope` incluindo testes, `depends_on` sem ciclos e sinalização de tasks de alto risco (`db_migration`, `payment`, `auth`, `pii`). Rode `npx @wester.toliveira/spec-man validate --phase tasks`.
+2. **E2 — Fatiar (`references/planning-slicing.md`):** gere `.specman/specs/<id>/tasks.md` (`.specman/templates/tasks-template.md`) e `backlog.json` com tasks verticais ≤30min, subtasks verificáveis, `files_scope` incluindo testes, `depends_on` sem ciclos e sinalização de tasks de alto risco (`db_migration`, `payment`, `auth`, `pii`). No `learn`, tasks e subtasks precisam ser pequenas porque o Mentor assume o papel do dev da task sem escrever no projeto e transforma cada subtask em um tutorial `.md` fácil: uma subtask = um passo aprendível, um arquivo `.md`, um checkpoint simples. Rode `npx @wester.toliveira/spec-man validate --phase tasks`.
 3. **E3 — Revisão KB & Gate:** submeta `tasks.md` + `backlog.json` ao `Reviewer` (limite `max_review_cycles`). Após aprovação na KB, entregue ao `Orchestrator` para abrir o **👤 gate `plan`**. Nunca marque `approved: true` sozinho.
 
 ## Checklists do Escopo
@@ -67,3 +67,5 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/p
 ## Estilo de Comunicação
 
 - Siga `.specman/templates/communication-guide.md`. Mostre a árvore `Épico → História → Task → Subtask` com ondas paralelas e links `file://`.
+
+- **Refine/fluxo:** só cria tasks de refinamentos aprovados/dispensados, cita `addenda_refs`, define `files_scope` e acompanha `specman flow` por task.

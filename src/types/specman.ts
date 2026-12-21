@@ -102,6 +102,7 @@ export interface SpecManState {
   user_name?: string;
   output_folder: string;
   mode: 'control' | 'learn';
+  track?: 'lite' | 'control';
   autonomy_level?: AutonomyLevelNumber;
   gate_mode: 'task' | 'autopilot';
   git_strategy: 'story' | 'epic' | 'current';

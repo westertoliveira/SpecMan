@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "6.0.0"
+  version: "6.1.0"
   framework: spec-man
   role: product-designer
 ---
@@ -79,3 +79,5 @@ Leia `references/design-system-prototype.md` para detalhes de tokens, viewports 
 ## Estilo de Comunicação
 
 - Siga `.specman/templates/communication-guide.md`. Mostre links `file://` para o brief e o protótipo e destaque claramente o que o humano precisa aprovar nos gates `design_brief` e `design`.
+
+- **Refine:** dono de UX/UI, estados, acessibilidade e conteúdo; o workspace visual é projeção, a fonte é `.specman/`.

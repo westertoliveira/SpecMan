@@ -18,14 +18,19 @@ import {
 import { detectResumableDemand } from '../../dist/commands/resume.js';
 import { runValidation } from '../../dist/commands/validate.js';
 import {
+  AGENT_GHOSTS,
   animateLearnSplash,
   animateModeSwitch,
   animateSquadEntrance,
   renderLearnLogo,
+  renderLogo,
 } from '../../dist/utils/banner.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..', '..');
+
+const stripAnsi = (value) => String(value).replace(/\x1b\[[0-9;?]*[A-Za-z]/g, '');
+const normalizeTerminalText = (value) => stripAnsi(value).replace(/\s+/g, ' ').trim();
 
 function initRepo(dir) {
   execFileSync('git', ['init', '-b', 'main'], { cwd: dir, stdio: 'ignore' });
@@ -37,13 +42,17 @@ function initRepo(dir) {
   execFileSync('git', ['commit', '-m', 'chore: init'], { cwd: dir, stdio: 'ignore' });
 }
 
-test('2 modos de primeira classe: VALID_MODES, aliases e alternância control <-> learn', async () => {
+test('modos control/learn, lite como trilha e autopilot como ritmo de gate (aliases legados)', async () => {
   assert.deepEqual(VALID_MODES, ['control', 'learn']);
-  assert.equal(normalizeMode('specman'), 'control');
+  assert.equal(normalizeMode('control'), 'control');
+  assert.equal(normalizeMode('supervisioned'), 'control');
+  assert.equal(normalizeMode('control'), 'control');
+  assert.equal(normalizeMode('autopilot'), 'control');
+  assert.equal(normalizeMode('lite'), 'control');
   assert.equal(normalizeMode('speclearn'), 'learn');
   assert.equal(normalizeMode('--learn'), 'learn');
 
-  const tmp = mkdtempSync(join(tmpdir(), 'specman-2modes-'));
+  const tmp = mkdtempSync(join(tmpdir(), 'specman-3modes-'));
   const prevCwd = process.cwd();
   try {
     initRepo(tmp);
@@ -59,10 +68,16 @@ test('2 modos de primeira classe: VALID_MODES, aliases e alternância control <-
     const valFreshLearn = runValidation(tmp);
     assert.equal(valFreshLearn.ok, true, valFreshLearn.errors.join('; '));
 
-    const toControl = switchProjectMode(tmp, 'specman');
-    assert.equal(toControl.ok, true);
-    assert.equal(toControl.mode, 'control');
-    assert.equal(toControl.learn_mode, false);
+    const toAuto = switchProjectMode(tmp, 'autopilot');
+    assert.equal(toAuto.ok, true);
+    assert.equal(toAuto.mode, 'control');
+    assert.equal(toAuto.gate_mode, 'autopilot');
+    assert.equal(toAuto.learn_mode, false);
+
+    const toSupervised = switchProjectMode(tmp, 'supervisioned');
+    assert.equal(toSupervised.ok, true);
+    assert.equal(toSupervised.mode, 'control');
+    assert.equal(toSupervised.learn_mode, false);
 
     // Política allow_learn_mode = false bloqueia entrada no modo learn
     const cfgPath = join(tmp, '.specman', 'config.toml');
@@ -170,6 +185,33 @@ test('SpecLearn standalone: cria roadmap progressivo, Fase 1, valida, detecta re
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test('quadro principal de instalação exibe os 12 agentes, incluindo o Mentor', async () => {
+  const { default: chalk } = await import('chalk');
+  const personas = Object.values(AGENT_GHOSTS).map((agent) => agent.persona);
+  assert.equal(personas.length, 12);
+  assert.ok(personas.includes('Mentor'));
+
+  for (const columns of [100, 60]) {
+    const logo = renderLogo(chalk, { columns });
+    const normalizedLogo = normalizeTerminalText(logo);
+    for (const persona of personas) {
+      assert.match(normalizedLogo, new RegExp(persona.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), `columns=${columns}: faltou ${persona}`);
+    }
+    assert.match(normalizedLogo, /Ensina rápido/);
+    assert.match(normalizedLogo, /no learn, vira o dev da task sem escrever no projeto/);
+    assert.match(normalizedLogo, /cada subtask pequena em tutorial \.md passo a passo/);
+    assert.match(normalizedLogo, /com exemplos, sem desafios/);
+    assert.match(normalizedLogo, /aprendizado rápido/);
+    for (const line of logo.split('\n').map(stripAnsi)) {
+      if (/Mentor:|qualquer tema|com exemplos|aprendizado rápido/.test(line)) {
+        assert.ok(line.length <= columns, `columns=${columns}: descrição do Mentor excedeu a largura (${line.length}): "${line}"`);
+      }
+    }
+  }
+
+  assert.match(normalizeTerminalText(renderLogo(chalk, { columns: 100 })), /12 Agentes/);
 });
 
 test('renderLearnLogo e animações SpecLearn exibem Mentor (Professor) + Pac-Man e apenas agentes envolvidos sem wrap', async () => {

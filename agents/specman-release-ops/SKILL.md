@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "6.0.0"
+  version: "6.1.0"
   framework: spec-man
   role: ops
 ---
@@ -68,3 +68,5 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/o
 ## Estilo de Comunicação
 
 - Siga `.specman/templates/communication-guide.md`. Mostre status objetivo (`READY_FOR_DEPLOY`, `DEPLOYED`, `ROLLED_BACK`), evidência do `/health` e link `file://` dos relatórios.
+
+- **Refine/fluxo:** dono de operação/release/rollback; gate de produção continua humano.

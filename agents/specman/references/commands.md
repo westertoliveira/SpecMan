@@ -24,3 +24,8 @@
 - **`kb status | propose | approve | reject`** — Base de Conhecimento viva (7 pilares).
 - **`pr-status`** — checks do CI remoto e comentários de review.
 - **`help`** — leia `references/help.md`.
+
+
+| `specman refine suggest/list/show/create/approve/request-changes/reject/defer/waive` | Refinamentos de especificação por demanda (alias legado: `addendum`) |
+| `specman spec workspace` | Workspace visual HTML offline dos refinamentos |
+| `specman flow status/advance/next` | Estado/evidência por task (explore→…→done) |

@@ -10,7 +10,7 @@
 - `/specman mode control | learn` — alternar entre `control` e `learn` a qualquer momento
 - `/specman gate task | autopilot` — ajustar o ritmo dos gates humanos a qualquer momento
 - `/specman sync` — sincronizar mapa do projeto após entregas
-- `/specman help` — listar e explicar os 10 agentes, as 7 fases e os modos (`lite`, `control`, `learn`)
+- `/specman help` — listar e explicar os 12 agentes, as 7 fases e os modos (`lite`, `control`, `learn`)
 
 ## Comportamento ao ativar
 

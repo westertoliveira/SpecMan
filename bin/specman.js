@@ -30,6 +30,10 @@ const commands = {
   gate:         () => import('../dist/commands/gate.js'),
   autonomy:     () => import('../dist/commands/autonomy.js'),
   mode:         () => import('../dist/commands/mode.js'),
+  refine:       () => import('../dist/commands/refine.js'),
+  addendum:     () => import('../dist/commands/refine.js'), // alias legado
+  flow:         () => import('../dist/commands/flow.js'),
+  spec:         () => import('../dist/commands/spec.js'),
   kb:           () => import('../dist/commands/kb.js'),
   resume:       () => import('../dist/commands/resume.js'),
   connect:      () => import('../dist/commands/connect.js'),
@@ -42,6 +46,7 @@ const commands = {
   doctor:       () => import('../dist/commands/doctor.js'),
   mcp:          () => import('../dist/commands/mcp.js'),
   superboard:   () => import('../dist/commands/superboard.js'),
+  github:       () => import('../dist/commands/github-project.js'),
   'add-engine': () => import('../dist/commands/add-engine.js'),
   uninstall:    () => import('../dist/commands/uninstall.js'),
   demo:         () => import('../dist/commands/demo.js'),
@@ -85,21 +90,25 @@ if (!command || command === '--help' || command === '-h') {
   const activeLogo = activeMode === 'learn' ? renderLearnLogo(chalk) : renderLogo(chalk);
   console.log(activeLogo + `
 
-  spec-man v${pkg.version}  ·  10 Agentes · 7 Fases SDLC · 3 Mecanismos (KB + Revisão + Escalonamento Humano)
+  spec-man v${pkg.version}  ·  12 Agentes · 7 Fases SDLC · 3 Mecanismos (KB + Revisão + Escalonamento Humano)
 
   Uso:
     npx @wester.toliveira/spec-man <comando>           (ou "specman <comando>")
     npx speclearn "<tema|projeto>"   (ou "specman --learn \"<tema|projeto>\"")
 
   Comandos:
-    start "<demanda>"             Triagem automática (lite|control|upgrade), GitFlow e criação da demanda
-                                  Opções: --track lite|control | --learn | --stack <s1> | --level <l> | --from <pasta|repo> | --yes | --json
+    start "<demanda>"             Triagem automática, intent/brief, GitFlow e sugestões de refine (control|learn, trilha lite|control)
+                                  Opções: --mode control|learn | --track lite|control | --learn | --stack <s1> | --from <pasta|repo> | --yes | --json
     kb [status|init|propose|approve|reject]  Base de Conhecimento viva (.specman/knowledge/) com aprovação humana
+    refine [suggest|list|show|create|approve|request-changes|reject|defer|waive]  Refinamentos de especificação por demanda (alias legado: addendum)
+    spec workspace [--open] [--check] [--json]  Gera workspace visual HTML offline dos refinamentos da demanda
+    flow [status|advance|next]    Estado/evidência por task: explore→plan→build→verify→test→review→done
+    github [status|bootstrap|pull|sync-task]  Repo novo + GitHub Project (7 colunas) com pull/sync bidirecional
     --learn "<assunto>"           Atalho direto para o Modo SpecLearn: passe projeto, tema, tecnologia ou demanda
     learn [assunto|phase|status|level|generate|error|hint|checkpoint|complete|review|solution]  Modo SpecLearn progressivo por fases
     install                       Instala o spec-man, os 12 agentes e os 7 pilares da Base de Conhecimento
                                   Opções: --full | --with-superboard | --mode=control|learn | --yes | --dry-run | --offline | --rollback [id] | --json
-    mode [control|learn]          Alterna entre SpecMan (control) e SpecLearn (learn) com splash
+    mode [control|learn]  Alterna modo (lite é trilha dentro de control; autopilot é ritmo de gate)
     resume [--json]               Detecta e mostra o estágio físico da demanda/sessão em andamento para retomada automática
     connect <provider> [--json]   Conecta Jira/Trello/Linear/GitHub ou Penpot/Pen.dev/FigCraft/Stitch/Figma em 1 passo
     modules [--json]              Lista módulos escavados progressivamente (.specman/steering/modules/) e alertas de atualização

@@ -1,0 +1,212 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://spec-man.dev/schemas/addenda-index.schema.json",
+  "title": "Spec-Man Addenda Index",
+  "type": "object",
+  "required": ["schema_version", "demand_id", "items"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+(\\.\\d+)?$"
+    },
+    "demand_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "archetypes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "saas-web",
+          "api-backend",
+          "mobile",
+          "desktop-cli-sdk",
+          "ecommerce-erp",
+          "dados-ia",
+          "infra-devops",
+          "legado-migracao",
+          "jogo"
+        ]
+      }
+    },
+    "updated_at": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "aspect",
+          "status",
+          "owner_agent",
+          "risk",
+          "blocking",
+          "version",
+          "file",
+          "source",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^\\d{3}$"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "aspect": {
+            "type": "string",
+            "enum": [
+              "produto-escopo",
+              "ux-ui-fluxos",
+              "dominio-regras",
+              "arquitetura-fronteiras",
+              "dados-migrations",
+              "apis-contratos",
+              "seguranca-privacidade",
+              "erros-idempotencia",
+              "performance-escala",
+              "observabilidade-auditoria",
+              "testes-aceite",
+              "deploy-operacao",
+              "acessibilidade-i18n",
+              "migracao-compatibilidade",
+              "riscos-tradeoffs"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "sugerido",
+              "rascunho",
+              "em_revisao",
+              "aprovado",
+              "rejeitado",
+              "pos_gate",
+              "dispensado"
+            ]
+          },
+          "owner_agent": {
+            "type": "string",
+            "pattern": "^specman-[a-z-]+$"
+          },
+          "risk": {
+            "type": "string",
+            "enum": ["low", "medium", "high", "critical"]
+          },
+          "review_cost": {
+            "type": "string",
+            "enum": ["low", "medium", "high"]
+          },
+          "blocking": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "enum": ["user_request", "agent_inference", "existing_doc", "codebase"]
+          },
+          "trigger_reason": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "minLength": 10
+          },
+          "updated_at": {
+            "type": "string",
+            "minLength": 10
+          },
+          "approved_at": {
+            "type": ["string", "null"]
+          },
+          "approved_by": {
+            "type": ["string", "null"]
+          },
+          "approved_version": {
+            "type": ["integer", "null"]
+          },
+          "approved_sha256": {
+            "type": ["string", "null"]
+          },
+          "waived_reason": {
+            "type": ["string", "null"]
+          },
+          "waived_by": {
+            "type": ["string", "null"]
+          },
+          "waived_at": {
+            "type": ["string", "null"]
+          },
+          "depends_on": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "requirements_refs": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "design_refs": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "task_refs": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "test_refs": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "gate_refs": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "approved_decisions_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pending_decisions_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "blocking_pending_decisions": {
+            "type": "boolean"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["version", "date", "action", "summary"],
+              "properties": {
+                "version": { "type": "integer", "minimum": 1 },
+                "date": { "type": "string" },
+                "action": { "type": "string" },
+                "summary": { "type": "string" },
+                "actor": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

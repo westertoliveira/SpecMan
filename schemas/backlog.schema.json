@@ -73,6 +73,13 @@
                         "type": "array",
                         "items": { "type": "string" }
                       },
+                      "addenda_refs": {
+                        "type": "array",
+                        "items": { "type": "string" }
+                      },
+                      "needs_review": {
+                        "type": "boolean"
+                      },
                       "files_scope": {
                         "type": "array",
                         "items": { "type": "string" }

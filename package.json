@@ -1,7 +1,7 @@
 {
   "name": "@wester.toliveira/spec-man",
-  "version": "6.0.0",
-  "description": "Multi-agent Specification-Driven Development (SDD) CLI for existing codebases (lite, control, learn) with deterministic diff enforcement, unforgeable human gates, and 14 AI harnesses",
+  "version": "6.1.0",
+  "description": "Multi-agent Specification-Driven Development (SDD) CLI for existing codebases (control with lite track, learn) with spec refinement, deterministic diff enforcement and human gates",
   "bin": {
     "specman": "bin/specman.js",
     "spec-man": "bin/specman.js",
@@ -15,8 +15,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint \"src/**/*.ts\"",
     "build": "tsc",
-    "prepublishOnly": "npm run build && npm run verify",
-    "verify": "node scripts/verify-invocation.mjs && node scripts/verify-skills.mjs && npm run test:unit && npm run test:evals && node scripts/test-cli-e2e.mjs",
+    "prepublishOnly": "npm run verify",
+    "verify": "npm run build && node scripts/verify-invocation.mjs && node scripts/verify-skills.mjs && npm run test:unit && npm run test:evals && node scripts/test-cli-e2e.mjs",
     "test": "npm run verify"
   },
   "keywords": [
@@ -39,6 +39,7 @@
     "bin/",
     "dist/",
     "schemas/",
+    "docs/",
     "templates/",
     "README.md",
     "LICENSE"

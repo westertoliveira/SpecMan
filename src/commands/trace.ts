@@ -3,6 +3,7 @@ import { join, resolve } from 'path';
 import { execFileSync } from 'child_process';
 import { checkExistingInstallation } from '../installer/validator.js';
 import { readJsonSafe, writeFileAtomic, writeJsonAtomic } from '../utils/json-safe.js';
+import { resolveDemandDir, resolveDemandRelativePath } from '../utils/demand-paths.js';
 import { readGatesLog } from '../validator/diff-checks.js';
 import type { GateLogEntry, TaskItem } from '../types/specman.js';
 
@@ -28,6 +29,7 @@ interface CommitInfo {
 interface TraceabilityMatrix {
   ok: true;
   demand_id: string;
+  branch: string | null;
   generated_at: string;
   summary: {
     req_total: number;
@@ -119,12 +121,26 @@ function readGitCommits(projectRoot: string, limit = 200): CommitInfo[] {
   }
 }
 
+function readCurrentBranch(projectRoot: string): string | null {
+  if (!existsSync(join(projectRoot, '.git'))) return null;
+  try {
+    const out = execFileSync('git', ['branch', '--show-current'], {
+      cwd: projectRoot,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    return out || null;
+  } catch {
+    return null;
+  }
+}
+
 function renderTraceabilityMarkdown(matrix: TraceabilityMatrix): string {
   const s = matrix.summary;
   const lines = [
     `# Matriz de Rastreabilidade — ${matrix.demand_id}`,
     '',
-    `> Gerado deterministicamente por \`specman trace\` em ${matrix.generated_at}`,
+    `> Gerado deterministicamente por \`specman trace\` em ${matrix.generated_at}${matrix.branch ? ` · Branch: \`${matrix.branch}\`` : ''}`,
     '',
     '## Resumo de Cobertura',
     `- **Requisitos (\`REQ\`):** ${s.req_covered}/${s.req_total} coberto(s)`,
@@ -176,7 +192,8 @@ export function buildTraceabilityMatrix(
   }
 
   const outputFolder = String(existing.state.output_folder || '.specman');
-  const demandDir = join(projectRoot, outputFolder, 'specs', demandId);
+  const demandDir = resolveDemandDir(projectRoot, outputFolder, demandId);
+  const relDemandDir = resolveDemandRelativePath(projectRoot, outputFolder, demandId);
   const reqPath = join(demandDir, 'requirements.md');
   const backlogPath = join(demandDir, 'backlog.json');
   const gatesLogPath = join(demandDir, 'gates-log.jsonl');
@@ -268,6 +285,7 @@ export function buildTraceabilityMatrix(
   const matrix: TraceabilityMatrix = {
     ok: true,
     demand_id: demandId,
+    branch: readCurrentBranch(projectRoot),
     generated_at: new Date().toISOString(),
     summary: {
       req_total: requirements.length,
@@ -294,8 +312,8 @@ export function buildTraceabilityMatrix(
     writeJsonAtomic(jsonOut, matrix);
     writeFileAtomic(mdOut, renderTraceabilityMarkdown(matrix));
     matrix.written_files = [
-      `${outputFolder}/specs/${demandId}/traceability.json`,
-      `${outputFolder}/specs/${demandId}/traceability.md`,
+      `${relDemandDir}/traceability.json`,
+      `${relDemandDir}/traceability.md`,
     ];
   }
 

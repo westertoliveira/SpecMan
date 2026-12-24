@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { readJsonSafe, writeFileAtomic, writeJsonAtomic } from '../utils/json-safe.js';
+import { resolveDemandDir } from '../utils/demand-paths.js';
 import { getAddendaIndexPath, readAddendaIndex } from '../addenda/store.js';
 import {
   computeAddendumHash,
@@ -104,7 +105,7 @@ export function buildWorkspacePayload(
   demandId: string,
   state: Record<string, unknown>
 ): WorkspacePayload {
-  const demandDir = join(projectRoot, outputFolder, 'specs', demandId);
+  const demandDir = resolveDemandDir(projectRoot, outputFolder, demandId);
   const index = readAddendaIndex(projectRoot, outputFolder, demandId);
   const theme = resolveWorkspaceTheme(projectRoot, outputFolder, demandId);
   const sourceDigest = existsSync(getAddendaIndexPath(projectRoot, outputFolder, demandId))
@@ -301,7 +302,7 @@ export function generateWorkspace(
   state: Record<string, unknown>
 ): { outDir: string; indexPath: string; jsonPath: string; jsPath: string; payload: WorkspacePayload } {
   const payload = buildWorkspacePayload(projectRoot, outputFolder, demandId, state);
-  const outDir = join(projectRoot, outputFolder, 'specs', demandId, 'workspace');
+  const outDir = join(resolveDemandDir(projectRoot, outputFolder, demandId), 'workspace');
   const dataDir = join(outDir, 'data');
   mkdirSync(dataDir, { recursive: true });
 

@@ -4,6 +4,7 @@ import { execFileSync } from 'child_process';
 import type { ChalkInstance } from 'chalk';
 import { checkExistingInstallation } from '../installer/validator.js';
 import { readJsonSafe } from '../utils/json-safe.js';
+import { resolveDemandDir } from '../utils/demand-paths.js';
 import { AGENT_GHOSTS, renderGhost } from '../utils/banner.js';
 import { scanMappedModules } from './modules.js';
 import { getKnowledgeStatus } from './kb.js';
@@ -55,7 +56,7 @@ function computeFlowSignals(projectRoot: string, outputFolder: string, demandId:
   } catch { /* ignore */ }
   const gates: GateLogEntry[] = [];
   if (demandId) {
-    const logPath = join(projectRoot, outputFolder, 'specs', demandId, 'gates-log.jsonl');
+    const logPath = join(resolveDemandDir(projectRoot, outputFolder, demandId), 'gates-log.jsonl');
     const parsed = readGatesLog(logPath);
     gates.push(...(parsed.entries || []));
   }
@@ -350,7 +351,7 @@ export default async function status(args: string[] = []): Promise<void> {
     const mappedMods = scanMappedModules(projectRoot, outputFolder);
     let demandPayload = null;
     if (activeDemand) {
-      const demandDir = join(projectRoot, outputFolder, 'specs', activeDemand);
+      const demandDir = resolveDemandDir(projectRoot, outputFolder, activeDemand);
       const summary = summarizeBacklog(join(demandDir, 'backlog.json'));
       const recent = readRecentTimeline(join(demandDir, 'timeline.jsonl'));
       demandPayload = {
@@ -434,7 +435,7 @@ export default async function status(args: string[] = []): Promise<void> {
   console.log(`  ${chalk.cyan('Escavação:')}     ${s.project_excavated ? chalk.green('concluída') : chalk.yellow('pendente (será executada na primeira demanda)')}`);
 
   if (activeDemand) {
-    const demandDir = join(projectRoot, outputFolder, 'specs', activeDemand);
+    const demandDir = resolveDemandDir(projectRoot, outputFolder, activeDemand);
     console.log('');
     console.log(chalk.bold(`  Demanda ativa: ${activeDemand}`));
     const summary = summarizeBacklog(join(demandDir, 'backlog.json'));

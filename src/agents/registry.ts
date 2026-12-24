@@ -10,6 +10,20 @@ export const SDLC_PHASES: string[] = [
   '7. Operations & Maintenance',
 ];
 
+export interface MacroPhaseDef {
+  id: 'concepcao' | 'planejamento' | 'desenvolvimento' | 'publicacao';
+  label: string;
+  sdlcPhases: string[];
+  owner: string;
+}
+
+export const MACRO_PHASES: MacroPhaseDef[] = [
+  { id: 'concepcao', label: '1. Concepção', sdlcPhases: ['1. Requirements & Analysis', '2. Design & Architecture'], owner: 'specman-product-manager' },
+  { id: 'planejamento', label: '2. Planejamento', sdlcPhases: ['3. Planning & Decomposition'], owner: 'specman-planner' },
+  { id: 'desenvolvimento', label: '3. Desenvolvimento', sdlcPhases: ['4. Implementation & Build', '5. Test & Verification'], owner: 'specman-security-reviewer' },
+  { id: 'publicacao', label: '4. Publicação', sdlcPhases: ['6. Deployment & Release', '7. Operations & Maintenance'], owner: 'specman-product-manager' },
+];
+
 export const AUTONOMY_LEVELS: AutonomyLevelDef[] = [
   { level: 0, slug: 'autocomplete', label: 'Autocomplete (Manual)', legacyAlias: null, summary: 'Agente mostra o código no terminal/.md; humano transcreve manualmente.' },
   { level: 1, slug: 'guided-example', label: 'Guided Example', legacyAlias: 'learn', summary: 'Agente entrega 1 exemplo completo + TODOs; humano implementa o restante.' },
@@ -56,18 +70,18 @@ export const AGENT_REGISTRY: AgentDefinition[] = [
     aliases: ['pm', 'product-manager', 'po', 'product-owner'],
     color: '#06b6d4', ghost: 'orchestrator.svg',
     allowedTools: ['Read', 'Glob', 'Grep', 'Write'],
-    nextAgents: ['specman-business-analyst', 'specman-product-designer'],
-    role: 'Fase 1: visão de produto, priorização, escopo, Non-goals, métricas de sucesso e aceite final de intent.md',
-    modes: ['control', 'feature', 'design'],
-    phases: ['1. Requirements & Analysis'],
-    knowledgePillars: ['past-decisions'],
-    triggers: ['/feature', '/design', 'novo intent.md', 'triagem de achado de produção'],
+    nextAgents: ['specman-business-analyst', 'specman-product-designer', 'specman-planner', 'specman-release-ops', 'specman'],
+    role: 'Interlocutor único e coordenador do ciclo: abre a demanda (PRD.md/intent.md, escopo, prioridades, Non-goals), acompanha a equipe e consolida a entrega (delivery-summary.md) antes da publicação',
+    modes: ['control', 'feature', 'design', 'lite'],
+    phases: ['1. Requirements & Analysis', '6. Deployment & Release', '7. Operations & Maintenance'],
+    knowledgePillars: ['past-decisions', 'roles-and-permissions'],
+    triggers: ['/specman', '/feature', '/design', 'novo intent.md', 'consolidação de entrega', 'triagem de achado de produção'],
     prereqs: ['demanda ou achado de produção descrito'],
-    inputs: ['demanda do usuário', 'project-soul.md', '.specman/steering/product.md', 'incident-*.md (se aplicável)'],
-    writeScope: ['.specman/specs/<id>/intent.md'],
-    deliverables: ['intent.md (Problem, Evidence, Outcome, Users, Constraints, Non-goals, Route)'],
-    exitGate: ['zero escrita em código', 'Non-goals claros', 'gate intent aprovado por humano'],
-    next: 'specman-business-analyst',
+    inputs: ['demanda do usuário', 'project-soul.md', '.specman/steering/product.md', 'review.md', 'verify.md', 'metrics.json', 'incident-*.md (se aplicável)'],
+    writeScope: ['.specman/features/<NNN-slug>/PRD.md', '.specman/features/<NNN-slug>/intent.md', '.specman/features/<NNN-slug>/delivery-summary.md'],
+    deliverables: ['PRD.md ou intent.md (Problem, Evidence, Outcome, Users, Constraints, Non-goals, Route)', 'delivery-summary.md (escopo entregue, ACs, review, QA, métricas e riscos)'],
+    exitGate: ['zero escrita em código', 'Non-goals claros', 'gate intent aprovado por humano', 'delivery-summary.md consolidado antes do deploy'],
+    next: 'specman-business-analyst (Concepção) | specman-release-ops (Publicação)',
   },
   {
     id: 'specman-business-analyst', tier: 'core', name: 'Business Analyst',
@@ -146,7 +160,7 @@ export const AGENT_REGISTRY: AgentDefinition[] = [
     aliases: ['specman-dev-senior-backend', 'backend', 'backend-dev', 'backend-developer', 'backend-engineer'],
     color: '#22c55e', ghost: 'backend-dev.svg',
     allowedTools: ['Read', 'Edit', 'Write', 'Bash', 'Glob', 'Grep'],
-    nextAgents: ['specman-qa-engineer', 'specman'],
+    nextAgents: ['specman-security-reviewer', 'specman-qa-engineer', 'specman'],
     role: 'Fase 4 (Backend): Session Loop (Explore→Plan→Implement→Verify→Commit), APIs, domínio, DB/migrations reversíveis e RCA com teste de regressão',
     modes: ['control', 'lite', 'hotfix', 'refactor', 'upgrade'],
     phases: ['4. Implementation & Build'],
@@ -164,7 +178,7 @@ export const AGENT_REGISTRY: AgentDefinition[] = [
     aliases: ['specman-dev-senior-frontend', 'frontend', 'frontend-dev', 'frontend-developer', 'frontend-engineer'],
     color: '#3b82f6', ghost: 'frontend-dev.svg',
     allowedTools: ['Read', 'Edit', 'Write', 'Bash', 'Glob', 'Grep'],
-    nextAgents: ['specman-qa-engineer', 'specman-product-designer', 'specman'],
+    nextAgents: ['specman-security-reviewer', 'specman-qa-engineer', 'specman-product-designer', 'specman'],
     role: 'Fase 4 (Frontend): Session Loop (Explore→Plan→Implement→Verify→Commit), UI, estado, 4 estados, acessibilidade WCAG AA e /beautify no files_scope',
     modes: ['control', 'lite', 'hotfix', 'refactor', 'upgrade', 'beautify'],
     phases: ['4. Implementation & Build'],
@@ -182,7 +196,7 @@ export const AGENT_REGISTRY: AgentDefinition[] = [
     aliases: ['specman-qa', 'qa', 'qa-engineer', 'qa-ci'],
     color: '#fb923c', ghost: 'qa-engineer.svg',
     allowedTools: ['Read', 'Bash', 'Edit', 'Write', 'Glob', 'Grep'],
-    nextAgents: ['specman-security-reviewer', 'specman'],
+    nextAgents: ['specman-product-manager', 'specman-security-reviewer', 'specman'],
     role: 'Fase 5: Fresh Verifier (contexto limpo), esteira CI real, locked tests (regressão), evals e validação de 100% dos ACs em verify.md',
     modes: ['lite', 'control', 'hotfix', 'refactor', 'upgrade', 'bugfix', 'optimize', 'beautify'],
     phases: ['5. Test & Verification'],
@@ -200,8 +214,8 @@ export const AGENT_REGISTRY: AgentDefinition[] = [
     aliases: ['specman-reviewer', 'reviewer', 'security-reviewer', 'security'],
     color: '#c084fc', ghost: 'reviewer.svg',
     allowedTools: ['Read', 'Glob', 'Grep', 'Write'],
-    nextAgents: ['specman-release-ops', 'specman'],
-    role: 'Mecanismo 2 (todas as fases) + Fase 5 (PR): revisa TODO artefato contra os 7 pilares da KB, destaca FLAGGED e audita OWASP/LGPD (nunca aprova próprio PR)',
+    nextAgents: ['specman-qa-engineer', 'specman-product-manager', 'specman-release-ops', 'specman'],
+    role: 'Mecanismo 2 (todas as fases) + Fase 5 (PR): revisa código e artefatos contra os 7 pilares da KB, arquitetura e OWASP/LGPD, destaca FLAGGED (nunca aprova próprio PR)',
     modes: ['lite', 'control', 'hotfix', 'refactor', 'upgrade'],
     phases: SDLC_PHASES,
     knowledgePillars: ['architecture-patterns', 'security-policies', 'coding-conventions', 'approved-tech-stack', 'past-decisions', 'design-patterns', 'testing-standards'],

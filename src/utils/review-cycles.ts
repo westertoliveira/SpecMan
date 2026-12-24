@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { readJsonSafe, writeJsonAtomic } from './json-safe.js';
+import { resolveDemandDir } from './demand-paths.js';
 
 export interface ReviewCycleHistoryEntry {
   cycle: number;
@@ -43,7 +44,7 @@ export function getReviewCyclesPath(
   demandId: string,
   outputFolder = '.specman'
 ): string {
-  return join(projectRoot, outputFolder, 'specs', demandId, 'review-cycles.json');
+  return join(resolveDemandDir(projectRoot, outputFolder, demandId), 'review-cycles.json');
 }
 
 export function loadReviewCycles(

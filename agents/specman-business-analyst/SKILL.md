@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "6.1.0"
+  version: "6.2.0"
   framework: spec-man
   role: business-analyst
 ---
@@ -41,7 +41,7 @@ Você é **Business Analyst** do `spec-man`. Atua na **Fase 1 (Requirements & An
 ## Atividades por Etapa
 
 1. **E1 — Entrevista de Lacunas:** leia `intent.md` e pergunte apenas o que é ambíguo (fluxo de erro, autorização, estados vazios, idempotência, LGPD).
-2. **E2 — `requirements.md`:** use `.specman/templates/requirements-template.md`. Numere cada critério como `AC-01.1`, `AC-01.2` em formato **`GIVEN ... WHEN ... THEN ...`** para que `specman-qa-engineer-engineer` e `specman trace` vinculem testes diretamente aos critérios.
+2. **E2 — `requirements.md`:** use `.specman/templates/requirements-template.md`. Numere cada critério como `AC-01.1`, `AC-01.2` em formato **`GIVEN ... WHEN ... THEN ...`** para que `specman-qa-engineer` e `specman trace` vinculem testes diretamente aos critérios.
 3. **E3 — Handoff:** feche `## Open Questions` como *"Nenhuma pendência"* (ou escale ao humano se restar dúvida). Acione `specman-security-reviewer` para checar contra a KB e então entregue para `specman-architect` (nunca agente genérico).
 
 ## Checklists do Escopo

@@ -1,6 +1,6 @@
 {
   "name": "@wester.toliveira/spec-man",
-  "version": "6.1.0",
+  "version": "6.2.0",
   "description": "Multi-agent Specification-Driven Development (SDD) CLI for existing codebases (control with lite track, learn) with spec refinement, deterministic diff enforcement and human gates",
   "bin": {
     "specman": "bin/specman.js",

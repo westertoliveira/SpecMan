@@ -2,6 +2,7 @@ import { createHash } from 'crypto';
 import { existsSync, readdirSync, statSync } from 'fs';
 import { join, relative } from 'path';
 import { hashFile } from '../installer/manifest.js';
+import { resolveDemandDir, resolveDemandRelativePath } from '../utils/demand-paths.js';
 
 export interface GateArtifactInfo {
   artifact_path: string;
@@ -42,8 +43,8 @@ export function hashPlanArtifacts(
   outputFolder: string,
   demandId: string
 ): GateArtifactInfo | null {
-  const demandDir = join(projectRoot, outputFolder, 'specs', demandId);
-  const rel = `${outputFolder}/specs/${demandId}/tasks.md`;
+  const demandDir = resolveDemandDir(projectRoot, outputFolder, demandId);
+  const rel = `${resolveDemandRelativePath(projectRoot, outputFolder, demandId)}/tasks.md`;
   const hTasks = hashFile(join(demandDir, 'tasks.md'));
   const hBacklog = hashFile(join(demandDir, 'backlog.json'));
   const hAddenda = hashFile(join(demandDir, 'addenda', 'index.json'));
@@ -62,18 +63,20 @@ export function hashDesignArtifacts(
   outputFolder: string,
   demandId: string
 ): GateArtifactInfo | null {
+  const demandDir = resolveDemandDir(projectRoot, outputFolder, demandId);
+  const relDir = resolveDemandRelativePath(projectRoot, outputFolder, demandId);
   const roots = [
     join(projectRoot, outputFolder, 'design-system'),
-    join(projectRoot, outputFolder, 'specs', demandId, 'ux'),
-    join(projectRoot, outputFolder, 'specs', demandId, 'ui'),
-    join(projectRoot, outputFolder, 'specs', demandId, 'prototypes'),
+    join(demandDir, 'ux'),
+    join(demandDir, 'ui'),
+    join(demandDir, 'prototypes'),
   ];
   const files: string[] = [];
   for (const root of roots) collectFiles(root, files);
   const combined = combineFileHashes(relativeFileHashes(projectRoot, files));
   if (!combined) return null;
   return {
-    artifact_path: `${outputFolder}/design-system, ${outputFolder}/specs/${demandId}/{ux,ui,prototypes}`,
+    artifact_path: `${outputFolder}/design-system, ${relDir}/{ux,ui,prototypes}`,
     artifact_sha256: combined,
   };
 }
@@ -84,11 +87,11 @@ export function hashSingleArtifact(
   demandId: string,
   relativePath: string
 ): GateArtifactInfo | null {
-  const abs = join(projectRoot, outputFolder, 'specs', demandId, relativePath);
+  const abs = join(resolveDemandDir(projectRoot, outputFolder, demandId), relativePath);
   const hash = hashFile(abs);
   if (!hash) return null;
   return {
-    artifact_path: `${outputFolder}/specs/${demandId}/${relativePath}`,
+    artifact_path: `${resolveDemandRelativePath(projectRoot, outputFolder, demandId)}/${relativePath}`,
     artifact_sha256: hash,
   };
 }

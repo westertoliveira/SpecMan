@@ -22,6 +22,16 @@ export interface EnforcementConfig {
   migration_globs: string[];
   dependency_files: string[];
   ignored_diff_globs: string[];
+  architecture?: {
+    enabled?: boolean;
+    strict?: boolean;
+    rules?: Array<{
+      name: string;
+      from: string;
+      deny_import: string[];
+      message?: string;
+    }>;
+  };
 }
 
 export interface ProjectConfigResult {

@@ -39,6 +39,7 @@ const commands = {
   connect:      () => import('../dist/commands/connect.js'),
   modules:      () => import('../dist/commands/modules.js'),
   trace:        () => import('../dist/commands/trace.js'),
+  metrics:      () => import('../dist/commands/metrics.js'),
   hooks:        () => import('../dist/commands/hooks.js'),
   intro:        () => import('../dist/commands/intro.js'),
   learn:        () => import('../dist/commands/learn.js'),
@@ -113,6 +114,7 @@ if (!command || command === '--help' || command === '-h') {
     connect <provider> [--json]   Conecta Jira/Trello/Linear/GitHub ou Penpot/Pen.dev/FigCraft/Stitch/Figma em 1 passo
     modules [--json]              Lista módulos escavados progressivamente (.specman/steering/modules/) e alertas de atualização
     trace [--strict] [--json]     Gera matriz auditável REQ → AC → Task → Commit → Gate (traceability.json/.md)
+    metrics [--demand id] [--write] [--json]  Métricas de produtividade, gargalos, retrabalho e desempenho dos agentes
     hooks [install|uninstall|status] Instala/remove git hook pre-push local rodando validate --diff
     intro [on|off|status] [--control|--learn] Exibe a intro animada ou ativa/desativa ao iniciar
     status [agente] [--json]      Mostra progresso (tasks/subtasks), retomada ou report de um agente

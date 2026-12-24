@@ -5,6 +5,7 @@ import { createInterface } from 'readline';
 import chalk from 'chalk';
 import { checkExistingInstallation } from '../installer/validator.js';
 import { readJsonSafe, writeJsonAtomic } from '../utils/json-safe.js';
+import { resolveDemandDir } from '../utils/demand-paths.js';
 import {
   detectGitHubRepo,
   flattenBacklogTasks,
@@ -291,7 +292,7 @@ export function bootstrapGitHubProject(
   // Issues/cards idempotentes: reusa por [taskId] no título.
   let tasksRegistered = 0;
   let tasksReused = 0;
-  const backlogPath = demandId ? join(projectRoot, outputFolder, 'specs', demandId, 'backlog.json') : '';
+  const backlogPath = demandId ? join(resolveDemandDir(projectRoot, outputFolder, demandId), 'backlog.json') : '';
   if (backlogPath && existsSync(backlogPath)) {
     const backlog = readJsonSafe<{ epics?: Array<{ id: string; stories?: Array<{ id: string; tasks?: SuperboardTask[] }> }> }>(backlogPath);
     const ordered = topoSortTasks(flattenBacklogTasks(backlog));
@@ -384,7 +385,7 @@ export function pullGitHubProjectStatus(
   const statePath = join(projectRoot, outputFolder, 'state.json');
   const state = existsSync(statePath) ? readJsonSafe<Record<string, unknown>>(statePath) : {};
   const demandId = options.demandId || String(state.active_demand || '');
-  const backlogPath = demandId ? join(projectRoot, outputFolder, 'specs', demandId, 'backlog.json') : '';
+  const backlogPath = demandId ? join(resolveDemandDir(projectRoot, outputFolder, demandId), 'backlog.json') : '';
   if (!backlogPath || !existsSync(backlogPath)) {
     return { ok: true, offline: false, updated_tasks: [] };
   }
@@ -473,7 +474,7 @@ export function syncTaskCardStatus(
     const statePath = join(projectRoot, outputFolder, 'state.json');
     const state = existsSync(statePath) ? readJsonSafe<Record<string, unknown>>(statePath) : {};
     const demandId = options.demandId || String(state.active_demand || '');
-    const backlogPath = demandId ? join(projectRoot, outputFolder, 'specs', demandId, 'backlog.json') : '';
+    const backlogPath = demandId ? join(resolveDemandDir(projectRoot, outputFolder, demandId), 'backlog.json') : '';
     if (backlogPath && existsSync(backlogPath)) {
       const backlog = JSON.parse(readFileSync(backlogPath, 'utf8')) as {
         epics?: Array<{ stories?: Array<{ tasks?: Array<Record<string, unknown>> }> }>;

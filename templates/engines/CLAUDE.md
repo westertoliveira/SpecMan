@@ -16,7 +16,8 @@
 - `/specman help` — explicação simples dos 12 agentes, 7 fases e modos (`lite`, `control`, `learn`)
 
 ## Instrução de Execução
-1. Carregue `.claude/skills/specman/SKILL.md` (ou diretamente `.claude/skills/specman-mentor/SKILL.md` para `/speclearn`).
-2. Seja objetivo no padrão Kiro: sem conversa fiada, perguntas curtas `[1] a/b/c` apenas quando houver decisão aberta, e avance direto para os gates ou para a Fase 1 didática no SpecLearn.
+1. **Entrada única pelo PM:** em `/specman`, quem assume o comando é **`specman-product-manager`** (carregue `.claude/skills/specman-product-manager/SKILL.md` + `.claude/skills/specman/SKILL.md`). Toda demanda **começa** e **termina** no PM (`delivery-summary.md`). Em `/speclearn`, carregue diretamente `.claude/skills/specman-mentor/SKILL.md`.
+2. **Subagentes nomeados obrigatórios:** nunca use agente genérico. Sempre resolva o ID oficial `specman-<role>` em `.specman/_config/subagents.json` / `.claude/agents/<id>.md` e carregue seu `SKILL.md`.
+3. Seja objetivo no padrão Kiro: perguntas curtas `[1] a/b/c` apenas quando houver decisão aberta, e avance direto para os gates ou para a Fase 1 didática no SpecLearn.
 
 {{SDD_FLOW_POLICY}}

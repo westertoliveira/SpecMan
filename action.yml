@@ -29,6 +29,14 @@ inputs:
     description: 'spec-man npm package version to run (defaults to latest).'
     required: false
     default: 'latest'
+  test-command:
+    description: 'Optional test command to run as mandatory CI gate (e.g. "npm test").'
+    required: false
+    default: ''
+  check-trace:
+    description: 'Run deterministic traceability check (specman trace --strict).'
+    required: false
+    default: 'false'
 
 outputs:
   ok:
@@ -118,3 +126,25 @@ runs:
         ' "$OUTPUT"
 
         exit $EXIT_CODE
+
+    - name: Run mandatory tests
+      if: inputs.test-command != ''
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        TEST_CMD: ${{ inputs.test-command }}
+      run: |
+        bash -c "$TEST_CMD"
+
+    - name: Run Spec-Man traceability check
+      if: inputs.check-trace == 'true'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        INPUT_VERSION: ${{ inputs.specman-version }}
+      run: |
+        if [ -f "./bin/specman.js" ] && [ -f "./package.json" ] && grep -q '"name": "@wester.toliveira/spec-man"' ./package.json; then
+          node ./bin/specman.js trace --strict --no-write
+        else
+          npx --yes "@wester.toliveira/spec-man@${INPUT_VERSION}" trace --strict --no-write
+        fi

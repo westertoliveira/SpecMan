@@ -5,6 +5,7 @@ import { checkExistingInstallation } from '../installer/validator.js';
 import { commandExists } from '../installer/detector.js';
 import { loadProjectConfig, updateTomlKey } from '../utils/config-loader.js';
 import { readJsonSafe, writeFileAtomic, writeJsonAtomic } from '../utils/json-safe.js';
+import { resolveDemandDir } from '../utils/demand-paths.js';
 import { hasGateApproval, readGatesLog } from '../validator/diff-checks.js';
 
 export type GhRunner = (args: string[], cwd: string) => string;
@@ -288,7 +289,7 @@ export function pushToSuperboard(
   }
 
   const outputFolder = String(existing.state.output_folder || '.specman');
-  const demandDir = join(projectRoot, outputFolder, 'specs', demandId);
+  const demandDir = resolveDemandDir(projectRoot, outputFolder, demandId);
   const backlogPath = join(demandDir, 'backlog.json');
   if (!existsSync(backlogPath)) {
     return { ok: false as const, error: `backlog.json não encontrado em ${outputFolder}/specs/${demandId}/backlog.json.` };
@@ -409,7 +410,7 @@ export function pullFromSuperboard(
   }
 
   const outputFolder = String(existing.state.output_folder || '.specman');
-  const demandDir = join(projectRoot, outputFolder, 'specs', demandId);
+  const demandDir = resolveDemandDir(projectRoot, outputFolder, demandId);
   const backlogPath = join(demandDir, 'backlog.json');
   if (!existsSync(backlogPath)) {
     return { ok: false as const, error: `backlog.json não encontrado em ${outputFolder}/specs/${demandId}/backlog.json.` };

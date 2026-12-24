@@ -14,6 +14,8 @@ import {
 } from '../validator/diff-checks.js';
 import { validateLearnMode } from '../validator/learn-checks.js';
 import { validateAddenda } from '../validator/addenda-checks.js';
+import { checkParallelScopeConflicts } from '../validator/parallel-checks.js';
+import { resolveDemandDir } from '../utils/demand-paths.js';
 import type { GateLogEntry } from '../types/specman.js';
 import { normalizeMode } from './mode.js';
 import { validateFlowState } from './flow.js';
@@ -186,7 +188,7 @@ export function runValidation(projectRoot: string, options: ValidationOptions = 
   let gatesLogEntries: GateLogEntry[] = [];
 
   if (demandId) {
-    const demandDir = join(projectRoot, outputFolder, 'specs', demandId);
+    const demandDir = resolveDemandDir(projectRoot, outputFolder, demandId);
     const handoffPath = join(demandDir, 'handoff.md');
     if (existsSync(handoffPath)) {
       const lines = readFileSync(handoffPath, 'utf8').split('\n').length;
@@ -315,6 +317,11 @@ export function runValidation(projectRoot: string, options: ValidationOptions = 
 
         const cycleAt = detectCycle(allTasks);
         if (cycleAt) errors.push(`Ciclo detectado em depends_on envolvendo a tarefa ${cycleAt}`);
+
+        const parallelCheck = checkParallelScopeConflicts(allTasks, { strict: false });
+        checks.parallelConflicts = parallelCheck;
+        for (const w of parallelCheck.warnings) warnings.push(w);
+        for (const e of parallelCheck.errors) errors.push(e);
 
         if (existsSync(reqPath)) {
           const reqText = readFileSync(reqPath, 'utf8');

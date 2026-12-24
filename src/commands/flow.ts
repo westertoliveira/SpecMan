@@ -3,6 +3,7 @@ import { join, resolve } from 'path';
 import chalk from 'chalk';
 import { checkExistingInstallation } from '../installer/validator.js';
 import { readJsonSafe, writeJsonAtomic } from '../utils/json-safe.js';
+import { resolveDemandDir } from '../utils/demand-paths.js';
 
 /**
  * Estado/evidência do fluxo por task.
@@ -10,12 +11,12 @@ import { readJsonSafe, writeJsonAtomic } from '../utils/json-safe.js';
  * Quem coordena é o Orchestrator (skill + registry + HANDOFF_PACKET); esta CLI
  * não é um runtime de agentes. Ela só registra, de forma determinística, em que
  * etapa cada task está e qual evidência sustentou cada avanço:
- * explore → plan → build → verify → test → review → done.
+ * explore → plan → build → verify → review → test → done.
  * Sem pular etapa; voltar (retrabalho) é permitido com evidência/motivo.
  * Em lite o uso é opcional (1 task no brief.md); o validate só cobra coerência
  * quando flow-state.json existe ou quando uma task do backlog está "done".
  */
-export const FLOW_STAGES = ['explore', 'plan', 'build', 'verify', 'test', 'review', 'done'] as const;
+export const FLOW_STAGES = ['explore', 'plan', 'build', 'verify', 'review', 'test', 'done'] as const;
 export type FlowStage = (typeof FLOW_STAGES)[number];
 
 export interface FlowHistoryEntry {
@@ -35,7 +36,7 @@ export interface FlowState {
 }
 
 export function flowStatePath(projectRoot: string, outputFolder: string, demandId: string): string {
-  return join(projectRoot, outputFolder, 'specs', demandId, 'flow-state.json');
+  return join(resolveDemandDir(projectRoot, outputFolder, demandId), 'flow-state.json');
 }
 
 export function readFlowState(projectRoot: string, outputFolder: string, demandId: string): FlowState {
@@ -212,7 +213,7 @@ export default async function flow(args: string[] = []): Promise<void> {
     if (sub === 'advance') {
       const taskId = positional[1];
       const stage = positional[2];
-      if (!taskId || !stage) throw new Error('Uso: specman flow advance <taskId> <explore|plan|build|verify|test|review|done> --evidence "<evidência>"');
+      if (!taskId || !stage) throw new Error('Uso: specman flow advance <taskId> <explore|plan|build|verify|review|test|done> --evidence "<evidência>"');
       const result = advanceFlowTask(cwd, outputFolder, demandId, taskId, stage, {
         evidence: getFlagValue(args, '--evidence') || '',
         actor: getFlagValue(args, '--actor') || 'agent',

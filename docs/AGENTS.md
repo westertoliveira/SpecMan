@@ -19,10 +19,11 @@ flowchart TD
     Plan --> BE["Backend Engineer (specman-backend-engineer)"]
     Plan --> FE["Frontend Engineer (specman-frontend-engineer)"]
     Orch -->|"autonomy 0–2"| Ment["Learning Mentor (specman-mentor)"]
-    BE --> QA["QA Engineer (specman-qa-engineer)"]
-    FE --> QA
-    QA --> Rev["Security Reviewer (specman-security-reviewer)"]
-    Rev --> Ops["Release & Ops (specman-release-ops)"]
+    BE --> Rev["Security Reviewer (specman-security-reviewer)"]
+    FE --> Rev
+    Rev --> QA["QA Engineer (specman-qa-engineer)"]
+    QA --> PMClose["PM Consolidation (specman-product-manager)"]
+    PMClose --> Ops["Release & Ops (specman-release-ops)"]
     Ops -->|"finding -> new intent.md"| PM
 ```
 

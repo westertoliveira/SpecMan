@@ -18,7 +18,8 @@
 
 ## Comportamento ao ativar
 Quando o usuário digitar `/specman`, `/speclearn` ou `/specman --learn`:
-1. Carregue `.agents/skills/specman/SKILL.md` (ou diretamente `.agents/skills/specman-mentor/SKILL.md` para `/speclearn`).
-2. Seja objetivo no padrão Kiro: sem rodeios, sem perguntar se quer usar o mapa atual — vá direto para o alinhamento (`[1] a/b/c` se faltar decisão), para o plano ou para a Fase 1 didática no SpecLearn.
+1. **Entrada única pelo PM:** em `/specman`, quem assume o comando é **`specman-product-manager`** (carregue `.agents/skills/specman-product-manager/SKILL.md` + `.agents/skills/specman/SKILL.md`). Toda demanda **começa** e **termina** no PM (`delivery-summary.md`). Em `/speclearn`, carregue diretamente `.agents/skills/specman-mentor/SKILL.md`.
+2. **Subagentes nomeados obrigatórios:** nunca use agente genérico. Sempre resolva o ID oficial `specman-<role>` em `.specman/_config/subagents.json` e carregue seu `SKILL.md`. Se o harness não suportar subagentes nativos, assuma `[ACTIVE_AGENT: specman-<role>]` e emita `HANDOFF_PACKET` ao trocar de papel.
+3. Seja objetivo no padrão Kiro: perguntas curtas `[1] a/b/c` apenas quando houver decisão aberta, e avance direto para os gates ou para a Fase 1 didática no SpecLearn.
 
 {{SDD_FLOW_POLICY}}

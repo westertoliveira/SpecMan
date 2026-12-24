@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { readJsonSafe, writeFileAtomic, writeJsonAtomic } from '../utils/json-safe.js';
+import { resolveDemandDir } from '../utils/demand-paths.js';
 import { getAspectById, suggestAddenda } from './catalog.js';
 import {
   appendBulletToSection,
@@ -35,7 +36,7 @@ function slugify(text: string): string {
 }
 
 export function getAddendaDir(projectRoot: string, outputFolder: string, demandId: string): string {
-  return join(projectRoot, outputFolder, 'specs', demandId, 'addenda');
+  return join(resolveDemandDir(projectRoot, outputFolder, demandId), 'addenda');
 }
 
 export function getAddendaIndexPath(projectRoot: string, outputFolder: string, demandId: string): string {
@@ -152,7 +153,7 @@ export function createAddendum(
   const id = nextAddendumId(index);
   const slug = slugify(options.title);
   const relFile = `addenda/${id}-${slug}.md`;
-  const filePath = join(projectRoot, outputFolder, 'specs', demandId, relFile);
+  const filePath = join(resolveDemandDir(projectRoot, outputFolder, demandId), relFile);
   const now = new Date().toISOString();
   const status: AddendumStatus = options.status ?? 'rascunho';
   const risk: AddendumRisk = options.risk ?? aspectDef.defaultRisk;
@@ -253,7 +254,7 @@ export function getAddendum(
   const index = readAddendaIndex(projectRoot, outputFolder, demandId);
   const item = index.items.find((i) => i.id === id);
   if (!item) return null;
-  const filePath = join(projectRoot, outputFolder, 'specs', demandId, item.file);
+  const filePath = join(resolveDemandDir(projectRoot, outputFolder, demandId), item.file);
   if (!existsSync(filePath)) return null;
   const content = readFileSync(filePath, 'utf8');
   const currentHash = computeAddendumHash(content);
@@ -267,7 +268,7 @@ export function markDependentTasksForReview(
   demandId: string,
   addendumId: string
 ): string[] {
-  const backlogPath = join(projectRoot, outputFolder, 'specs', demandId, 'backlog.json');
+  const backlogPath = join(resolveDemandDir(projectRoot, outputFolder, demandId), 'backlog.json');
   if (!existsSync(backlogPath)) return [];
   const backlog = readJsonSafe<{ epics?: Array<{ stories?: Array<{ tasks?: Array<Record<string, unknown>> }> }> }>(backlogPath);
   if (!backlog?.epics) return [];
@@ -302,7 +303,7 @@ export function approveAddendum(
   const item = index.items.find((i) => i.id === id);
   if (!item) throw new Error(`Aditivo "${id}" não encontrado na demanda ${demandId}.`);
 
-  const filePath = join(projectRoot, outputFolder, 'specs', demandId, item.file);
+  const filePath = join(resolveDemandDir(projectRoot, outputFolder, demandId), item.file);
   if (!existsSync(filePath)) throw new Error(`Arquivo do aditivo não encontrado: ${item.file}`);
 
   const now = new Date().toISOString();
@@ -364,7 +365,7 @@ export function transitionAddendumStatus(
   const item = index.items.find((i) => i.id === id);
   if (!item) throw new Error(`Aditivo "${id}" não encontrado na demanda ${demandId}.`);
 
-  const filePath = join(projectRoot, outputFolder, 'specs', demandId, item.file);
+  const filePath = join(resolveDemandDir(projectRoot, outputFolder, demandId), item.file);
   if (!existsSync(filePath)) throw new Error(`Arquivo do aditivo não encontrado: ${item.file}`);
 
   const now = new Date().toISOString();
@@ -435,7 +436,7 @@ export function suggestAddendaForDemand(
   demandId: string,
   extraText = ''
 ) {
-  const demandDir = join(projectRoot, outputFolder, 'specs', demandId);
+  const demandDir = resolveDemandDir(projectRoot, outputFolder, demandId);
   const parts: string[] = [demandId, extraText];
   for (const name of ['intent.md', 'brief.md', 'requirements.md', 'design.md']) {
     const fp = join(demandDir, name);

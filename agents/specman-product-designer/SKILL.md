@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "6.1.0"
+  version: "6.2.0"
   framework: spec-man
   role: product-designer
 ---
@@ -41,7 +41,7 @@ Você é **Product Designer**, especialista unificado de **UX & UI** do `spec-ma
 
 ## Atividades por Etapa
 
-Leia `references/design-system-prototype.md` para detalhes de tokens, viewports e integração MCP (Penpot, Figma, Stitch, Pen.dev).
+Leia `references/design-system-prototype.md`, `references/high-craft-ui.md` e `references/component-library-selection.md` antes de gerar tokens, specs e protótipos (anti-tela genérica, biblioteca de componentes, tema, ícones e MCPs como Penpot, Figma, Stitch, Pen.dev).
 
 1. **E0 — Entrevista UX/UI (Gate Humano `design_brief`):** antes de propor qualquer layout ou protótipo, entreviste o humano usando `.specman/templates/ui-brief-template.md`:
    - **Referências & Inspirações:** URLs de sites/apps exemplo, prints ou imagens anexadas (o que aproveitar e o que evitar).
@@ -56,8 +56,8 @@ Leia `references/design-system-prototype.md` para detalhes de tokens, viewports 
 
 ## Checklists do Escopo
 
-- [ ] Entrevista UX/UI realizada e `ui/<Hxx>-brief.md` aprovado no gate `design_brief`
-- [ ] Referências, paleta, tipografia e tom visual refletidos nos tokens/protótipo
+- [ ] Entrevista UX/UI realizada e `ui/<Hxx>-brief.md` aprovado no gate `design_brief` (incluindo tema, lib/biblioteca de componentes e ícones)
+- [ ] Referências, paleta, tipografia, tom visual e copy real do domínio refletidos nos tokens/protótipo (sem *Lorem Ipsum* ou tela genérica)
 - [ ] 4 estados (`loading`, `empty`, `error`, `success`) × 3 viewports cobertos
 - [ ] Contraste WCAG AA, labels e navegação por teclado definidos
 - [ ] Nenhum arquivo de código de produção alterado

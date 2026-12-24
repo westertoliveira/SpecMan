@@ -19,11 +19,20 @@
 - **Estilo:** `minimalista | corporativo | editorial | playful | high-density dashboard | outro`
 - **Tipografia preferida:**
 
-## 4. Layout & Densidade
+## 4. Layout, Densidade & Stack Visual
 - **Navegação:** `sidebar | topbar | tabs | mobile-first`
 - **Densidade:** `compacta | confortável | espaçosa`
+- **CSS / Styling:** `Tailwind CSS | CSS Modules | CSS Variables | outro`
+- **Biblioteca de Componentes (`lib`):** `shadcn/ui | Radix | Mantine | Chakra | MUI | Ant Design | DaisyUI | DS interno`
+- **Ícones:** `Lucide | Phosphor | Heroicons | Tabler | outro`
+- **Formato de Tokens:** `tokens.json + CSS variables | Tailwind @theme`
+- **Motion / Micro-interações:** `sutil | expressivo | mínimo (respeitar prefers-reduced-motion)`
 - **Componentes do projeto a reutilizar:**
 
-## 5. Restrições & Não-objetivos
+## 5. Conteúdo Real & Direção Anti-Genérica
+- **Copy e dados realistas do domínio (zero *Lorem Ipsum*):**
+- **O que torna esta tela distinta de um template genérico:**
+
+## 6. Restrições & Não-objetivos
 - **Fora de escopo visual:**
 - **Idiomas / acessibilidade extra:**

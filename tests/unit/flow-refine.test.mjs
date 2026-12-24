@@ -34,7 +34,7 @@ test('flow: sem pular etapa, evidência obrigatória, done exige test+review', (
     advanceFlowTask(dir, '.specman', demandId, 'T01', 'explore', { evidence: 'leitura de src/' });
     assert.throws(() => advanceFlowTask(dir, '.specman', demandId, 'T01', 'build', { evidence: 'x' }), /Não pule/);
     assert.throws(() => advanceFlowTask(dir, '.specman', demandId, 'T01', 'plan', { evidence: '' }), /Evidência obrigatória/);
-    for (const stage of ['plan', 'build', 'verify', 'test', 'review', 'done']) {
+    for (const stage of ['plan', 'build', 'verify', 'review', 'test', 'done']) {
       advanceFlowTask(dir, '.specman', demandId, 'T01', stage, { evidence: `${stage}: evidência real` });
     }
     assert.equal(readFlowState(dir, '.specman', demandId).tasks.T01.stage, 'done');

@@ -269,6 +269,7 @@ export class Writer {
     let subagentsDir: string | null = null;
     if (normalized === '.claude/skills') subagentsDir = '.claude/agents';
     else if (normalized === '.agents/skills') subagentsDir = '.agents/agents';
+    else if (normalized === '.gemini/skills') subagentsDir = '.gemini/agents';
     if (!subagentsDir) return;
 
     const dest = join(this.projectRoot, subagentsDir, `${agentId}.md`);
@@ -460,7 +461,11 @@ export class Writer {
     this._writeNew(join(sddDir, 'version'), version + '\n');
     const subagentsManifest = {
       schema_version: CURRENT_SCHEMA_VERSION,
-      protocol: 'named-subagents-handoff-v5',
+      protocol: 'named-subagents-handoff-v6',
+      entry_agent: 'specman-product-manager',
+      closing_agent: 'specman-product-manager',
+      router_agent: 'specman',
+      fallback_protocol: 'inline-persona-handoff',
       agents: AGENT_REGISTRY
         .filter((a) => answers.agents.includes(a.id))
         .map((a) => ({
@@ -518,6 +523,45 @@ export class Writer {
         }
       }
     }
+    const phasesSrcDir = join(TEMPLATES_DIR, 'phases');
+    if (existsSync(phasesSrcDir)) {
+      const phasesDestDir = join(destDir, 'phases');
+      this._mkdir(phasesDestDir);
+      for (const file of readdirSync(phasesSrcDir)) {
+        const srcFile = join(phasesSrcDir, file);
+        const destFile = join(phasesDestDir, file);
+        if (statSync(srcFile).isFile()) {
+          this._writeNew(destFile, readFileSync(srcFile, 'utf8'));
+        }
+      }
+    }
+    const sddDir = dirname(destDir);
+    const checklistsSrcDir = join(TEMPLATES_DIR, 'checklists');
+    if (existsSync(checklistsSrcDir)) {
+      const checklistsDestDir = join(sddDir, 'checklists');
+      this._mkdir(checklistsDestDir);
+      for (const file of readdirSync(checklistsSrcDir)) {
+        const srcFile = join(checklistsSrcDir, file);
+        const destFile = join(checklistsDestDir, file);
+        if (statSync(srcFile).isFile()) {
+          this._writeNew(destFile, readFileSync(srcFile, 'utf8'));
+        }
+      }
+    }
+    for (const sub of ['branches', 'features']) {
+      const wsSrc = join(TEMPLATES_DIR, 'workspace', sub);
+      if (!existsSync(wsSrc)) continue;
+      const wsDest = join(sddDir, sub);
+      this._mkdir(wsDest);
+      for (const file of readdirSync(wsSrc)) {
+        const srcFile = join(wsSrc, file);
+        const destFile = join(wsDest, file);
+        if (statSync(srcFile).isFile()) {
+          this._writeNew(destFile, readFileSync(srcFile, 'utf8'));
+        }
+      }
+    }
+    this._mkdir(join(sddDir, 'adrs'));
     this._copyGhostAssets();
   }
 

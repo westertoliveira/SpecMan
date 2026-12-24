@@ -10,17 +10,19 @@ O **Spec-Man** organiza o desenvolvimento AI-Native em **3 loops aninhados** (*L
 2. **Unit Loop (Story/Módulo — horas/dias):** `Spec → Plan → Tasks → Implement → Verify → Review & Merge → Compound (compound-note.md)`.
 3. **Session Loop (Task — minutos, worktree próprio quando paralelo):** **`Explore` (somente leitura)** → `Plan` (sem edições) → `Implement` (`files_scope` + `locked_tests`) → `Verify` (repete até passar ou `max_auto_fix_retries`) → `Commit`.
 
-## 2. As 7 Fases Oficiais & 12 Agentes
+## 2. As 4 Macro-Fases, 7 Fases Oficiais & 12 Agentes
 
-| Fase | Nome Oficial | Agente(s) (`subagent_type`) | Artefatos | Revisão & Gate |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | **Requirements & Analysis** | `specman-product-manager` → `specman-business-analyst` | `intent.md`, `requirements.md` (`GIVEN/WHEN/THEN`, `Non-goals`, `Open Questions`) | **👤 `intent`** · `specman-security-reviewer` vs KB |
-| **2** | **Design & Architecture** | `specman-architect` + `specman-product-designer` *(se UI)* | `design.md` (`Contracts`, *Threat Model*), **`ui/<Hxx>-brief.md`**, `ui/<Hxx>-spec.md`, `ui/<Hxx>-preview.html` | **👤 `design_brief`** *(após entrevista)* · **👤 `design`** *(após protótipo)* |
-| **3** | **Planning & Decomposition** | `specman-planner` | `tasks.md` (`[P]`, *Session Loop*), `backlog.json` (`files_scope`, `locked_tests`) | **👤 `plan`** |
-| **4** | **Implementation & Build** | `specman-backend-engineer` + `specman-frontend-engineer` *(ou `specman-mentor` níveis 0–2)* | Código + testes no `files_scope`, `tasks/<Txx>-summary.md` | **Session Loop** · **👤 `db_migration` / `risk_approval`** |
-| **5** | **Test & Verification** | `specman-qa-engineer` *(Fresh Verifier)* → `specman-security-reviewer` | **`verify.md`**, `validate --diff`, `trace`, **`review.md`** (`FLAGGED`) | **👤 `pr_merge`** |
-| **6** | **Deployment & Release** | `specman-release-ops` + `specman-qa-engineer` | `Dockerfile`/CI-CD/`RUNBOOK.md`, **`release.md`**, smoke `/health` | **👤 `deploy`** |
-| **7** | **Operations & Maintenance** | `specman-release-ops` + `specman-product-manager` | `.specman/ops/incident-*.md` (`Route` + `Eval Case`), **`compound-note.md`**, rollback (`git revert`) | **👤 `rollback`** · **👤 `kb_update`** |
+> **Interlocutor único:** toda demanda **começa** e **termina** no `specman-product-manager` (PM), que define escopo/prioridades/requisitos e consolida `delivery-summary.md`. O `specman` (Orchestrator) atua como roteador técnico por trás.
+
+| Macro-fase | Fase | Nome Oficial | Agente(s) (`subagent_type`) | Artefatos | Revisão & Gate |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| **1. Concepção** | **1** | **Requirements & Analysis** | `specman-product-manager` → `specman-business-analyst` | `PRD.md` ou `intent.md`, `requirements.md` (`GIVEN/WHEN/THEN`, `Non-goals`, `Open Questions`) | **👤 `intent`** · `specman-security-reviewer` vs KB |
+| **1. Concepção** | **2** | **Design & Architecture** | `specman-architect` + `specman-product-designer` *(se UI)* | `design.md` (`Contracts`, *Threat Model*), **`ui/<Hxx>-brief.md`**, `ui/<Hxx>-spec.md`, `ui/<Hxx>-preview.html` | **👤 `design_brief`** *(após entrevista)* · **👤 `design`** *(após protótipo)* |
+| **2. Planejamento** | **3** | **Planning & Decomposition** | `specman-planner` | `tasks.md` (`[P]`, *Session Loop*), `backlog.json` (`files_scope`, `locked_tests`) | **👤 `plan`** |
+| **3. Desenvolvimento** | **4** | **Implementation & Build** | `specman-backend-engineer` + `specman-frontend-engineer` *(ou `specman-mentor` níveis 0–2)* | Código + testes no `files_scope`, `tasks/<Txx>-summary.md` | **Session Loop** · **👤 `db_migration` / `risk_approval`** |
+| **3. Desenvolvimento** | **5** | **Review & Verification** | `specman-security-reviewer` → `specman-qa-engineer` *(Fresh Verifier)* | **`review.md`** (`FLAGGED`), **`verify.md`**, `validate --diff`, `trace` | **👤 `pr_merge`** |
+| **4. Publicação** | **6** | **Consolidação PM & Release** | `specman-product-manager` → `specman-release-ops` | **`delivery-summary.md`**, `Dockerfile`/CI-CD/`RUNBOOK.md`, **`release.md`**, smoke `/health` | **👤 `deploy`** |
+| **4. Publicação** | **7** | **Operations & Maintenance** | `specman-release-ops` + `specman-product-manager` | `.specman/ops/incident-*.md` (`Route` + `Eval Case`), **`compound-note.md`**, rollback (`git revert`), `metrics.md` | **👤 `rollback`** · **👤 `kb_update`** |
 
 ## 3. Escala `autonomy-level` (`0` a `6`)
 

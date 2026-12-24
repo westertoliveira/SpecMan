@@ -4,6 +4,7 @@ import { basename, join } from 'path';
 import { execFileSync } from 'child_process';
 import { validateAgainstSchema } from '../utils/schema-validator.js';
 import { currentArtifactShaForGate } from './gate-artifacts.js';
+import { checkArchitectureBoundaries } from './architecture-checks.js';
 import type { GateLogEntry, TaskItem } from '../types/specman.js';
 import type { EnforcementConfig } from '../utils/config-loader.js';
 
@@ -882,7 +883,11 @@ export function checkSpecDrift(
   const outPrefix = `${normalizePath(outputFolder).replace(/\/$/, '')}/`;
   const hasSpecChange = changedFiles.some((item) => {
     const f = normalizePath(item.file);
-    return f.startsWith(`${outPrefix}specs/`) || f.startsWith(`${outPrefix}steering/`);
+    return (
+      f.startsWith(`${outPrefix}features/`) ||
+      f.startsWith(`${outPrefix}specs/`) ||
+      f.startsWith(`${outPrefix}steering/`)
+    );
   });
   if (hasSpecChange) return { ok: true, errors, warnings, drifted: false };
 
@@ -968,6 +973,7 @@ export function runAllDiffChecks(
     blockSpecDrift: enforcement.block_spec_drift === true,
   });
   const policyFiles = checkProtectedPolicyFiles(changedFiles, { gatesLog, outputFolder });
+  const architecture = checkArchitectureBoundaries(changedFiles, enforcement.architecture ?? {});
 
   const errors = [
     ...scope.errors,
@@ -979,6 +985,7 @@ export function runAllDiffChecks(
     ...lockedTests.errors,
     ...specDrift.errors,
     ...policyFiles.errors,
+    ...architecture.errors,
   ];
   const warnings = [
     ...scope.warnings,
@@ -989,6 +996,7 @@ export function runAllDiffChecks(
     ...deletedTests.warnings,
     ...lockedTests.warnings,
     ...specDrift.warnings,
+    ...architecture.warnings,
   ];
 
   return {
@@ -1005,6 +1013,7 @@ export function runAllDiffChecks(
       lockedTests,
       specDrift,
       policyFiles,
+      architecture,
     },
   };
 }

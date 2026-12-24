@@ -1,6 +1,6 @@
 <!-- spec-man -->
 # spec-man Rules (Windsurf)
 
-Quando o usuário iniciar com `/specman` ou `spec-man`, leia `.agents/skills/specman/SKILL.md` e siga o fluxo completo de agentes com execução paralela em ondas e gates humanos.
+Quando o usuário iniciar com `/specman` ou `spec-man`, **quem assume o comando é `specman-product-manager`** (começa e termina por ele via `delivery-summary.md`). Leia `.agents/skills/specman-product-manager/SKILL.md` e `.agents/skills/specman/SKILL.md`, resolva todo papel em `.specman/_config/subagents.json` (nunca use agente genérico; use `[ACTIVE_AGENT: specman-<role>]` + `HANDOFF_PACKET`) e respeite todos os gates humanos.
 
 {{SDD_FLOW_POLICY}}

@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "6.1.0"
+  version: "6.2.0"
   framework: spec-man
   role: frontend-dev
 ---
@@ -30,7 +30,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/f
 | **Limite de escrita** | `files_scope` da task e `.specman/specs/<id>/tasks/<Txx>-summary.md`; **nunca** edite `tasks.md`/`backlog.json` diretamente |
 | **Entregas** | código UI + testes no escopo, `tasks/<Txx>-summary.md`, `DESIGN_FEEDBACK_REQUEST` quando houver lacuna |
 | **Gate de saída** | 4 estados + a11y + 3 viewports; componentes reutilizados; testes verdes; `files_scope` respeitado |
-| **Handoff** | Orchestrator (`specman`) / QA & CI (`specman-qa-engineer-engineer`) |
+| **Handoff** | Reviewer (`specman-security-reviewer`) → QA & CI (`specman-qa-engineer`) |
 
 ## Etapas
 

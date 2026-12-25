@@ -15,7 +15,7 @@
   - `[KB: <pilar>.md]` · `localização (seção ou arquivo:linha)` · `violação encontrada` · `correção exigida`.
 
 ## 3. Circuit Breaker e Escalonamento Humano (Mecanismo 3)
-- Leia `[review].max_review_cycles` em `.specman/config.toml` (padrão `2`) e registre o ciclo em `.specman/specs/<id>/review-cycles.json`.
+- Leia `[review].max_review_cycles` em `.specman/config.toml` (padrão `2`) e registre o ciclo em `.specman/features/<id>/review-cycles.json`.
 - Ao atingir o limite de tentativas sem aprovação (`X >= max_review_cycles`), **pare o loop imediatamente** e escale ao humano para decidir: `[1] ajustar regra/spec`, `[2] aprovar exceção via gate`, ou `[3] replanejar`.
 - Se detectar **ambiguidade** ou **domínio de alto risco** (`payment`, `auth`, `pii`, `multi_tenant`, `db_migration`), escale imediatamente para decisão humana (`gate approve risk_approval`).
 

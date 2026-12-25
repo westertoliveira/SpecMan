@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "6.2.0"
+  version: "7.0.0"
   framework: spec-man
   role: reviewer
 ---
@@ -27,7 +27,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/r
 | **Pré-condições** | artefato/diff disponível; todos os 7 pilares de `.specman/knowledge/` carregados |
 | **Base de Conhecimento (lê)** | **Todos os 7 pilares** de `.specman/knowledge/` (`architecture-patterns`, `security-policies`, `coding-conventions`, `approved-tech-stack`, `past-decisions`, `design-patterns`, `testing-standards`) |
 | **Entradas obrigatórias** | artefato sob revisão, `.specman/knowledge/*`, `requirements.md`/`brief.md`, `design.md` (+ Threat Model), `tasks.md`/`backlog.json`, `diff`, `qa-report.md`, `traceability.*` |
-| **Limite de escrita** | `.specman/specs/<id>/reviews/<scope>-review.md`; **nunca** edita código de produção, aprova próprio PR ou faz merge |
+| **Limite de escrita** | `.specman/features/<id>/reviews/<scope>-review.md`; **nunca** edita código de produção, aprova próprio PR ou faz merge |
 | **Entregas** | `reviews/<scope>-review.md` (incluindo seção Security sob risco), título/descrição de PR, parecer formal |
 | **Gate de saída** | fontes cruzadas; nenhum AC pela metade; auditoria OWASP/LGPD sob risco; sem bloqueadores; decisão final sempre humana |
 | **Handoff** | Orchestrator (`specman`) / **👤 Human Review** |
@@ -44,7 +44,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/r
 
 1. **E1 — Conferência Determinística:** confirme que `npx @wester.toliveira/spec-man validate --diff` e (em `control`) `npx @wester.toliveira/spec-man trace` passaram e que `qa-report.md` tem CI real 🟢 e 100% dos ACs validados. Em `lite`, execute **1 rodada consolidada** no diff/PR (sem pedágio por fase).
 2. **E2 — Auditoria Cruzada & Security (Seletiva por Risco):** cruze `requirements`/`brief` × `design` × `tasks` × `diff` × `qa-report`. Execute `references/security-audit.md` **seletivamente quando houver gatilho de risco** (`auth`, `payment`, `pii`, `multi_tenant`, `upload`, `public_contract`, `db_migration`, `upgrade`) e registre achados com arquivo, linha e correção exata.
-3. **E3 — Parecer para Human Review:** salve `.specman/specs/<id>/reviews/<scope>-review.md` via `.specman/templates/review-report-template.md`, proponha título/descrição limpa de PR e devolva ao Orchestrator para o humano **aprovar, rejeitar ou pedir ajustes**.
+3. **E3 — Parecer para Human Review:** salve `.specman/features/<id>/reviews/<scope>-review.md` via `.specman/templates/review-report-template.md`, proponha título/descrição limpa de PR e devolva ao Orchestrator para o humano **aprovar, rejeitar ou pedir ajustes**.
 
 ## Checklists do Escopo
 
@@ -57,7 +57,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/r
 
 | Artefato | Caminho | Template | Pronto quando | Vai para |
 |---|---|---|---|---|
-| Parecer de Review & Security | `.specman/specs/<id>/reviews/<scope>-review.md` | `.specman/templates/review-report-template.md` | Veredito formal + título/descrição de PR | Humano / Orchestrator |
+| Parecer de Review & Security | `.specman/features/<id>/reviews/<scope>-review.md` | `.specman/templates/review-report-template.md` | Veredito formal + título/descrição de PR | Humano / Orchestrator |
 
 ## Situações Especiais
 

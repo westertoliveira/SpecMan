@@ -899,7 +899,7 @@ export function checkSpecDrift(
   });
 
   if (prodChanges.length === 0) return { ok: true, errors, warnings, drifted: false };
-  const msg = `Possível spec drift: ${prodChanges.length} arquivo(s) de código alterado(s) sem atualização em ${outPrefix}specs/ (atualize spec/contrato ou justifique no PR).`;
+  const msg = `Possível spec drift: ${prodChanges.length} arquivo(s) de código alterado(s) sem atualização em ${outPrefix}features/ (ou ${outPrefix}specs/ legado — atualize spec/contrato ou justifique no PR).`;
   if (blockSpecDrift) errors.push(msg);
   else warnings.push(msg);
   return { ok: errors.length === 0, errors, warnings, drifted: true, files: prodChanges.map((i) => normalizePath(i.file)) };

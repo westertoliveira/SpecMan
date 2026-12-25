@@ -142,3 +142,28 @@ test('Backup e rollback restauram arquivos pré-existentes e removem arquivos cr
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('installSkill cria e atualiza subagente nativo mesmo se pasta da skill já existir', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'specman-subagent-test-'));
+  try {
+    const writer = new Writer(dir);
+    await writer.installSkill('specman-product-manager', '.agents/skills');
+    const subagentPath = join(dir, '.agents', 'agents', 'specman-product-manager.md');
+    assert.equal(existsSync(subagentPath), true);
+    assert.match(readFileSync(subagentPath, 'utf8'), /Spec-Man v6/);
+
+    // Simula instalação parcial onde a skill existe mas o subagente nativo foi removido
+    rmSync(subagentPath, { force: true });
+    assert.equal(existsSync(subagentPath), false);
+
+    await writer.installSkill('specman-product-manager', '.agents/skills');
+    assert.equal(existsSync(subagentPath), true, 'deve recriar subagente mesmo quando skill já existe');
+
+    // Simula subagente antigo (v5) e verifica forceSubagent
+    writeFileSync(subagentPath, '---\nname: specman-product-manager\n---\nSpec-Man v5\n', 'utf8');
+    await writer.installSkill('specman-product-manager', '.agents/skills', { forceSubagent: true });
+    assert.match(readFileSync(subagentPath, 'utf8'), /Spec-Man v6/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

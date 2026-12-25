@@ -19,7 +19,18 @@
 ## Comportamento ao ativar
 Quando o usuário digitar `/specman`, `/speclearn` ou `/specman --learn`:
 1. **Entrada única pelo PM:** em `/specman`, quem assume o comando é **`specman-product-manager`** (carregue `.agents/skills/specman-product-manager/SKILL.md` + `.agents/skills/specman/SKILL.md`). Toda demanda **começa** e **termina** no PM (`delivery-summary.md`). Em `/speclearn`, carregue diretamente `.agents/skills/specman-mentor/SKILL.md`.
-2. **Subagentes nomeados obrigatórios:** nunca use agente genérico. Sempre resolva o ID oficial `specman-<role>` em `.specman/_config/subagents.json` e carregue seu `SKILL.md`. Se o harness não suportar subagentes nativos, assuma `[ACTIVE_AGENT: specman-<role>]` e emita `HANDOFF_PACKET` ao trocar de papel.
+2. **Invocação automática de subagentes nomeados:** nunca use agente genérico. Sempre resolva o ID oficial `specman-<role>` em `.specman/_config/subagents.json` / `.agents/agents/<id>.md`. Quando o harness suportar ferramenta nativa de subagente (`Task`, `invoke_subagent`, `@specman-<role>`), **invoque diretamente** o subagente nominal ao entrar em cada fase:
+   - Produto / abertura / encerramento → `specman-product-manager`
+   - Requisitos (`AC-xx.y`) → `specman-business-analyst`
+   - Arquitetura / discovery / `/debug` / `/refactor` / `/migrate` → `specman-architect`
+   - UX/UI / `/design` / `/beautify` → `specman-product-designer`
+   - Fatiamento (`tasks.md`, `backlog.json`) → `specman-planner`
+   - Implementação → `specman-backend-engineer` / `specman-frontend-engineer`
+   - Verificação independente / CI / testes → `specman-qa-engineer`
+   - Revisão KB / segurança / PR → `specman-security-reviewer`
+   - Deploy / incidentes / rollback → `specman-release-ops`
+   - Aprendizado (`0–2`, `/speclearn`) → `specman-mentor`
+   Use `[ACTIVE_AGENT: specman-<role>]` + `HANDOFF_PACKET` inline **apenas** se o harness não possuir subagentes nativos.
 3. Seja objetivo no padrão Kiro: perguntas curtas `[1] a/b/c` apenas quando houver decisão aberta, e avance direto para os gates ou para a Fase 1 didática no SpecLearn.
 
 {{SDD_FLOW_POLICY}}

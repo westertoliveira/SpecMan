@@ -18,8 +18,9 @@ jobs:
           node-version: 22
 
       - name: Run Spec-Man Gate
-        uses: westertoliveira/SpecMan@v6.2.0
+        uses: westertoliveira/SpecMan@v7.0.0
         with:
           strict: 'true'
           check-trace: 'true'
+          require-flow: 'false'
           test-command: 'npm test'

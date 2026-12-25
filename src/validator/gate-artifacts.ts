@@ -102,10 +102,45 @@ export function resolveArtifactForGate(
   demandId: string,
   gateName: string
 ): GateArtifactInfo | null {
+  if (gateName === 'intent') {
+    return (
+      hashSingleArtifact(projectRoot, outputFolder, demandId, 'intent.md') ??
+      hashSingleArtifact(projectRoot, outputFolder, demandId, 'PRD.md')
+    );
+  }
   if (gateName === 'requirements') return hashSingleArtifact(projectRoot, outputFolder, demandId, 'requirements.md');
+  if (gateName === 'design_brief') {
+    const demandDir = resolveDemandDir(projectRoot, outputFolder, demandId);
+    const relDir = resolveDemandRelativePath(projectRoot, outputFolder, demandId);
+    const uiDir = join(demandDir, 'ui');
+    if (!existsSync(uiDir)) return null;
+    const briefs = readdirSync(uiDir)
+      .filter((f) => f.endsWith('-brief.md'))
+      .map((f) => join(uiDir, f));
+    const combined = combineFileHashes(relativeFileHashes(projectRoot, briefs));
+    if (!combined) return null;
+    return {
+      artifact_path: `${relDir}/ui/*-brief.md`,
+      artifact_sha256: combined,
+    };
+  }
   if (gateName === 'plan') return hashPlanArtifacts(projectRoot, outputFolder, demandId);
   if (gateName === 'design') return hashDesignArtifacts(projectRoot, outputFolder, demandId);
-  if (gateName === 'deploy') return hashSingleArtifact(projectRoot, outputFolder, demandId, 'release-report.md');
+  if (gateName === 'deploy') {
+    const demandDir = resolveDemandDir(projectRoot, outputFolder, demandId);
+    const relDir = resolveDemandRelativePath(projectRoot, outputFolder, demandId);
+    const files = [join(demandDir, 'release-report.md'), join(demandDir, 'delivery-summary.md')].filter((f) =>
+      existsSync(f)
+    );
+    if (files.length === 0) return null;
+    if (files.length === 1 && files[0].endsWith('release-report.md')) {
+      return hashSingleArtifact(projectRoot, outputFolder, demandId, 'release-report.md');
+    }
+    const combined = combineFileHashes(relativeFileHashes(projectRoot, files));
+    return combined
+      ? { artifact_path: `${relDir}/{release-report,delivery-summary}.md`, artifact_sha256: combined }
+      : null;
+  }
   return null;
 }
 

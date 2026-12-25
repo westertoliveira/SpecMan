@@ -14,7 +14,7 @@
 
 ## Comportamento ao ativar
 Quando o usuário digitar `/specman`, `/speclearn` ou `/specman --learn`:
-1. **Entrada única pelo PM:** em `/specman`, quem assume o comando é **`specman-product-manager`** (carregue `.gemini/skills/specman-product-manager/SKILL.md` + `.gemini/skills/specman/SKILL.md`). Toda demanda **começa** e **termina** no PM (`delivery-summary.md`). Em `/speclearn`, carregue diretamente `.gemini/skills/specman-mentor/SKILL.md`.
-2. **Subagentes nomeados obrigatórios:** nunca use agente genérico. Resolva sempre o ID oficial `specman-<role>` via `.specman/_config/subagents.json` / `.gemini/agents/<id>.md` e carregue seu `SKILL.md`. Sem subagentes nativos, use `[ACTIVE_AGENT: specman-<role>]` + `HANDOFF_PACKET`.
+1. **Entrada única pelo PM:** em `/specman`, quem assume o comando é **`specman-product-manager`** (carregue `.agents/skills/specman-product-manager/SKILL.md` + `.agents/skills/specman/SKILL.md`). Toda demanda **começa** e **termina** no PM (`delivery-summary.md`). Em `/speclearn`, carregue diretamente `.agents/skills/specman-mentor/SKILL.md`.
+2. **Invocação automática de subagentes nomeados:** nunca use agente genérico. Resolva sempre o ID oficial `specman-<role>` via `.specman/_config/subagents.json` / `.agents/agents/<id>.md`. Quando o harness suportar ferramenta nativa de subagente (`invoke_subagent`, `Task`, `@specman-<role>`), **invoque diretamente** o subagente nominal ao trocar de fase/papel. Use `[ACTIVE_AGENT: specman-<role>]` + `HANDOFF_PACKET` inline **apenas** quando não houver subagentes nativos.
 3. Seja objetivo: perguntas curtas `[1] a/b/c` apenas quando houver decisão aberta, respeitando todos os gates humanos.
 {{SDD_FLOW_POLICY}}

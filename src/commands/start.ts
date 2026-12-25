@@ -11,6 +11,7 @@ import { DEFAULT_LEARN_LEVEL, VALID_LEARN_LEVELS } from '../validator/learn-chec
 import { deriveSourceName, inspectSourceProject, type InspectSourceResult } from '../utils/source-inspector.js';
 import { impliesAutopilotGate, normalizeMode, normalizeTrack, type SpecManMode, type SpecManTrack } from './mode.js';
 import { suggestAddendaForDemand } from '../addenda/store.js';
+import { CANONICAL_DEMANDS_DIR, getDemandsRoot } from '../utils/demand-paths.js';
 
 export interface DemandRiskAnalysis {
   demandType: 'feature' | 'bugfix' | 'hotfix' | 'ui_tweak' | 'refactor' | 'upgrade';
@@ -258,7 +259,7 @@ export function startDemand(projectRoot: string, rawText: string, options: Start
     sourceAnalysis = inspected;
   }
 
-  const specsDir = join(projectRoot, outputFolder, 'specs');
+  const specsDir = getDemandsRoot(projectRoot, outputFolder);
   mkdirSync(specsDir, { recursive: true });
 
   const seq = getNextHistorySeq(projectRoot, outputFolder, Number(currentState.history_seq) || 0);
@@ -297,7 +298,10 @@ export function startDemand(projectRoot: string, rawText: string, options: Start
     '## 5. `files_scope`', '- `(definir antes de editar — arquivos exatos ou globs mínimos, incluindo testes)`', '',
     '## 6. Refinamentos', '- Rode `specman refine suggest` e abra só o que o humano aprovar.', '',
   ].join('\n'), 'utf8');
-  createdFiles.push(`${outputFolder}/specs/${demandId}/intent.md`, `${outputFolder}/specs/${demandId}/brief.md`);
+  createdFiles.push(
+    `${outputFolder}/${CANONICAL_DEMANDS_DIR}/${demandId}/intent.md`,
+    `${outputFolder}/${CANONICAL_DEMANDS_DIR}/${demandId}/brief.md`
+  );
   let refineSuggestions: ReturnType<typeof suggestAddendaForDemand> | null = null;
   try { refineSuggestions = suggestAddendaForDemand(projectRoot, outputFolder, demandId, effectiveRawText); } catch { refineSuggestions = null; }
   if (sourceAnalysis?.analysis_path) {

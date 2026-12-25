@@ -92,13 +92,13 @@ function resolveAutonomyLevel(projectRoot: string, state: Record<string, unknown
     const cfg = loadProjectConfig(projectRoot);
     const lvl = cfg?.config?.autonomy?.level;
     if (typeof lvl === 'number') {
-      return AUTONOMY_LEVELS.find((a) => a.level === lvl) || AUTONOMY_LEVELS[4];
+      return AUTONOMY_LEVELS.find((a) => a.level === lvl) || AUTONOMY_LEVELS[2];
     }
   } catch { /* ignore */ }
-  if (state?.mode === 'learn') return AUTONOMY_LEVELS[1];
-  if (state?.gate_mode === 'autopilot') return AUTONOMY_LEVELS[5];
-  if (state?.gate_mode === 'task') return AUTONOMY_LEVELS[3];
-  return AUTONOMY_LEVELS[4];
+  if (state?.mode === 'learn') return AUTONOMY_LEVELS[0];
+  if (state?.gate_mode === 'autopilot') return AUTONOMY_LEVELS[3];
+  if (state?.gate_mode === 'supervised') return AUTONOMY_LEVELS[1];
+  return AUTONOMY_LEVELS[2];
 }
 
 const AGENT_ALIASES: Record<string, string> = {

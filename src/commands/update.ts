@@ -129,7 +129,9 @@ export default async function update(args: string[] = []): Promise<void> {
           if (!hasUserEdit) {
             const dest = join(projectRoot, dir, agent);
             if (!dryRun && existsSync(dest)) rmSync(dest, { recursive: true, force: true });
-            await writer.installSkill(agent, dir);
+            await writer.installSkill(agent, dir, { forceSubagent: true });
+          } else {
+            writer._installNativeSubagent(agent, dir, { force: false });
           }
         }
       }

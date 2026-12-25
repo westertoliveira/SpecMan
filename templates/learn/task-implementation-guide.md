@@ -77,4 +77,4 @@ Responda às 3 perguntas em `notes.md` e conclua com:
 ```bash
 npx @wester.toliveira/spec-man learn complete --lesson {{LESSON_ID}}
 ```
-- **Fontes Oficiais:** especificação da demanda `{{DEMAND_ID}}` em `.specman/specs/{{DEMAND_ID}}/` e documentação oficial da stack `{{STACK}}`.
+- **Fontes Oficiais:** especificação da demanda `{{DEMAND_ID}}` em `.specman/features/{{DEMAND_ID}}/` e documentação oficial da stack `{{STACK}}`.

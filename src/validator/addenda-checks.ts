@@ -2,6 +2,7 @@ import { createHash } from 'crypto';
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { readJsonSafe } from '../utils/json-safe.js';
+import { resolveDemandRelativePath } from '../utils/demand-paths.js';
 import { validateAgainstSchema } from '../utils/schema-validator.js';
 import { getAddendaIndexPath, readAddendaIndex } from '../addenda/store.js';
 import {
@@ -186,7 +187,8 @@ export function validateAddenda(
       const currentDigest = computeAddendaSourceDigest(projectRoot, outputFolder, demandId);
       if (ws.source_sha256 && currentDigest && ws.source_sha256 !== currentDigest) {
         result.staleWorkspace = true;
-        const msg = `Workspace visual em ${outputFolder}/specs/${demandId}/workspace/ está desatualizado. Regenere com "specman spec workspace".`;
+        const demandRel = resolveDemandRelativePath(projectRoot, outputFolder, demandId);
+        const msg = `Workspace visual em ${demandRel}/workspace/ está desatualizado. Regenere com "specman spec workspace".`;
         if (options.strictWorkspace) result.errors.push(msg);
         else result.warnings.push(msg);
       }

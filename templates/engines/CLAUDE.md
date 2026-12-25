@@ -17,7 +17,17 @@
 
 ## Instrução de Execução
 1. **Entrada única pelo PM:** em `/specman`, quem assume o comando é **`specman-product-manager`** (carregue `.claude/skills/specman-product-manager/SKILL.md` + `.claude/skills/specman/SKILL.md`). Toda demanda **começa** e **termina** no PM (`delivery-summary.md`). Em `/speclearn`, carregue diretamente `.claude/skills/specman-mentor/SKILL.md`.
-2. **Subagentes nomeados obrigatórios:** nunca use agente genérico. Sempre resolva o ID oficial `specman-<role>` em `.specman/_config/subagents.json` / `.claude/agents/<id>.md` e carregue seu `SKILL.md`.
+2. **Invocação automática de subagentes nomeados:** nunca use agente genérico. Sempre invoque via tool nativa `Task` o subagente oficial `specman-<role>` definido em `.claude/agents/<id>.md` (referência em `.specman/_config/subagents.json`):
+   - Produto / abertura / fechamento → `specman-product-manager`
+   - Requisitos (`AC-xx.y`) → `specman-business-analyst`
+   - Arquitetura / discovery / `/debug` / `/refactor` / `/migrate` → `specman-architect`
+   - UX/UI / `/design` / `/beautify` → `specman-product-designer`
+   - Fatiamento (`tasks.md`, `backlog.json`) → `specman-planner`
+   - Implementação → `specman-backend-engineer` / `specman-frontend-engineer`
+   - Verificação independente / CI / testes → `specman-qa-engineer`
+   - Revisão KB / segurança / PR → `specman-security-reviewer`
+   - Deploy / incidentes / rollback → `specman-release-ops`
+   - Aprendizado (`0–2`, `/speclearn`) → `specman-mentor`
 3. Seja objetivo no padrão Kiro: perguntas curtas `[1] a/b/c` apenas quando houver decisão aberta, e avance direto para os gates ou para a Fase 1 didática no SpecLearn.
 
 {{SDD_FLOW_POLICY}}

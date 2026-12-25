@@ -2,6 +2,12 @@ import { existsSync, readdirSync } from 'fs';
 import { join, resolve } from 'path';
 import { checkExistingInstallation } from '../installer/validator.js';
 import { readJsonSafe } from '../utils/json-safe.js';
+import {
+  getDemandsRoot,
+  getLegacyDemandsRoot,
+  resolveDemandDir,
+  resolveDemandRelativePath,
+} from '../utils/demand-paths.js';
 
 interface TaskStats {
   total: number;
@@ -149,23 +155,28 @@ export function detectResumableDemand(projectRoot: string) {
     } catch { /* fallback to specs scan */ }
   }
 
-  const specsDir = join(projectRoot, outputFolder, 'specs');
+  const canonicalDir = getDemandsRoot(projectRoot, outputFolder);
+  const legacyDir = getLegacyDemandsRoot(projectRoot, outputFolder);
   let demandId = typeof state.active_demand === 'string' ? state.active_demand : null;
   let discoveredOnDisk = false;
 
-  if (!demandId && existsSync(specsDir)) {
-    const dirs = readdirSync(specsDir, { withFileTypes: true })
-      .filter((d) => d.isDirectory())
-      .map((d) => d.name)
-      .sort()
-      .reverse();
-    for (const candidate of dirs) {
-      const info = inspectDemandStage(join(specsDir, candidate), activeMode);
-      if (info.stage !== 'done') {
-        demandId = candidate;
-        discoveredOnDisk = true;
-        break;
+  if (!demandId) {
+    for (const rootDir of [canonicalDir, legacyDir]) {
+      if (!existsSync(rootDir)) continue;
+      const dirs = readdirSync(rootDir, { withFileTypes: true })
+        .filter((d) => d.isDirectory())
+        .map((d) => d.name)
+        .sort()
+        .reverse();
+      for (const candidate of dirs) {
+        const info = inspectDemandStage(join(rootDir, candidate), activeMode);
+        if (info.stage !== 'done') {
+          demandId = candidate;
+          discoveredOnDisk = true;
+          break;
+        }
       }
+      if (demandId) break;
     }
   }
 
@@ -179,7 +190,7 @@ export function detectResumableDemand(projectRoot: string) {
     };
   }
 
-  const demandDir = join(specsDir, demandId);
+  const demandDir = resolveDemandDir(projectRoot, outputFolder, demandId);
   const details = existsSync(demandDir)
     ? inspectDemandStage(demandDir, activeMode)
     : { mode: activeMode, stage: 'idea', nextAction: 'Criar pasta/artefatos iniciais da demanda', tasks: { total: 0, done: 0, inProgress: 0 }, artifacts: {} };
@@ -191,7 +202,7 @@ export function detectResumableDemand(projectRoot: string) {
     mode: details.mode,
     demand: {
       id: demandId,
-      dir: `${outputFolder}/specs/${demandId}`,
+      dir: resolveDemandRelativePath(projectRoot, outputFolder, demandId),
       ...details,
     },
     paused: (state.paused_demands as string[] | undefined) ?? [],

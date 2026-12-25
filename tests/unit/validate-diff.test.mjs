@@ -291,3 +291,34 @@ test('Válvula legítima do files_scope permite teste do escopo, lockfile com de
   assert.equal(unrelatedBlocked.ok, false);
   assert.equal(unrelatedBlocked.outOfScope.length, 2);
 });
+
+test('checkSpecDrift em validator/diff/checks.ts aceita .specman/features/ e specs/ legado', async () => {
+  const { checkSpecDrift: modularCheckSpecDrift } = await import('../../dist/validator/diff/checks.js');
+
+  const withFeature = modularCheckSpecDrift(
+    [
+      { status: 'M', file: 'src/auth/login.ts' },
+      { status: 'M', file: '.specman/features/001-login/requirements.md' },
+    ],
+    { outputFolder: '.specman', warnSpecDrift: true, blockSpecDrift: true }
+  );
+  assert.equal(withFeature.ok, true);
+  assert.equal(withFeature.drifted, false);
+
+  const withLegacySpec = modularCheckSpecDrift(
+    [
+      { status: 'M', file: 'src/auth/login.ts' },
+      { status: 'M', file: '.specman/specs/001-login/requirements.md' },
+    ],
+    { outputFolder: '.specman', warnSpecDrift: true, blockSpecDrift: true }
+  );
+  assert.equal(withLegacySpec.ok, true);
+  assert.equal(withLegacySpec.drifted, false);
+
+  const drifted = modularCheckSpecDrift(
+    [{ status: 'M', file: 'src/auth/login.ts' }],
+    { outputFolder: '.specman', warnSpecDrift: true, blockSpecDrift: false }
+  );
+  assert.equal(drifted.drifted, true);
+  assert.match(drifted.warnings[0], /\.specman\/features\//);
+});

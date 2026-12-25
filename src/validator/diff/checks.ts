@@ -1,4 +1,5 @@
 import type { DiffCheckResult, GateLogEntry, TaskItem } from '../../types/specman.js';
+import { isDemandSpecPath } from '../../utils/demand-paths.js';
 import { hasGateApproval } from './gates-log.js';
 import { matchesGlob, normalizePath } from './globs.js';
 
@@ -72,7 +73,7 @@ export function checkSpecDrift(
   const outPrefix = `${normalizePath(outputFolder).replace(/\/$/, '')}/`;
   const hasSpecChange = changedFiles.some((item) => {
     const f = normalizePath(item.file);
-    return f.startsWith(`${outPrefix}specs/`) || f.startsWith(`${outPrefix}steering/`);
+    return isDemandSpecPath(f, outputFolder) || f.startsWith(`${outPrefix}steering/`);
   });
   if (hasSpecChange) return { ok: true, errors, warnings, drifted: false };
 
@@ -85,7 +86,7 @@ export function checkSpecDrift(
   });
 
   if (prodChanges.length === 0) return { ok: true, errors, warnings, drifted: false };
-  const msg = `Possível spec drift: ${prodChanges.length} arquivo(s) de código alterado(s) sem atualização em ${outPrefix}specs/.`;
+  const msg = `Possível spec drift: ${prodChanges.length} arquivo(s) de código alterado(s) sem atualização em ${outPrefix}features/ (ou ${outPrefix}specs/ legado).`;
   if (blockSpecDrift) errors.push(msg);
   else warnings.push(msg);
   return {

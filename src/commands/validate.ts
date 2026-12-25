@@ -51,6 +51,7 @@ export interface ValidationOptions {
   taskId?: string | null;
   strict?: boolean;
   actor?: string | null;
+  requireFlow?: boolean;
 }
 
 function detectCycle(tasks: BacklogTask[]): string | null {
@@ -97,6 +98,7 @@ export function runValidation(projectRoot: string, options: ValidationOptions = 
     taskId = null,
     strict = false,
     actor = null,
+    requireFlow = false,
   } = options;
 
   const existing = checkExistingInstallation(projectRoot);
@@ -222,6 +224,12 @@ export function runValidation(projectRoot: string, options: ValidationOptions = 
         if (!/READY_FOR_DEPLOY|DEPLOYED_STAGING|DEPLOYED_PRODUCTION/i.test(text)) {
           errors.push('release-report.md sem status explícito de deploy (READY_FOR_DEPLOY | DEPLOYED_STAGING | DEPLOYED_PRODUCTION)');
         }
+      }
+      const deliverySummaryPath = join(demandDir, 'delivery-summary.md');
+      if (!existsSync(deliverySummaryPath)) {
+        const msg = 'delivery-summary.md do Product Manager ausente na fase release (consolide antes do deploy).';
+        if (strict) errors.push(msg);
+        else warnings.push(msg);
       }
     }
 
@@ -364,6 +372,20 @@ export function runValidation(projectRoot: string, options: ValidationOptions = 
     checks.flow = flowCheck;
     errors.push(...flowCheck.errors);
     warnings.push(...flowCheck.warnings);
+    if (requireFlow && allTasks.length > 0) {
+      const flowPath = join(demandDir, 'flow-state.json');
+      if (!existsSync(flowPath)) {
+        errors.push(`--require-flow ativo: flow-state.json ausente para a demanda "${demandId}". Registre cada etapa com "specman flow".`);
+      } else {
+        const flowJson = readJsonSafe<{ tasks?: Record<string, { stage?: string }> }>(flowPath);
+        const flowTasks = flowJson?.tasks ?? {};
+        for (const t of allTasks) {
+          if (t.status === 'done' && flowTasks[t.id]?.stage !== 'done') {
+            errors.push(`--require-flow ativo: task ${t.id} está "done" no backlog.json, mas em "${flowTasks[t.id]?.stage ?? 'ausente'}" no flow-state.json.`);
+          }
+        }
+      }
+    }
   }
 
   if (checkDiff) {
@@ -408,6 +430,7 @@ export default async function validate(args: string[] = []): Promise<void> {
   const jsonOutput = args.includes('--json');
   const checkDiff = args.includes('--diff');
   const strict = args.includes('--strict');
+  const requireFlow = args.includes('--require-flow');
   const rawPhase = getFlagValue(args, ['--phase', '-p']);
   const phase = rawPhase ? String(rawPhase).trim().toLowerCase() : null;
   const base = getFlagValue(args, ['--base']);
@@ -415,7 +438,7 @@ export default async function validate(args: string[] = []): Promise<void> {
   const actor = getFlagValue(args, ['--actor']);
   const projectRoot = resolve(process.cwd());
 
-  const result = runValidation(projectRoot, { checkDiff, phase, base, taskId, strict, actor });
+  const result = runValidation(projectRoot, { checkDiff, phase, base, taskId, strict, actor, requireFlow });
 
   if (jsonOutput) {
     console.log(JSON.stringify(result, null, 2));

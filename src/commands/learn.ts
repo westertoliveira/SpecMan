@@ -10,6 +10,7 @@ import { Writer } from '../installer/writer.js';
 import { buildManifest, saveManifest } from '../installer/manifest.js';
 import { loadProjectConfig, updateTomlKey } from '../utils/config-loader.js';
 import { readJsonSafe, writeFileAtomic, writeJsonAtomic } from '../utils/json-safe.js';
+import { resolveDemandDir, resolveDemandRelativePath } from '../utils/demand-paths.js';
 import { deriveSourceName, inspectSourceProject, type InspectSourceResult } from '../utils/source-inspector.js';
 import {
   animateLearnSplash,
@@ -701,9 +702,10 @@ export function generateLessonsFromBacklog(
     return { ok: false as const, error: 'Nenhuma demanda ativa em .specman/state.json.' };
   }
 
-  const backlogPath = join(projectRoot, outFolder, 'specs', demandId, 'backlog.json');
+  const demandDir = resolveDemandDir(projectRoot, outFolder, demandId);
+  const backlogPath = join(demandDir, 'backlog.json');
   if (!existsSync(backlogPath)) {
-    return { ok: false as const, error: `backlog.json não encontrado em ${outFolder}/specs/${demandId}/backlog.json.` };
+    return { ok: false as const, error: `backlog.json não encontrado em ${resolveDemandRelativePath(projectRoot, outFolder, demandId)}/backlog.json.` };
   }
 
   const backlog = readJsonSafe<{ epics?: Array<{ stories?: Array<{ tasks?: BacklogTaskForLearn[] }> }> }>(backlogPath);

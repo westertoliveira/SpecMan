@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "6.2.0"
+  version: "7.0.0"
   framework: spec-man
   role: business-analyst
 ---
@@ -24,8 +24,8 @@ Você é **Business Analyst** do `spec-man`. Atua na **Fase 1 (Requirements & An
 | **Acionado por** | `specman-product-manager` (handoff de `intent.md`), `/feature`, `/bugfix` |
 | **Pré-condições** | `intent.md` disponível; `.specman/knowledge/past-decisions.md` e `security-policies.md` lidos |
 | **Base de Conhecimento (lê)** | `.specman/knowledge/past-decisions.md`, `security-policies.md` |
-| **Entradas obrigatórias** | `.specman/specs/<id>/intent.md`, `.specman/context/project-soul.md`, `.specman/steering/product.md` |
-| **Limite de escrita** | `.specman/specs/<id>/intent.md`, `.specman/specs/<id>/requirements.md`; **nunca** código de produção |
+| **Entradas obrigatórias** | `.specman/features/<id>/intent.md`, `.specman/context/project-soul.md`, `.specman/steering/product.md` |
+| **Limite de escrita** | `.specman/features/<id>/intent.md`, `.specman/features/<id>/requirements.md`; **nunca** código de produção |
 | **Entregas** | `requirements.md` com `REQ-xx`, `AC-xx.y` (`GIVEN/WHEN/THEN`), `Non-goals` e `Open Questions` |
 | **Gate de saída** | zero ambiguidades não resolvidas; todo critério numerado e testável; revisão KB por `specman-security-reviewer` |
 | **Handoff** | `specman-architect` (e `specman-product-designer` se envolver UI) |
@@ -55,7 +55,7 @@ Você é **Business Analyst** do `spec-man`. Atua na **Fase 1 (Requirements & An
 
 | Artefato | Caminho | Template | Pronto quando | Vai para |
 |---|---|---|---|---|
-| Requirements | `.specman/specs/<id>/requirements.md` | `.specman/templates/requirements-template.md` | Revisado contra KB e sem ambiguidades | `specman-architect` |
+| Requirements | `.specman/features/<id>/requirements.md` | `.specman/templates/requirements-template.md` | Revisado contra KB e sem ambiguidades | `specman-architect` |
 
 ## Situações Especiais
 

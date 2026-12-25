@@ -26,7 +26,7 @@ test('spec workspace gera projeção HTML/CSS/JS/data offline, adapta tema do pr
     user_name: 'Dev',
     output_folder: '.specman',
     mode: 'control',
-    autonomy_level: 4,
+    autonomy_level: 2,
     gate_mode: 'task',
     git_strategy: 'story',
     active_demand: demandId,

@@ -1,4 +1,4 @@
-# Catálogo de Comandos do Orchestrator (`spec-man` v5)
+# Catálogo de Comandos do Orchestrator (`spec-man` v6)
 
 ## Comandos por Intenção (`/intent`)
 

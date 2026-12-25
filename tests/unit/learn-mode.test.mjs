@@ -30,7 +30,7 @@ function initRepo(dir) {
 }
 
 function writeSampleBacklog(dir, demandId) {
-  const specDir = join(dir, '.specman', 'specs', demandId);
+  const specDir = join(dir, '.specman', 'features', demandId);
   mkdirSync(specDir, { recursive: true });
   writeFileSync(
     join(specDir, 'backlog.json'),
@@ -102,7 +102,7 @@ test('modo learn cria licao, registra dicas progressivas, checkpoint e valida so
     assert.equal(existsSync(join(lessonDir, 'solution.md')), true);
     assert.equal(existsSync(join(lessonDir, 'notes.md')), true);
 
-    const demandDir = join(tmp, '.specman', 'specs', started.demand_id);
+    const demandDir = join(tmp, '.specman', 'features', started.demand_id);
     assert.equal(existsSync(demandDir), true);
 
     // Dicas progressivas

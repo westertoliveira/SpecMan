@@ -1,4 +1,4 @@
-# Guia Detalhado do Fluxo Spec-Man (v5 — 12 Agentes · 3 Loops · `autonomy-level 0–6`)
+# Guia Detalhado do Fluxo Spec-Man (v6 — 12 Agentes · 3 Loops · `autonomy-level 0–6`)
 
 O **Spec-Man** organiza o desenvolvimento AI-Native em **3 loops aninhados** (*Lifecycle*, *Unit*, *Session*), operados por **12 agentes nomeados** (11 Core + 1 Learning Mentor) com **gates humanos insubstituíveis**.
 

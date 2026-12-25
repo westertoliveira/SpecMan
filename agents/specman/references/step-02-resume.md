@@ -1,9 +1,9 @@
 # Retomada Automática da Demanda
 
-Sempre que `/specman` for ativado com uma demanda em andamento (`active_demand` em `.specman/state.json` ou pasta com artefatos pendentes em `.specman/specs/`):
+Sempre que `/specman` for ativado com uma demanda em andamento (`active_demand` em `.specman/state.json` ou pasta com artefatos pendentes em `.specman/features/`):
 
 1. **Detecção automática do estágio físico no disco:**
-   - Leia `.specman/state.json`, `.specman/specs/<id>/handoff.md`, `requirements.md`, `design.md`, `tasks.md`, `backlog.json` e `release-report.md` (ou rode `npx @wester.toliveira/spec-man resume --json`).
+   - Leia `.specman/state.json`, `.specman/features/<id>/handoff.md`, `requirements.md`, `design.md`, `tasks.md`, `backlog.json` e `release-report.md` (ou rode `npx @wester.toliveira/spec-man resume --json`).
    - Compare os registros e informe eventuais divergências; a presença de um arquivo não comprova aprovação ou conclusão.
 2. **Mostre um resumo ultra-compacto (3 linhas) e já avance para a próxima etapa:**
    - Linha 1: `Retomando automaticamente <id> (modo: <mode> · estágio: <stage>)`

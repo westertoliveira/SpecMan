@@ -37,6 +37,10 @@ inputs:
     description: 'Run deterministic traceability check (specman trace --strict).'
     required: false
     default: 'false'
+  require-flow:
+    description: 'Enforce flow-state.json completeness for done tasks (specman validate --require-flow).'
+    required: false
+    default: 'false'
 
 outputs:
   ok:
@@ -61,6 +65,7 @@ runs:
         INPUT_TASK: ${{ inputs.task }}
         INPUT_PHASE: ${{ inputs.phase }}
         INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_REQUIRE_FLOW: ${{ inputs.require-flow }}
         INPUT_VERSION: ${{ inputs.specman-version }}
         PR_BASE_REF: ${{ github.base_ref }}
       run: |
@@ -83,11 +88,17 @@ runs:
         if [ "$INPUT_STRICT" = "true" ]; then
           ARGS+=("--strict")
         fi
+        if [ "$INPUT_REQUIRE_FLOW" = "true" ]; then
+          ARGS+=("--require-flow")
+        fi
 
         if [ -f "./bin/specman.js" ] && [ -f "./package.json" ] && grep -q '"name": "@wester.toliveira/spec-man"' ./package.json; then
-          OUTPUT=$(node ./bin/specman.js "${ARGS[@]}")
+          if [ ! -d "./dist" ]; then
+            npm run build >/dev/null 2>&1 || true
+          fi
+          OUTPUT=$(node ./bin/specman.js "${ARGS[@]}" 2>&1)
         else
-          OUTPUT=$(npx --yes "@wester.toliveira/spec-man@${INPUT_VERSION}" "${ARGS[@]}")
+          OUTPUT=$(npx --yes "@wester.toliveira/spec-man@${INPUT_VERSION}" "${ARGS[@]}" 2>&1)
         fi
         EXIT_CODE=$?
 
@@ -95,16 +106,48 @@ runs:
 
         node -e '
           const fs = require("fs");
-          const raw = process.argv[1];
-          let data;
-          try { data = JSON.parse(raw); } catch { process.exit(0); }
+          const raw = process.argv[1] || "";
+          const exitCode = Number(process.argv[2] || "0");
           const ghOut = process.env.GITHUB_OUTPUT;
+          const summary = process.env.GITHUB_STEP_SUMMARY;
+          let data = null;
+          try {
+            data = JSON.parse(raw);
+          } catch {
+            const firstBrace = raw.indexOf("{");
+            const lastBrace = raw.lastIndexOf("}");
+            if (firstBrace !== -1 && lastBrace > firstBrace) {
+              try { data = JSON.parse(raw.slice(firstBrace, lastBrace + 1)); } catch { data = null; }
+            }
+          }
+          if (!data) {
+            if (ghOut) {
+              fs.appendFileSync(ghOut, `ok=${exitCode === 0}\n`);
+              fs.appendFileSync(ghOut, `errors=${exitCode === 0 ? 0 : 1}\n`);
+              fs.appendFileSync(ghOut, `warnings=0\n`);
+            }
+            if (summary) {
+              const snippet = raw.slice(0, 2000).replace(/```/g, "` ` `");
+              const lines = [
+                "## Spec-Man Deterministic Gate",
+                "",
+                `- **Status:** ${exitCode === 0 ? "✅ PASS" : "❌ FAIL (saída não-JSON)"}`,
+                `- **Exit Code:** \`${exitCode}\``,
+                "",
+                "```text",
+                snippet || "(sem saída)",
+                "```",
+                "",
+              ];
+              fs.appendFileSync(summary, lines.join("\n"));
+            }
+            process.exit(0);
+          }
           if (ghOut) {
             fs.appendFileSync(ghOut, `ok=${Boolean(data.ok)}\n`);
             fs.appendFileSync(ghOut, `errors=${(data.errors || []).length}\n`);
             fs.appendFileSync(ghOut, `warnings=${(data.warnings || []).length}\n`);
           }
-          const summary = process.env.GITHUB_STEP_SUMMARY;
           if (summary) {
             const lines = [
               "## Spec-Man Deterministic Gate",
@@ -123,7 +166,7 @@ runs:
             }
             fs.appendFileSync(summary, lines.join("\n"));
           }
-        ' "$OUTPUT"
+        ' "$OUTPUT" "$EXIT_CODE"
 
         exit $EXIT_CODE
 

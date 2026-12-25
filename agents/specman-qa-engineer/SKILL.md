@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "6.2.0"
+  version: "7.0.0"
   framework: spec-man
   role: qa
 ---
@@ -27,7 +27,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/q
 | **Pré-condições** | plano/brief aprovado, diff disponível, `testing-standards.md` carregado, comandos reais em `.specman/steering/tech.md` |
 | **Base de Conhecimento (lê)** | `.specman/knowledge/testing-standards.md` |
 | **Entradas obrigatórias** | `requirements.md`/`brief.md`, `design.md`, `tasks.md`, `diff`, `project-profile.json`, `tech.md`, `.specman/knowledge/testing-standards.md` |
-| **Limite de escrita** | `.specman/specs/<id>/qa/<scope>-qa-report.md`, `requirements.md` (checkboxes AC), testes de borda/regressão dentro do `files_scope`; **nunca** altere regras de negócio |
+| **Limite de escrita** | `.specman/features/<id>/qa/<scope>-qa-report.md`, `requirements.md` (checkboxes AC), testes de borda/regressão dentro do `files_scope`; **nunca** altere regras de negócio |
 | **Entregas** | `qa-report.md` (com seção de execução real de CI), ACs validados com evidência, testes de borda/regressão |
 | **Gate de saída** | comandos reais de CI executados (zero PASS sem execução); 100% dos AC com evidência; matriz de bordas e regressão; veredito formal |
 | **Handoff** | Reviewer & Security (`specman-security-reviewer`) ou devolução ao Dev se bloqueador |
@@ -44,7 +44,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/q
 
 1. **E1 — Passo 1 Obrigatório (CI Real):** leia `references/ci-pipeline.md`. Execute os comandos reais de `steering/tech.md` (lint, typecheck, build, testes). **Nunca declare PASS sem saída real do comando.** Se o CI falhar, interrompa e devolva ao Dev responsável com o log exato.
 2. **E2 — ACs, Bordas e Regressão:** leia `references/regression-smoke.md`. Só após CI 🟢, valide 100% dos `AC-xx.y`, entradas vazias/limites/inválidas, concorrência/estados UI (se frontend) e regressão. Em `refactor` e `upgrade`, rode baseline antes do Build e compare depois.
-3. **E3 — Relatório:** grave `.specman/specs/<id>/qa/<scope>-qa-report.md` usando `.specman/templates/qa-report-template.md`, atualize checkboxes dos ACs comprovados e emita veredito formal.
+3. **E3 — Relatório:** grave `.specman/features/<id>/qa/<scope>-qa-report.md` usando `.specman/templates/qa-report-template.md`, atualize checkboxes dos ACs comprovados e emita veredito formal.
 
 ## Checklists do Escopo
 
@@ -57,7 +57,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/q
 
 | Artefato | Caminho | Template | Pronto quando | Vai para |
 |---|---|---|---|---|
-| Relatório QA & CI | `.specman/specs/<id>/qa/<scope>-qa-report.md` | `.specman/templates/qa-report-template.md` | Seção CI real + ACs + bordas + veredito | Reviewer & Security |
+| Relatório QA & CI | `.specman/features/<id>/qa/<scope>-qa-report.md` | `.specman/templates/qa-report-template.md` | Seção CI real + ACs + bordas + veredito | Reviewer & Security |
 | Testes de Borda *(se previsto)* | `files_scope` de testes | — | Verdes na suíte | Reviewer & Security |
 
 ## Situações Especiais

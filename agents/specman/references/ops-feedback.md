@@ -10,7 +10,7 @@
 5. **Rollback seguro:** execute **`git revert <sha>`** (nunca `git reset --hard`) e atualize `board.md` e `.specman/HISTORY.md`.
 
 ## Compound Loop (Triage: Check → Rule → Note)
-Ao encerrar cada unidade/story ou incidente, registre `.specman/specs/<id>/compound-note.md` (template `.specman/templates/compound-note-template.md`):
+Ao encerrar cada unidade/story ou incidente, registre `.specman/features/<id>/compound-note.md` (template `.specman/templates/compound-note-template.md`):
 1. **O código/teste já mostra?** → *skip* (evite duplicar prosa).
 2. **Um check automático pega?** → crie **teste / locked test / regra de lint / hook**.
 3. **Não é automatizável?** → adicione regra curta em `AGENTS.md`/`steering/modules/*.md` ou proponha na KB (`specman kb propose`).

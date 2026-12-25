@@ -1,5 +1,5 @@
 import { createHash } from 'crypto';
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { execFileSync } from 'child_process';
 import { checkExistingInstallation, normalizeGateMode } from '../installer/validator.js';
@@ -7,9 +7,10 @@ import { readJsonSafe, writeJsonAtomic, writeFileAtomic } from '../utils/json-sa
 import { updateTomlKey } from '../utils/config-loader.js';
 import { validateAgainstSchema } from '../utils/schema-validator.js';
 import { hashFile } from '../installer/manifest.js';
-import { readGatesLog } from '../validator/diff-checks.js';
+import { hasGateApproval, readGatesLog } from '../validator/diff-checks.js';
 import { resolveArtifactForGate as resolveBaseArtifactForGate } from '../validator/gate-artifacts.js';
 import { validateAddenda } from '../validator/addenda-checks.js';
+import { resolveDemandDir } from '../utils/demand-paths.js';
 import type { GateDecision, GateLogEntry } from '../types/specman.js';
 
 const GATE_DESCRIPTIONS: Record<string, string> = {
@@ -18,7 +19,9 @@ const GATE_DESCRIPTIONS: Record<string, string> = {
 };
 
 const APPROVABLE_GATES = [
+  'intent',
   'requirements',
+  'design_brief',
   'design',
   'plan',
   'task',
@@ -35,7 +38,9 @@ const APPROVABLE_GATES = [
 ];
 
 export const HUMAN_INTERACTIVE_GATES = new Set([
+  'intent',
   'requirements',
+  'design_brief',
   'design',
   'plan',
   'policy',
@@ -121,6 +126,7 @@ export function recordGateDecision(
     throw new Error('Nenhuma demanda ativa em .specman/state.json para registrar aprovação de gate.');
   }
   const outputFolder = String(state.output_folder || '.specman');
+  const demandDir = resolveDemandDir(projectRoot, outputFolder, demandId);
   if (gateName === 'plan' && decision === 'approved') {
     const addendaCheck = validateAddenda(projectRoot, outputFolder, demandId, { phase: 'plan' });
     if (addendaCheck.blockingPending.length > 0 || addendaCheck.drifted.length > 0) {
@@ -129,8 +135,17 @@ export function recordGateDecision(
       );
     }
   }
-  const gatesLogPath = join(projectRoot, outputFolder, 'specs', demandId, 'gates-log.jsonl');
+  const gatesLogPath = join(demandDir, 'gates-log.jsonl');
   const existingLog = readGatesLog(gatesLogPath).entries;
+  if (gateName === 'design' && decision === 'approved') {
+    const uiDir = join(demandDir, 'ui');
+    const hasBrief = existsSync(uiDir) && readdirSync(uiDir).some((f) => f.endsWith('-brief.md'));
+    if (hasBrief && !hasGateApproval(existingLog, 'design_brief')) {
+      throw new Error(
+        'Gate "design" bloqueado: existe ui/*-brief.md, mas o gate "design_brief" ainda não foi aprovado. Execute "npx @wester.toliveira/spec-man gate approve design_brief" primeiro.'
+      );
+    }
+  }
   const lastEntry = existingLog.length > 0 ? existingLog[existingLog.length - 1] : null;
   const prevHash = lastEntry?.entry_hash || 'genesis';
   const gitUser = getGitUserIdentity(projectRoot);
@@ -294,7 +309,7 @@ export default async function gate(args: string[] = []): Promise<void> {
     console.log('    npx @wester.toliveira/spec-man gate task       ' + chalk.gray('(pausa após cada Task)'));
     console.log('    npx @wester.toliveira/spec-man gate autopilot  ' + chalk.gray('(autopilot — contínuo até PR final)'));
     console.log('  Para registrar aprovação de gate na demanda ativa:');
-    console.log('    npx @wester.toliveira/spec-man gate approve <requirements|design|plan|policy|db_migration|risk_approval|kb_update|pr_merge|deploy|rollback|dependency_approval|delete_test|diff_budget> [--scope ...] [--note "..."]\n');
+    console.log('    npx @wester.toliveira/spec-man gate approve <intent|requirements|design_brief|design|plan|policy|db_migration|risk_approval|kb_update|pr_merge|deploy|rollback|dependency_approval|delete_test|diff_budget> [--scope ...] [--note "..."]\n');
     return;
   }
 

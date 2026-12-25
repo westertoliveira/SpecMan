@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "6.2.0"
+  version: "7.0.0"
   framework: spec-man
   role: frontend-dev
 ---
@@ -27,7 +27,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/f
 | **Pré-condições** | gate `plan` aprovado (`control`) ou `brief.md` aprovado (`lite`); pilares da KB carregados; protótipo/UI aprovados quando aplicável |
 | **Base de Conhecimento (lê)** | `.specman/knowledge/design-patterns.md`, `coding-conventions.md`, `security-policies.md`, `approved-tech-stack.md`, `testing-standards.md` |
 | **Entradas obrigatórias** | `project-soul.md`, `.specman/knowledge/*`, `handoff.md`, tarefa `Txx`, `ui-spec`/tokens/protótipo, `components-catalog.md`, playbooks `references/*` |
-| **Limite de escrita** | `files_scope` da task e `.specman/specs/<id>/tasks/<Txx>-summary.md`; **nunca** edite `tasks.md`/`backlog.json` diretamente |
+| **Limite de escrita** | `files_scope` da task e `.specman/features/<id>/tasks/<Txx>-summary.md`; **nunca** edite `tasks.md`/`backlog.json` diretamente |
 | **Entregas** | código UI + testes no escopo, `tasks/<Txx>-summary.md`, `DESIGN_FEEDBACK_REQUEST` quando houver lacuna |
 | **Gate de saída** | 4 estados + a11y + 3 viewports; componentes reutilizados; testes verdes; `files_scope` respeitado |
 | **Handoff** | Reviewer (`specman-security-reviewer`) → QA & CI (`specman-qa-engineer`) |
@@ -44,7 +44,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/f
 
 1. **E1 — Contexto e Reutilização:** consulte `.specman/design-system/components-catalog.md` e `tokens.json`; reutilize componentes existentes. Se detectar lacuna no protótipo/spec, emita `DESIGN_FEEDBACK_REQUEST` para o `Designer` via Orchestrator.
 2. **E2 — Build:** siga `references/frontend-a11y.md` para garantir os **4 estados** (`loading`, `empty`, `error`, `success`), **3 viewports** (mobile, tablet, desktop) e acessibilidade WCAG AA. Em `bugfix`/`hotfix` UI, siga `references/debug-rca.md` (teste de regressão vermelho→verde).
-3. **E3 — Fechamento:** rode testes de componente/integração e salve `.specman/specs/<id>/tasks/<Txx>-summary.md` (≤25 linhas).
+3. **E3 — Fechamento:** rode testes de componente/integração e salve `.specman/features/<id>/tasks/<Txx>-summary.md` (≤25 linhas).
 
 ## Checklists do Escopo
 
@@ -58,7 +58,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/f
 | Artefato | Caminho | Template | Pronto quando | Vai para |
 |---|---|---|---|---|
 | Código UI + Testes | `files_scope` da task | — | 4 estados, a11y e testes verdes | QA & CI |
-| Resumo da Task | `.specman/specs/<id>/tasks/<Txx>-summary.md` | — | ≤25 linhas com evidências | Orchestrator |
+| Resumo da Task | `.specman/features/<id>/tasks/<Txx>-summary.md` | — | ≤25 linhas com evidências | Orchestrator |
 
 ## Situações Especiais
 

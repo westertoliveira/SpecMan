@@ -10,7 +10,7 @@ active = "control"             # control | learn (lite é trilha dentro de contr
 allow_learn_mode = true           # Permite ativar o modo learn (guia detalhado passo a passo em Markdown)
 
 [autonomy]
-level = 4                         # 0 autocomplete | 1 guided-example | 2 pair-programming | 3 reviewed-task | 4 spec-driven | 5 supervised-autopilot | 6 dark-factory
+level = 2                         # 0 learn | 1 supervised | 2 checkpoint (padrão) | 3 autopilot
 default_intent = "feature"        # task | feature | refactor | bugfix | optimize | migrate | design | beautify | debug
 explore_before_implement = true   # Exige etapa Explore (somente leitura) no Session Loop antes de planejar/editar
 

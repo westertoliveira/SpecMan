@@ -72,7 +72,7 @@ try {
   check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-release-ops', 'SKILL.md')), 'Ops & Release (specman-release-ops) instalado');
   check(existsSync(join(tmpProject, '.specman', 'knowledge', 'architecture-patterns.md')), 'Base de Conhecimento (7 pilares) instalada em .specman/knowledge/');
   check(existsSync(join(tmpProject, '.agents', 'skills', 'specman-mentor', 'SKILL.md')), 'Mentor / SpecLearn (specman-mentor) instalado');
-  check(existsSync(join(tmpProject, '.specman', 'specs')), 'Estrutura .specman/specs/ criada');
+  check(existsSync(join(tmpProject, '.specman', 'features')), 'Estrutura .specman/features/ criada');
 
   const cfgInit = readFileSync(join(tmpProject, '.specman', 'config.toml'), 'utf8');
   check(/parallel_dispatch = false/.test(cfgInit) && /max_parallel_devs = 3/.test(cfgInit), 'config.toml contém gates de paralelismo e max_parallel_devs');
@@ -173,7 +173,7 @@ try {
   st.active_demand = 'D001-produtos';
   writeFileSync(statePath, JSON.stringify(st, null, 2), 'utf8');
 
-  const specDir = join(tmpDemand, '.specman', 'specs', 'D001-produtos');
+  const specDir = join(tmpDemand, '.specman', 'features', 'D001-produtos');
   mkdirSync(specDir, { recursive: true });
   writeFileSync(
     join(specDir, 'requirements.md'),
@@ -231,7 +231,7 @@ try {
   check(bobStatus.includes('Report de Backend Dev (API & DB)') && bobStatus.includes('ST01.1 getAll'), 'status backend-developer exibiu report específico do agente com subtasks');
 
   const valOut = runCli(tmpDemand, ['validate', '--diff']);
-  check(valOut.includes('Validação concluída'), 'validate --diff aprovou demanda em .specman/specs/');
+  check(valOut.includes('Validação concluída'), 'validate --diff aprovou demanda em .specman/features/');
 
   // 10. Saída --json (status, doctor, validate, gate) e gate approve
   const statusJson = JSON.parse(runCli(tmpDemand, ['status', '--json']));
@@ -367,7 +367,7 @@ try {
   const learnStartControl = JSON.parse(
     runCli(saasDir, ['start', 'implementar validador de pedido', '--learn', '--stack', 'node-ts', '--level', 'beginner', '--yes', '--json'])
   );
-  const learnSpecDir = join(saasDir, '.specman', 'specs', learnStartControl.demand_id);
+  const learnSpecDir = join(saasDir, '.specman', 'features', learnStartControl.demand_id);
   mkdirSync(learnSpecDir, { recursive: true });
   writeFileSync(
     join(learnSpecDir, 'backlog.json'),

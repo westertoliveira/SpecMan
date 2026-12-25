@@ -8,17 +8,14 @@ import { writeFileAtomic, writeJsonAtomic } from '../utils/json-safe.js';
 
 function resolveTargetLevel(raw: unknown): AutonomyLevelDef | null {
   const token = String(raw ?? '').trim().toLowerCase();
-  if (/^[0-6]$/.test(token)) {
+  if (/^[0-3]$/.test(token)) {
     return AUTONOMY_LEVELS.find((a) => a.level === Number(token)) || null;
   }
   const bySlug = AUTONOMY_LEVELS.find((a) => a.slug === token);
   if (bySlug) return bySlug;
-  if (token === 'control' || token === 'supervisioned' || token === 'lite' || token === 'control') {
-    return AUTONOMY_LEVELS[4];
-  }
-  if (token === 'autopilot' || token === 'auto') return AUTONOMY_LEVELS[5];
-  if (token === 'learn') return AUTONOMY_LEVELS[1];
-  if (token === 'task') return AUTONOMY_LEVELS[3];
+  if (token === 'didatico' || token === 'didático') return AUTONOMY_LEVELS[0];
+  if (token === 'supervisionado') return AUTONOMY_LEVELS[1];
+  if (token === 'auto') return AUTONOMY_LEVELS[3];
   return null;
 }
 
@@ -29,14 +26,14 @@ export function getCurrentAutonomy(projectRoot: string): AutonomyLevelDef {
       const cfg = loadProjectConfig(projectRoot);
       const level = cfg?.config?.autonomy?.level;
       if (typeof level === 'number') {
-        return AUTONOMY_LEVELS.find((a) => a.level === level) || AUTONOMY_LEVELS[4];
+        return AUTONOMY_LEVELS.find((a) => a.level === level) || AUTONOMY_LEVELS[2];
       }
     } catch { /* ignore */ }
-    if (existing.state?.mode === 'learn') return AUTONOMY_LEVELS[1];
-    if (existing.state?.gate_mode === 'autopilot') return AUTONOMY_LEVELS[5];
-    if (existing.state?.gate_mode === 'task') return AUTONOMY_LEVELS[3];
+    if (existing.state?.mode === 'learn') return AUTONOMY_LEVELS[0];
+    if (existing.state?.gate_mode === 'autopilot') return AUTONOMY_LEVELS[3];
+    if (existing.state?.gate_mode === 'supervised') return AUTONOMY_LEVELS[1];
   }
-  return AUTONOMY_LEVELS[4];
+  return AUTONOMY_LEVELS[2];
 }
 
 export function setAutonomyLevel(projectRoot: string, rawLevel: unknown):
@@ -46,7 +43,7 @@ export function setAutonomyLevel(projectRoot: string, rawLevel: unknown):
   if (!target) {
     return {
       ok: false,
-      error: `Nível inválido: "${String(rawLevel)}". Use: 0–6 (aliases legados: lite, control, autopilot, learn).`,
+      error: `Nível inválido: "${String(rawLevel)}". Use: 0 (learn), 1 (supervised), 2 (checkpoint) ou 3 (autopilot).`,
     };
   }
   const existing = checkExistingInstallation(projectRoot);
@@ -54,8 +51,8 @@ export function setAutonomyLevel(projectRoot: string, rawLevel: unknown):
     return { ok: false, error: 'O spec-man não está instalado neste projeto.' };
   }
 
-  const modeVal = target.level <= 2 ? 'learn' : 'control';
-  const gateVal = target.level >= 5 ? 'autopilot' : 'task';
+  const modeVal = target.level === 0 ? 'learn' : 'control';
+  const gateVal = target.level === 3 ? 'autopilot' : target.level === 1 ? 'task' : 'task';
 
   const cfgPath = join(projectRoot, '.specman', 'config.toml');
   if (existsSync(cfgPath)) {
@@ -114,10 +111,10 @@ export default async function autonomyCommand(args: string[] = []): Promise<void
   }
 
   if (arg === 'list') {
-    console.log(chalk.bold('\n  Modos (control | learn) & Escala de Autonomia\n'));
+    console.log(chalk.bold('\n  Níveis de Autonomia (0–3)\n'));
     for (const item of AUTONOMY_LEVELS) {
       const marker = item.level === result.current ? chalk.green('▸') : ' ';
-      console.log(`  ${marker} ${chalk.bold(String(item.level))} ${chalk.cyan(item.slug.padEnd(21))} ${chalk.gray(item.summary)}`);
+      console.log(`  ${marker} ${chalk.bold(String(item.level))} ${chalk.cyan(item.slug.padEnd(14))} ${chalk.gray(item.summary)}`);
     }
     console.log('');
   } else if (arg === 'status') {

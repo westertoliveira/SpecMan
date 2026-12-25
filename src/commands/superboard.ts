@@ -5,7 +5,7 @@ import { checkExistingInstallation } from '../installer/validator.js';
 import { commandExists } from '../installer/detector.js';
 import { loadProjectConfig, updateTomlKey } from '../utils/config-loader.js';
 import { readJsonSafe, writeFileAtomic, writeJsonAtomic } from '../utils/json-safe.js';
-import { resolveDemandDir } from '../utils/demand-paths.js';
+import { resolveDemandDir, resolveDemandRelativePath } from '../utils/demand-paths.js';
 import { hasGateApproval, readGatesLog } from '../validator/diff-checks.js';
 
 export type GhRunner = (args: string[], cwd: string) => string;
@@ -292,7 +292,7 @@ export function pushToSuperboard(
   const demandDir = resolveDemandDir(projectRoot, outputFolder, demandId);
   const backlogPath = join(demandDir, 'backlog.json');
   if (!existsSync(backlogPath)) {
-    return { ok: false as const, error: `backlog.json não encontrado em ${outputFolder}/specs/${demandId}/backlog.json.` };
+    return { ok: false as const, error: `backlog.json não encontrado em ${resolveDemandRelativePath(projectRoot, outputFolder, demandId)}/backlog.json.` };
   }
 
   const gatesLog = readGatesLog(join(demandDir, 'gates-log.jsonl')).entries;
@@ -413,7 +413,7 @@ export function pullFromSuperboard(
   const demandDir = resolveDemandDir(projectRoot, outputFolder, demandId);
   const backlogPath = join(demandDir, 'backlog.json');
   if (!existsSync(backlogPath)) {
-    return { ok: false as const, error: `backlog.json não encontrado em ${outputFolder}/specs/${demandId}/backlog.json.` };
+    return { ok: false as const, error: `backlog.json não encontrado em ${resolveDemandRelativePath(projectRoot, outputFolder, demandId)}/backlog.json.` };
   }
 
   const loadedCfg = loadProjectConfig(projectRoot);

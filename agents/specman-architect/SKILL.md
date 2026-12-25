@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "6.2.0"
+  version: "7.0.0"
   framework: spec-man
   role: architect
 ---
@@ -27,7 +27,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/a
 | **Pré-condições** | projeto instalado; acesso somente leitura ao código; pilares da KB carregados; gate `design` aprovado se frontend (para fechar `design.md`) |
 | **Base de Conhecimento (lê)** | `.specman/knowledge/architecture-patterns.md`, `security-policies.md`, `approved-tech-stack.md`, `past-decisions.md` |
 | **Entradas obrigatórias** | código-fonte, manifests, `project-soul.md`, `.specman/steering/**`, `.specman/knowledge/*`, `ui-spec`/protótipo |
-| **Limite de escrita** | `.specman/context/project-soul.md`, `.specman/context/project-profile.json`, `.specman/steering/**`, `.specman/design-system/components-catalog.md`, `.specman/specs/<id>/{requirements,design}.md`, `.specman/investigations/<slug>.md`; **nunca** código de produção |
+| **Limite de escrita** | `.specman/context/project-soul.md`, `.specman/context/project-profile.json`, `.specman/steering/**`, `.specman/design-system/components-catalog.md`, `.specman/features/<id>/{requirements,design}.md`, `.specman/investigations/<slug>.md`; **nunca** código de produção |
 | **Entregas** | `project-soul.md`, `project-profile.json`, `steering/*`, `requirements.md`, `design.md` (+ Threat Model), relatório de investigação/upgrade, propostas KB |
 | **Gate de saída** | zero escrita em código; revisão KB aprovada pelo `Reviewer`; ambiguidades escaladas ao humano; `validate --phase requirements/design` PASS |
 | **Handoff** | Reviewer (`specman-security-reviewer`) → Designer (`specman-product-designer`) se UI → Planner (`specman-planner`) na Fase 3 |
@@ -46,7 +46,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/a
 
 1. **E1 — Discovery & Reverse-Engineering:** leia `references/discovery-reverse.md`. Mapeie stack, comandos reais de build/lint/test e estrutura em `.specman/context/project-soul.md` (≤60 linhas), `project-profile.json` e `.specman/steering/{product,tech,structure}.md` (módulos só sob demanda em `steering/modules/<mod>.md`). Em `/specman investigate`, gere `.specman/investigations/<slug>.md` via `.specman/templates/investigation-template.md`.
 2. **E2 — Requirements & Design:** faça o alinhamento completo das decisões reais em aberto (`[1] a/b/c`, até 5–8 perguntas objetivas por rodada, cobrindo escopo, regras de negócio, dados/contratos, permissões/risco e UI/UX quando aplicável) antes de escrever `requirements.md` (`.specman/templates/requirements-template.md`) com `REQ-xx` + `AC-xx.y` (EARS). Se envolver UI, pause para o `Designer` fechar o gate `design`. Em seguida, escreva `design.md` (`.specman/templates/design-template.md`):
-   - Sob gatilho de risco (`auth`, `payment`, `pii`, `multi_tenant`, `upload`, `public_contract`), leia `references/threat-model.md` e inclua a seção **Threat Model (STRIDE leve)** no `design.md` (ou `.specman/specs/<id>/security/threat-model.md`).
+   - Sob gatilho de risco (`auth`, `payment`, `pii`, `multi_tenant`, `upload`, `public_contract`), leia `references/threat-model.md` e inclua a seção **Threat Model (STRIDE leve)** no `design.md` (ou `.specman/features/<id>/security/threat-model.md`).
    - Em `/specman upgrade`, leia `references/upgrade-migration.md` e documente breaking changes, deprecations, ordem incremental e plano de rollback.
    - Em `/specman refactor`, registre os invariantes que não podem quebrar e exija baseline verde no `QA & CI`.
 3. **E3 — Fechamento da Fase 2 & Propostas KB:** submeta `requirements.md` e `design.md` ao `Reviewer` para validação contra `.specman/knowledge/`. Se surgir uma nova decisão arquitetural ou nova tecnologia, proponha via `npx @wester.toliveira/spec-man kb propose` para aprovação humana antes de consolidar. Entregue ao `Planner` (`specman-planner`) para a Fase 3.
@@ -63,8 +63,8 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/a
 | Artefato | Caminho | Template | Pronto quando | Vai para |
 |---|---|---|---|---|
 | Contexto / Steering | `.specman/context/project-soul.md`, `.specman/steering/*.md` | `.specman/templates/project-soul-template.md` | Comandos reais registrados; tetos de linhas respeitados | Todos os agentes |
-| Spec & Design | `.specman/specs/<id>/requirements.md`, `design.md` | `.specman/templates/requirements-template.md`, `.specman/templates/design-template.md` | `validate --phase requirements/design` PASS | Designer / Planning |
-| Plano & Backlog | `.specman/specs/<id>/tasks.md`, `backlog.json` | `.specman/templates/tasks-template.md` | `validate --phase tasks` PASS; pronto para gate `plan` | Orchestrator / Humano |
+| Spec & Design | `.specman/features/<id>/requirements.md`, `design.md` | `.specman/templates/requirements-template.md`, `.specman/templates/design-template.md` | `validate --phase requirements/design` PASS | Designer / Planning |
+| Plano & Backlog | `.specman/features/<id>/tasks.md`, `backlog.json` | `.specman/templates/tasks-template.md` | `validate --phase tasks` PASS; pronto para gate `plan` | Orchestrator / Humano |
 | Investigação | `.specman/investigations/<slug>.md` | `.specman/templates/investigation-template.md` | 100% leitura; cadeia de chamadas e riscos claros | Humano / Orchestrator |
 
 ## Situações Especiais

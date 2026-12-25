@@ -1,4 +1,4 @@
-import { existsSync } from 'fs';
+import { existsSync, readdirSync } from 'fs';
 import { join, resolve } from 'path';
 import { execFileSync } from 'child_process';
 import { checkExistingInstallation } from '../installer/validator.js';
@@ -89,6 +89,28 @@ export default async function doctor(args: string[] = []): Promise<void> {
   ];
 
   const mcps = (existing.state.mcps as string[] | undefined) ?? [];
+  const expectedAgents = Array.isArray(existing.state.agents) ? (existing.state.agents as string[]) : [];
+  const subagentsManifestPath = join(projectRoot, '.specman', '_config', 'subagents.json');
+  const subagentsManifestExists = existsSync(subagentsManifestPath);
+  const subagentDirs = [...new Set(
+    ENGINES
+      .filter((e) => installedIds.includes(e.id))
+      .map((e) => {
+        if (e.skillsDir === '.claude/skills') return '.claude/agents';
+        if (e.skillsDir === '.agents/skills') return '.agents/agents';
+        if (e.skillsDir === '.gemini/skills') return '.gemini/agents';
+        return null;
+      })
+      .filter((d): d is '.claude/agents' | '.agents/agents' | '.gemini/agents' => d !== null)
+  )];
+  const subagentsStatus = subagentDirs.map((dir) => {
+    const abs = join(projectRoot, dir);
+    const present = existsSync(abs)
+      ? readdirSync(abs).filter((f) => f.endsWith('.md')).length
+      : 0;
+    return { dir, present, expected: expectedAgents.length, ok: expectedAgents.length === 0 || present >= expectedAgents.length };
+  });
+  const subagentsHealthy = subagentsManifestExists && subagentsStatus.every((s) => s.ok);
   const ok = missing === 0 && stateSchema.valid && configSchema.valid;
 
   if (jsonOutput) {
@@ -114,6 +136,11 @@ export default async function doctor(args: string[] = []): Promise<void> {
       stale_modules: mappedMods.staleCount,
       connectors,
       mcps,
+      subagents: {
+        manifest: subagentsManifestExists,
+        healthy: subagentsHealthy,
+        dirs: subagentsStatus,
+      },
     }, null, 2));
     if (!ok) process.exitCode = 1;
     return;
@@ -140,6 +167,15 @@ export default async function doctor(args: string[] = []): Promise<void> {
   }
 
   console.log(chalk.green(`  ✓ Harnesses configurados: ${installedNames.join(', ') || 'nenhum'}`));
+  if (subagentsHealthy) {
+    const summary = subagentsStatus.map((s) => `${s.dir} (${s.present}/${s.expected})`).join(', ') || 'ok';
+    console.log(chalk.green(`  ✓ Subagentes nativos: ${summary}`));
+  } else {
+    const missingDesc = !subagentsManifestExists
+      ? '.specman/_config/subagents.json ausente'
+      : subagentsStatus.filter((s) => !s.ok).map((s) => `${s.dir} (${s.present}/${s.expected})`).join(', ');
+    console.log(chalk.yellow(`  ! Subagentes nativos incompletos: ${missingDesc} — rode "npx @wester.toliveira/spec-man update"`));
+  }
   console.log(git.ok ? chalk.green(`  ✓ Git: ${git.message}`) : chalk.yellow(`  ! Git: ${git.message}`));
   console.log(chalk.gray(`  ○ Backups disponíveis: ${backups.length} (veja com "npx @wester.toliveira/spec-man install --list-backups")`));
   console.log(chalk.gray(`  ○ Módulos mapeados: ${mappedMods.modules.length} (${mappedMods.staleCount} desatualizado(s) — rode "npx @wester.toliveira/spec-man modules")`));

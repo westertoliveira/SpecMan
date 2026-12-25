@@ -235,7 +235,7 @@ export class Writer {
     return true;
   }
 
-  async installSkill(agentId: string, skillsDir: string): Promise<void> {
+  async installSkill(agentId: string, skillsDir: string, { forceSubagent = false }: { forceSubagent?: boolean } = {}): Promise<void> {
     const src = join(AGENTS_DIR, agentId);
     const dest = join(this.projectRoot, skillsDir, agentId);
     const relDest = this._rel(dest);
@@ -246,6 +246,7 @@ export class Writer {
     }
     if (existsSync(dest)) {
       this._recordOp('skip', relDest);
+      this._installNativeSubagent(agentId, skillsDir, { force: forceSubagent });
       return;
     }
 
@@ -259,10 +260,10 @@ export class Writer {
     } else {
       if (!this.createdFiles.includes(relDest)) this.createdFiles.push(relDest);
     }
-    this._installNativeSubagent(agentId, skillsDir);
+    this._installNativeSubagent(agentId, skillsDir, { force: forceSubagent });
   }
 
-  _installNativeSubagent(agentId: string, skillsDir: string): void {
+  _installNativeSubagent(agentId: string, skillsDir: string, { force = false }: { force?: boolean } = {}): void {
     const meta = AGENT_REGISTRY.find((a) => a.id === agentId);
     if (!meta) return;
     const normalized = String(skillsDir).replace(/\\/g, '/');
@@ -274,7 +275,8 @@ export class Writer {
 
     const dest = join(this.projectRoot, subagentsDir, `${agentId}.md`);
     const rel = this._rel(dest);
-    if (existsSync(dest)) return;
+    const existed = existsSync(dest);
+    if (existed && !force) return;
 
     const tools = (meta.allowedTools || ['Read', 'Glob', 'Grep']).join(', ');
     const nextList = (meta.nextAgents || []).map((id) => `\`${id}\``).join(', ') || '—';
@@ -286,16 +288,16 @@ export class Writer {
       `tools: ${tools}`,
       '---',
       '',
-      `Você é **${meta.name}** (\`${meta.id}\`) no fluxo **Spec-Man v5**.`,
+      `Você é **${meta.name}** (\`${meta.id}\`) no fluxo **Spec-Man v6**.`,
       '',
       `1. Leia e siga integralmente \`${normalized}/${meta.id}/SKILL.md\`.`,
       `2. Carregue somente os pilares da KB do seu papel: ${pillars}.`,
       `3. Limite de escrita: ${(meta.writeScope || []).join('; ')}.`,
-      `4. **Nunca** invoque um agente genérico. Ao concluir, faça handoff nominal para um de: ${nextList} (diretamente ou via \`HANDOFF_PACKET\`).`,
+      `4. **Nunca** invoque um agente genérico. Ao concluir ou trocar de papel, invoque diretamente o próximo subagente nominal via tool nativa do harness (\`Task\`, \`invoke_subagent\` ou \`@specman-<role>\`) escolhendo entre: ${nextList}. Use \`HANDOFF_PACKET\` inline somente se o harness não suportar subagentes nativos.`,
       '',
     ].join('\n');
 
-    this._recordOp('create', rel);
+    this._recordOp(existed ? 'overwrite' : 'create', rel);
     if (!this.dryRun) {
       this._mkdir(dirname(dest));
       writeFileSync(dest, content, 'utf8');
@@ -392,6 +394,7 @@ export class Writer {
 
     const outRoot = join(this.projectRoot, answers.output_folder || '.specman');
     this._mkdir(join(outRoot, 'context'));
+    this._mkdir(join(outRoot, 'features'));
     this._mkdir(join(outRoot, 'specs'));
     this._mkdir(join(outRoot, 'design-system'));
     this._mkdir(join(outRoot, 'references'));

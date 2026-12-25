@@ -272,7 +272,7 @@ export function buildWorkspacePayload(
     demand_id: demandId,
     project: String(state.project || demandId),
     mode: String(state.mode || 'control'),
-    autonomy_level: Number(state.autonomy_level ?? 4),
+    autonomy_level: Number(state.autonomy_level ?? 2),
     archetypes: index.archetypes ?? [],
     theme,
     summary: {

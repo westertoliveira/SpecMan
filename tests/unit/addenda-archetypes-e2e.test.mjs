@@ -20,7 +20,7 @@ function createDemandEnv(demandId, project, intentText) {
     user_name: 'TechLead',
     output_folder: '.specman',
     mode: 'control',
-    autonomy_level: 4,
+    autonomy_level: 2,
     gate_mode: 'task',
     git_strategy: 'story',
     active_demand: demandId,

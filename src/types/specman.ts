@@ -1,16 +1,13 @@
 // Tipos centrais do Spec-Man (Onda 1 da migração incremental JS -> TS)
 // Espelham schemas/*.schema.json e lib/agents/registry.js
 
-export type AutonomyLevelNumber = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type AutonomyLevelNumber = 0 | 1 | 2 | 3;
 
 export type AutonomySlug =
-  | 'autocomplete'
-  | 'guided-example'
-  | 'pair-programming'
-  | 'reviewed-task'
-  | 'spec-driven'
-  | 'supervised-autopilot'
-  | 'dark-factory';
+  | 'learn'
+  | 'supervised'
+  | 'checkpoint'
+  | 'autopilot';
 
 export type IntentSlug =
   | 'task'

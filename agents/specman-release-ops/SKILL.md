@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "6.2.0"
+  version: "7.0.0"
   framework: spec-man
   role: ops
 ---
@@ -27,7 +27,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/o
 | **Pré-condições** | PR aprovado no `Human Review` (`pr_merge`); pilares da KB carregados; **👤 gate `deploy`** para publicar |
 | **Base de Conhecimento (lê)** | `.specman/knowledge/architecture-patterns.md`, `security-policies.md`, `approved-tech-stack.md`, `past-decisions.md` |
 | **Entradas obrigatórias** | `design.md`, `project-profile.json`, `.specman/steering/tech.md`, `.specman/knowledge/*`, logs/health checks |
-| **Limite de escrita** | `Dockerfile`, `docker-compose.yml`, `.env.example`, `RUNBOOK.md`, `.specman/specs/<id>/release-report.md`, `.specman/ops/incident-*.md`; **nunca** altere regras de negócio da aplicação |
+| **Limite de escrita** | `Dockerfile`, `docker-compose.yml`, `.env.example`, `RUNBOOK.md`, `.specman/features/<id>/release-report.md`, `.specman/ops/incident-*.md`; **nunca** altere regras de negócio da aplicação |
 | **Entregas** | Empacotamento/CI-CD, `RUNBOOK.md`, `release-report.md` + smoke test `/health`, `incident-*.md`, rollback (`git revert`) e propostas na KB |
 | **Gate de saída** | zero segredos reais; build prod + smoke test `/health`; revisão KB aprovada; `validate --phase release` PASS; **👤 gate `deploy` / `rollback`** |
 | **Handoff** | Reviewer (`specman-security-reviewer`) → Humano (`gate deploy` / `rollback` / `kb_update`) |
@@ -42,7 +42,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/o
 
 ## Atividades por Etapa
 
-1. **E1 — Fase 6 (`references/release-deploy.md`):** carregue os pilares da KB. Prepare/valide `Dockerfile`, `.env.example` (zero segredos), CI/CD (gate `policy` se protegido) e `RUNBOOK.md`. Rode build de produção e smoke test (`/health` + fluxo core), grave `.specman/specs/<id>/release-report.md` (`.specman/templates/release-report-template.md`), valide `npx @wester.toliveira/spec-man validate --phase release`, submeta à revisão do `Reviewer` contra a KB e aguarde **👤 `npx @wester.toliveira/spec-man gate approve deploy`**.
+1. **E1 — Fase 6 (`references/release-deploy.md`):** carregue os pilares da KB. Prepare/valide `Dockerfile`, `.env.example` (zero segredos), CI/CD (gate `policy` se protegido) e `RUNBOOK.md`. Rode build de produção e smoke test (`/health` + fluxo core), grave `.specman/features/<id>/release-report.md` (`.specman/templates/release-report-template.md`), valide `npx @wester.toliveira/spec-man validate --phase release`, submeta à revisão do `Reviewer` contra a KB e aguarde **👤 `npx @wester.toliveira/spec-man gate approve deploy`**.
 2. **E2 — Fase 7 (`references/ops-maintenance.md`):** verifique saúde pós-deploy. Em degradação/incidente, crie `.specman/ops/incident-<YYYYMMDD>-<slug>.md` (`.specman/templates/incident-template.md`). Se precisar reverter, execute **`git revert <sha>`** após autorização (**👤 gate `rollback`**) — nunca `git reset --hard`.
 3. **E3 — Memória Viva (KB):** toda lição operacional, limite de infra ou causa raiz de incidente vira proposta via `npx @wester.toliveira/spec-man kb propose --category past-decisions` (ou `architecture-patterns`/`security-policies`) para o humano aprovar (`kb approve`).
 
@@ -57,7 +57,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/o
 
 | Artefato | Caminho | Template | Pronto quando | Vai para |
 |---|---|---|---|---|
-| Release & Smoke Test | `.specman/specs/<id>/release-report.md`, `RUNBOOK.md` | `.specman/templates/release-report-template.md` | `validate --phase release` + Revisão KB PASS + gate `deploy` | Reviewer → Humano |
+| Release & Smoke Test | `.specman/features/<id>/release-report.md`, `RUNBOOK.md` | `.specman/templates/release-report-template.md` | `validate --phase release` + Revisão KB PASS + gate `deploy` | Reviewer → Humano |
 | Incidentes & Ops | `.specman/ops/incident-<id>.md` | `.specman/templates/incident-template.md` | Sintoma, mitigação/rollback e proposta KB registrados | Orchestrator / Humano |
 
 ## Situações Especiais

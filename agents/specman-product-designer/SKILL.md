@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "6.2.0"
+  version: "7.0.0"
   framework: spec-man
   role: product-designer
 ---
@@ -25,7 +25,7 @@ Você é **Product Designer**, especialista unificado de **UX & UI** do `spec-ma
 | **Pré-condições** | `intent.md` ou `requirements.md` disponível; `design-patterns.md` carregado |
 | **Base de Conhecimento (lê)** | `.specman/knowledge/design-patterns.md`, `past-decisions.md` |
 | **Entradas obrigatórias** | `intent.md`, `requirements.md`, `project-profile.json`, `components-catalog.md`, `.specman/knowledge/design-patterns.md` |
-| **Limite de escrita** | `.specman/design-system/**`, `.specman/specs/<id>/ui/**`; **nunca** código de app |
+| **Limite de escrita** | `.specman/design-system/**`, `.specman/features/<NNN-slug>/ui/**`; **nunca** código de app |
 | **Entregas** | `ui/<Hxx>-brief.md` (entrevista), `design-system.md`, `tokens.json`, `ui/<Hxx>-spec.md`, `ui/<Hxx>-preview.html` |
 | **Gate de saída** | **👤 gate `design_brief` aprovado antes do protótipo**; 4 estados × 3 viewports; WCAG AA; **👤 gate `design` aprovado por humano** |
 | **Handoff** | `specman-architect` (ou `specman-frontend-engineer` em `/beautify`) |
@@ -41,18 +41,18 @@ Você é **Product Designer**, especialista unificado de **UX & UI** do `spec-ma
 
 ## Atividades por Etapa
 
-Leia `references/design-system-prototype.md`, `references/high-craft-ui.md` e `references/component-library-selection.md` antes de gerar tokens, specs e protótipos (anti-tela genérica, biblioteca de componentes, tema, ícones e MCPs como Penpot, Figma, Stitch, Pen.dev).
+Leia `references/art-direction-open-design.md`, `references/layout-patterns-and-data-density.md`, `references/interactive-prototype-craft.md`, `references/design-system-prototype.md`, `references/high-craft-ui.md` e `references/component-library-selection.md` antes de gerar tokens, specs e protótipos (direção de arte estilo `claude-design` / `open-design`, anti-tela genérica, densidade, biblioteca de componentes, tema, ícones SVG e MCPs como Penpot, Figma, Stitch, Pen.dev).
 
 1. **E0 — Entrevista UX/UI (Gate Humano `design_brief`):** antes de propor qualquer layout ou protótipo, entreviste o humano usando `.specman/templates/ui-brief-template.md`:
    - **Referências & Inspirações:** URLs de sites/apps exemplo, prints ou imagens anexadas (o que aproveitar e o que evitar).
    - **Paleta de Cores & Tema:** cores primária/secundária/acento (ou seguir marca existente), *light* / *dark* / ambos.
-   - **Tom Visual & Tipografia:** minimalista, editorial, corporativo, *playful*, dashboard denso; fontes preferidas.
+   - **Tom Visual & Tipografia:** escolha explícita de direção estética (`Editorial Swiss`, `Precision Dark Tooling`, `Warm Tactile Craft`, `High-Density Fintech/Ops`, `Modern Consumer Playful`, `Neo-Brutalist`); fontes preferidas.
    - **Layout & Densidade:** navegação (sidebar, topbar, tabs, mobile-first), densidade (compacta vs. espaçosa).
    - **Restrições:** o que não pode aparecer, acessibilidade (WCAG AA), idioma.
-   Salve em `.specman/specs/<id>/ui/<Hxx>-brief.md` e **pause aguardando o humano aprovar `gate approve design_brief`**.
+   Salve em `.specman/features/<id>/ui/<Hxx>-brief.md` e **pause aguardando o humano aprovar `gate approve design_brief`**.
 2. **E1 — Fluxo e Estados:** mapeie entrada, passo a passo, cancelamento, erro, volta e os **4 estados obrigatórios** (`loading`, `empty`, `error`, `success`), além de teclado, foco visível e contraste WCAG AA.
 3. **E2 — Design System:** consulte `.specman/design-system/components-catalog.md`; priorize componentes existentes do projeto. Atualize `design-system.md` e `tokens.json` via `.specman/templates/ui-design-system-template.md`.
-4. **E3 — Protótipo e Spec:** escreva `.specman/specs/<id>/ui/<Hxx>-spec.md` e gere protótipo clicável em `.specman/specs/<id>/ui/<Hxx>-preview.html` usando `.specman/templates/prototype-preview-template.html`. Pause aguardando `npx @wester.toliveira/spec-man gate approve design`.
+4. **E3 — Protótipo e Spec:** escreva `.specman/features/<id>/ui/<Hxx>-spec.md` (declarando direção estética e tokens) e gere protótipo clicável de alto nível em `.specman/features/<id>/ui/<Hxx>-preview.html` usando `.specman/templates/prototype-preview-template.html` (temas Light/Dark, 3 viewports `1440`/`768`/`390`, *skeletons* reais, ícones SVG e inspetor de tokens/componentes). Execute a **auto-crítica visual** de `references/interactive-prototype-craft.md` e pause aguardando `npx @wester.toliveira/spec-man gate approve design`.
 
 ## Checklists do Escopo
 
@@ -66,10 +66,10 @@ Leia `references/design-system-prototype.md`, `references/high-craft-ui.md` e `r
 
 | Artefato | Caminho | Template | Pronto quando | Vai para |
 |---|---|---|---|---|
-| Brief UX/UI | `.specman/specs/<id>/ui/<Hxx>-brief.md` | `.specman/templates/ui-brief-template.md` | Entrevista preenchida e gate `design_brief` aprovado | Própria etapa E1–E3 |
+| Brief UX/UI | `.specman/features/<id>/ui/<Hxx>-brief.md` | `.specman/templates/ui-brief-template.md` | Entrevista preenchida e gate `design_brief` aprovado | Própria etapa E1–E3 |
 | Design System | `.specman/design-system/design-system.md` + `tokens.json` | `.specman/templates/ui-design-system-template.md` | Tokens WCAG AA e catálogo atualizados | `specman-frontend-engineer` |
-| Spec UI/UX | `.specman/specs/<id>/ui/<Hxx>-spec.md` | — | Fluxos, 4 estados e a11y documentados | `specman-architect` / `specman-frontend-engineer` |
-| Protótipo | `.specman/specs/<id>/ui/<Hxx>-preview.html` | `.specman/templates/prototype-preview-template.html` | Interativo e pronto para `gate approve design` | Humano / `specman-architect` |
+| Spec UI/UX | `.specman/features/<id>/ui/<Hxx>-spec.md` | — | Fluxos, 4 estados, direção estética e a11y documentados | `specman-architect` / `specman-frontend-engineer` |
+| Protótipo | `.specman/features/<id>/ui/<Hxx>-preview.html` | `.specman/templates/prototype-preview-template.html` | Interativo (Light/Dark + 4 estados + 3 viewports) e pronto para `gate approve design` | Humano / `specman-architect` |
 
 ## Situações Especiais
 

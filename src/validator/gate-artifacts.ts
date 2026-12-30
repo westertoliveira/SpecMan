@@ -9,6 +9,10 @@ export interface GateArtifactInfo {
   artifact_sha256: string;
 }
 
+export interface GateArtifactOptions {
+  cycle?: number;
+}
+
 function combineFileHashes(entries: Array<[string, string | null]>): string | null {
   const lines = entries
     .filter((entry): entry is [string, string] => Boolean(entry[1]))
@@ -100,7 +104,8 @@ export function resolveArtifactForGate(
   projectRoot: string,
   outputFolder: string,
   demandId: string,
-  gateName: string
+  gateName: string,
+  options: GateArtifactOptions = {}
 ): GateArtifactInfo | null {
   if (gateName === 'intent') {
     return (
@@ -126,6 +131,58 @@ export function resolveArtifactForGate(
   }
   if (gateName === 'plan') return hashPlanArtifacts(projectRoot, outputFolder, demandId);
   if (gateName === 'design') return hashDesignArtifacts(projectRoot, outputFolder, demandId);
+  if (gateName === 'spec') {
+    const demandDir = resolveDemandDir(projectRoot, outputFolder, demandId);
+    const relDir = resolveDemandRelativePath(projectRoot, outputFolder, demandId);
+    const requirements = join(demandDir, 'requirements.md');
+    const design = join(demandDir, 'design.md');
+    if (!existsSync(requirements) || !existsSync(design)) return null;
+    const files: string[] = [requirements, design];
+    for (const dir of [join(demandDir, 'ui'), join(demandDir, 'security')]) {
+      if (existsSync(dir)) collectFiles(dir, files);
+    }
+    const combined = combineFileHashes(relativeFileHashes(projectRoot, files));
+    return combined
+      ? { artifact_path: `${relDir}/{requirements,design}.md`, artifact_sha256: combined }
+      : null;
+  }
+  if (gateName === 'discovery_brief') {
+    const demandDir = resolveDemandDir(projectRoot, outputFolder, demandId);
+    const relDir = resolveDemandRelativePath(projectRoot, outputFolder, demandId);
+    const brief = join(demandDir, 'discovery', 'brief.md');
+    const plan = join(demandDir, 'discovery', 'validation-plan.md');
+    if (!existsSync(brief) || !existsSync(plan)) return null;
+    const combined = combineFileHashes(relativeFileHashes(projectRoot, [brief, plan]));
+    return combined
+      ? { artifact_path: `${relDir}/discovery/{brief,validation-plan}.md`, artifact_sha256: combined }
+      : null;
+  }
+  if (gateName === 'discovery_review') {
+    const demandDir = resolveDemandDir(projectRoot, outputFolder, demandId);
+    const relDir = resolveDemandRelativePath(projectRoot, outputFolder, demandId);
+    const cyclesRoot = join(demandDir, 'discovery', 'cycles');
+    if (!existsSync(cyclesRoot)) return null;
+    const cycles = readdirSync(cyclesRoot, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && /^\d+$/.test(entry.name))
+      .map((entry) => ({ name: entry.name, number: Number(entry.name) }))
+      .sort((a, b) => a.number - b.number);
+    const selected = options.cycle != null
+      ? cycles.find((cycle) => cycle.number === options.cycle)
+      : cycles[cycles.length - 1];
+    if (!selected) return null;
+    const files: string[] = [];
+    collectFiles(join(cyclesRoot, selected.name), files);
+    const combined = combineFileHashes(relativeFileHashes(projectRoot, files));
+    return combined
+      ? {
+          artifact_path: `${relDir}/discovery/cycles/${selected.name}`,
+          artifact_sha256: combined,
+        }
+      : null;
+  }
+  if (gateName === 'product_plan') {
+    return hashSingleArtifact(projectRoot, outputFolder, demandId, 'discovery/product-plan.md');
+  }
   if (gateName === 'deploy') {
     const demandDir = resolveDemandDir(projectRoot, outputFolder, demandId);
     const relDir = resolveDemandRelativePath(projectRoot, outputFolder, demandId);
@@ -148,8 +205,9 @@ export function currentArtifactShaForGate(
   projectRoot: string,
   outputFolder: string,
   demandId: string,
-  gateName: string
+  gateName: string,
+  options: GateArtifactOptions = {}
 ): string | null {
-  const info = resolveArtifactForGate(projectRoot, outputFolder, demandId, gateName);
+  const info = resolveArtifactForGate(projectRoot, outputFolder, demandId, gateName, options);
   return info?.artifact_sha256 ?? null;
 }

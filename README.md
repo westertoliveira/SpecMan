@@ -18,11 +18,11 @@
 
 # SPEC-MAN · SPEC-LEARN
 
-**12 Agentes Nomeados · 3 Loops Aninhados · `autonomy-level 0–6` · 7 Fases do SDLC · 3 Mecanismos Transversais**
+**12 Agentes Nomeados · 3 Loops Aninhados · `autonomy-level 0–3` · 7 Fases do SDLC · 3 Mecanismos Transversais**
 
-*Squad multiagente AI-Native guiado por especificações em **12 agentes nomeados** (11 Core + 1 Learning Mentor), com **delegação nativa de subagentes** (`.claude/agents/`, `.agents/agents/`, `.specman/_config/subagents.json` + `HANDOFF_PACKET`), **9 comandos por intenção** (`/task`, `/feature`, `/refactor`, `/bugfix`, `/optimize`, `/migrate`, `/design`, `/beautify`, `/debug`), **escala `autonomy-level 0–6`**, **entrevista humana UX/UI** (`ui/<Hxx>-brief.md` + gate `design_brief`) e **3 Loops Aninhados** (`Lifecycle → Unit → Session` com `Explore` read-only prévio).*
+*Squad multiagente AI-Native guiado por especificações em **12 agentes nomeados** (11 Core + 1 Learning Mentor), com **delegação nominal pelo PM** (`.claude/agents/`, `.agents/agents/`, `.specman/_config/subagents.json` + `HANDOFF_PACKET`), **10 comandos por intenção** (`/new`, `/task`, `/feature`, `/refactor`, `/bugfix`, `/optimize`, `/migrate`, `/design`, `/beautify`, `/debug`), **escala `autonomy-level 0–3`**, **entrevista humana UX/UI** (`ui/<Hxx>-brief.md` + gate `design_brief`) e **3 Loops Aninhados** (`Lifecycle` → `Unit` como agrupamento → `Task Loop` com `Explore → Plan → Build → Verify → Commit → Test → Review → Done`).*
 
-[![Version](https://img.shields.io/badge/version-6.1.0-00b4d8?style=flat-square)](package.json)
+[![Version](https://img.shields.io/badge/version-8.0.0-00b4d8?style=flat-square)](package.json)
 [![Node](https://img.shields.io/badge/node-%3E%3D22.0.0-22c55e?style=flat-square)](package.json)
 [![Agents](https://img.shields.io/badge/squad-12%20agentes%20(11%20core%20%2B%201%20mentor)-a855f7?style=flat-square)](#o-squad-12-agentes)
 [![Harnesses](https://img.shields.io/badge/harnesses-14%20suportados-f59e0b?style=flat-square)](#harnesses-suportados)
@@ -34,12 +34,12 @@
 - **Refinamento de especificação + workspace visual:** `specman refine` sugere aspectos por gatilho real (15 aspectos genéricos, 9 arquétipos), separa fato/proposta/decisão/pendência/rejeitado/pós-gate, exige aprovação humana em TTY com SHA-256 e bloqueia o gate `plan` enquanto houver bloqueante pendente. `specman spec workspace` gera a projeção visual offline. Veja [docs/REFINE.md](docs/REFINE.md).
 - **GitHub Projects idempotente (7 colunas):** `specman github bootstrap|pull|sync-task` reusa Project/campo de status/issues/cards existentes, define o status do card e não duplica ao rodar de novo.
 
-- **Delegação real de subagentes nomeados:** o instalador gera definições nativas de subagente em `.claude/agents/<id>.md`, `.agents/agents/<id>.md` e `.specman/_config/subagents.json`. Nenhum agente genérico é usado; cada papel entrega um `HANDOFF_PACKET` para o próximo ID oficial.
-- **9 Comandos por Intenção (`/intent`):** `specman /task`, `/feature`, `/refactor`, `/bugfix`, `/debug`, `/optimize`, `/migrate`, `/design`, `/beautify`.
+- **Delegação real de subagentes nomeados:** o instalador gera definições nativas de subagente em `.claude/agents/<id>.md`, `.agents/agents/<id>.md` e `.specman/_config/subagents.json`. Nenhum agente genérico é usado; cada papel devolve artefatos + `HANDOFF_PACKET` ao PM, que invoca o próximo ID oficial.
+- **10 Comandos por Intenção (`/intent`):** `specman /new`, `/task`, `/feature`, `/refactor`, `/bugfix`, `/debug`, `/optimize`, `/migrate`, `/design`, `/beautify`.
 - **12 Agentes Padronizados:** inclui **`specman-product-manager`** e **`specman-business-analyst`**, renomeia `qa` → **`specman-qa-engineer`**, e padroniza os demais IDs (`specman-architect`, `specman-product-designer`, `specman-backend-engineer`, `specman-frontend-engineer`, `specman-security-reviewer`, `specman-release-ops`) com **aliases retrocompatíveis**.
 - **Entrevista UX/UI com Gate Humano:** `specman-product-designer` sempre coleta referências, sites exemplo, prints, paleta, tipografia e densidade em `ui/<Hxx>-brief.md` e aguarda **`design_brief`** antes de gerar tokens/protótipo (`design`).
-- **Escala `autonomy-level` (`0` a `6`):** `0 autocomplete` → `1 guided-example` → `2 pair-programming` → `3 reviewed-task` → **`4 spec-driven` *(padrão)*** → `5 supervised-autopilot` → `6 dark-factory`. Aliases legados (`lite`, `control`, `autopilot`, `learn`) continuam aceitos.
-- **3 Loops Aninhados + Guardrails:** `Lifecycle` (7 fases) → `Unit` (`Compound` triage: `check → rule → note`) → `Session` (`Explore` read-only → `Plan` → `Implement` → `Verify` → `Commit`). Inclui **`locked_tests`**, **`spec drift check`**, hook **`pre-commit`**, **`verify.md`** (Fresh Verifier), **`compound-note.md`**, **`EVAL 5/6`** e métricas *leading* (**`Flow Signals`**) em `specman status`.
+- **Escala `autonomy-level` (`0` a `3`):** `0 learn` → `1 supervised` → `2 checkpoint` *(padrão)* → `3 autopilot`. É uma única fonte (`[autonomy].level`); `mode`, `gate_mode` e `execution_level` são projeções sincronizadas. Aliases legados (`lite`, `control`, `autopilot`, `learn`) continuam aceitos.
+- **3 Loops Aninhados + Guardrails:** `Lifecycle` (7 fases) → `Unit` (agrupamento/checkpoint de tasks e backlog) → `Task Loop` (`Explore` read-only → `Plan` → `Build` → `Verify` → `Commit` → `Test` → `Review` → `Done`). Inclui **`locked_tests`**, **`spec drift check`**, hook **`pre-commit`**, **`verify.md`** (Fresh Verifier), **`compound-note.md`**, **`EVAL 5/6`** e métricas *leading* (**`Flow Signals`**) em `specman status`.
 
 [Instalação](#instalação-rápida) · [7 Fases & 3 Mecanismos](#as-7-fases-do-sdlc--3-mecanismos-transversais) · [O Squad (12 Agentes)](#o-squad-12-agentes) · [Super-Board](#integração-nativa-com-erictechprosuper-board-kanban-de-issues) · [Modo Learn (`--learn`)](#modo-learn--adaptação-de-projetos---learn----from) · [Enforcement no PR](#enforcement-determinístico-no-pr-github-action) · [Comandos CLI](#comandos-da-cli) · [Comandos no Chat](#comandos-no-chat) · [Guia Detalhado](docs/WORKFLOW.md)
 
@@ -51,9 +51,9 @@
 
 Pedir código direto no chat funciona para scripts pequenos, mas em projetos reais vira retrabalho, diffs gigantes e perda de contexto. O **Spec-Man** organiza tudo em **2 modos claros** (alternáveis com `specman mode control|learn`) e **3 mecanismos transversais de governança**:
 
-- **Modo 1 — `SpecMan` (`lite` | `control` · `specman` · `/specman`):** **fluxo de desenvolvimento guiado por especificações para código já existente.** Cobre correções pontuais e ajustes locais (`lite`), features médias e grandes nas 7 Fases (`control`), bugfix, refactor, reverse-engineering (`investigate`) e upgrade de stack (`upgrade`). Todos os artefatos são revisados contra a Base de Conhecimento, com `validate --diff` bloqueando alterações fora de `files_scope`, segredos, migrations sem gate, alterações diretas na KB sem aprovação e testes apagados.
+- **Modo 1 — `SpecMan` (`lite` | `control` · `specman` · `/specman`):** **fluxo guiado por especificações para código existente e para amadurecer um produto novo com `specman new`.** Cobre correções pontuais e ajustes locais (`lite`), features médias e grandes nas 7 Fases (`control`), bugfix, refactor, reverse-engineering (`investigate`), upgrade de stack (`upgrade`) e Product Discovery enxuta (pesquisa de concorrentes, tradeoffs, protótipos e ciclos com revisão humana antes da spec).
 - **Modo 2 — `SpecLearn` (`learn` / `--learn` · `speclearn` · `/speclearn`):** **fluxo de aprendizado guiado com IA** (combinável com `lite` e `control`). Passe um **projeto, caso de uso, tema, tecnologia ou aplicação** (ex.: `speclearn "microsserviços com Spring Boot" --stack java-spring` ou `specman start --from ./projeto-ref --learn`) e o **Mentor (Professor)** ensina de forma didática, detalhada, simples e ilustrativa em um **Roadmap Progressivo por Fases**, escrevendo **somente no chat e em `.specman/learn/**`** (nunca no código do aluno).
-- **Regra de bolso:** **código existente, feature e correção, SpecMan. Produto novo e negócio, SpecFactory** (repositório separado — veja [decisão de separação](docs/DECISION-SPECFACTORY-SEPARATION.md)).
+- **Regra de bolso:** **código existente, feature e correção, SpecMan. Produto novo: `specman new` para maturar a ideia e gerar a spec; a SpecFactory continua responsável por empreendimento, negócio e evidência comercial** (veja [decisão de separação](docs/DECISION-SPECFACTORY-SEPARATION.md) e a atualização de Discovery).
 - **Tudo unificado em `.specman/`:** specs, steering, Base de Conhecimento (`.specman/knowledge/`), operações (`.specman/ops/`), aprendizado (`.specman/learn/`), avatares PNG (`24×24` inline e `512×512` HD) e estado ficam em um único diretório.
 - **Retomada automática e zero lock-in:** sempre que `/specman` inicia, detecta demandas em andamento no `state.json` e no disco para continuar automaticamente. Funciona 100% local/offline e sem telemetria em 14 harnesses.
 
@@ -61,12 +61,12 @@ Pedir código direto no chat funciona para scripts pequenos, mas em projetos rea
 
 ## Quem coordena, modos e fluxo prático
 
-**Quem coordena é o Orchestrator** (`specman`). Ele não escreve o código: ele tria a demanda, decide a trilha, delega para o agente dono de cada aspecto, recebe `HANDOFF_PACKET`s, atualiza checkpoints e para nos gates humanos. O **Planner** fatia em tasks; **Backend/Frontend** implementam dentro do `files_scope`; **QA** prova com testes reais; **Security Reviewer** revisa contra a KB; **Release Ops** cuida de release/rollback; **PM/BA/Architect/Designer** refinam escopo, regras, arquitetura e UX; o **Mentor** ensina no `learn` sem escrever o código do aluno. **Você** aprova gates e decisões consequentes.
+**Quem coordena é o Product Manager** (`specman-product-manager`), único que fala com o usuário e o único que invoca subagentes. O **Orchestrator** (`specman`) mantém processo, estado, checkpoints e gates, mas não delega. O **Planner** fatia em tasks; **Backend/Frontend** implementam dentro do `files_scope`; **QA** prova com testes reais; **Security Reviewer** revisa contra a KB; **Release Ops** cuida de release/rollback; **PM/BA/Architect/Designer** amadurecem escopo, regras, arquitetura e UX; o **Mentor** ensina no `learn` sem escrever o código do aluno. **Você** aprova gates e decisões consequentes.
 
 Como a coordenação acontece na prática:
 
-1. **Skills + registry:** cada agente tem skill própria, papel, fases, próximo agente e limites de escrita (`.claude/agents/`, `.agents/agents/`, `.specman/_config/subagents.json`). O harness de IA executa os agentes; o SpecMan define o método e a governança — ele **não é um runtime que roda agentes sozinho**.
-2. **Artefatos em `.specman/`:** `intent.md`/`brief.md`, refinamentos, `requirements/design/tasks`, `backlog.json`, `flow-state.json`, `gates-log.jsonl` e KB são a memória compartilhada e a fonte da verdade. O workspace visual é só projeção regenerável.
+1. **Skills + registry:** cada agente tem skill própria, papel, fases, próximo agente e limites de escrita (`.claude/agents/`, `.agents/agents/`, `.specman/_config/subagents.json`). O PM recebe o contexto do usuário e monta um pacote mínimo para cada papel; os demais devolvem `HANDOFF_PACKET`. O harness de IA executa os agentes; o SpecMan define o método e a governança — ele **não é um runtime que roda agentes sozinho**.
+2. **Artefatos em `.specman/`:** `intent.md`/`brief.md`, refinamentos, `requirements/design/tasks`, `backlog.json`, `run.json`, `gates-log.jsonl` e KB são a memória compartilhada e a fonte da verdade. O workspace visual é só projeção regenerável.
 3. **CLI determinística:** `validate`/`validate --diff` impõem schemas, `files_scope`, segredos, migrations sem gate, testes apagados, refinamento bloqueante e coerência do fluxo. Gates humanos exigem TTY e ficam registrados com hash do artefato aprovado.
 
 ### Modos e trilhas
@@ -76,16 +76,27 @@ Como a coordenação acontece na prática:
 | Modo | `control` · `learn` | Desenvolver com controle, ou aprender codando (combinável: `control+learn`, `lite+learn`) |
 | Trilha (dentro de `control`) | `lite` · `control` | `lite` = 1 task pontual sem burocracia; `control` = 2+ fatias ou risco, com Planner e fases |
 | Ritmo de gates | `task` · `autopilot` | Pausar a cada task, ou executar continuamente até o próximo gate humano obrigatório |
-| Autonomia | `autonomy-level 0–6` | Quanto o agente decide sozinho dentro do modo/trilha; não remove gates humanos obrigatórios |
+| Autonomia | `autonomy-level 0–3` | `0 learn`, `1 supervised`, `2 checkpoint`, `3 autopilot`; não remove gates humanos obrigatórios |
+
+### Projeto novo (Product Discovery → Spec)
+
+`specman new "<ideia>"` cria uma demanda com workflow `new` e a pré-fase **Product Discovery**, conduzida pelo PM, pelo Business Analyst e pelo Product Designer:
+
+1. **Enquadramento e plano de validação:** briefing, hipóteses, restrições, riscos e primeiro ciclo; gate `discovery_brief`.
+2. **Ciclos de descoberta:** pesquisa de concorrentes/alternativas, matriz de tradeoffs, protótipo ou experimento e evidências; cada ciclo termina no gate humano `discovery_review` com decisão `continue`, `pivot` ou `stop`.
+3. **Plano de produto:** escopo do MVP, não-objetivos, métricas e evidências dos ciclos; gate `product_plan`. Só então os papéis técnicos entram em cena.
+4. **Spec:** requisitos, design técnico, contratos e UI; gate `spec`; depois Planner, `plan` e as fases 4–7.
+
+O estado canônico da execução fica em `.specman/features/<id>/run.json` (fase, ciclo, tasks e histórico); decisões humanas ficam em `gates-log.jsonl`. Os artefatos de descoberta ficam em `.specman/features/<id>/discovery/`.
 
 ### Fluxo por task (com evidência)
 
 ```text
-explore → plan → build → verify → test → review → done
+explore → plan → build → verify → commit → test → review → done
 ```
 
-- **Explore** somente leitura → **Plan** (`files_scope` + critério de pronto) → **Build** → **Verify** (diff/escopo) → **Test** (comando real) → **Review** (independente, contra a KB) → **Done**.
-- `specman flow advance <taskId> <etapa> --evidence "<comando/resultado>"` registra etapa, ator e evidência sem pular etapa; retrabalho volta com evidência. `validate` cobra coerência com o backlog.
+- **Explore** somente leitura → **Plan** (`files_scope` + critério de pronto) → **Build** → **Verify** (diff/escopo) → **Commit** → **Test** (QA, comando real) → **Review** (Security, independente e contra a KB) → **Done** (PM).
+- `specman flow advance <taskId> <etapa> --actor <papel> --evidence "<comando/resultado>"` registra etapa, papel autorizado e evidência sem pular etapa; retrabalho volta com evidência. `validate` cobra coerência com o backlog.
 - Em `lite`, o checklist do `brief.md` basta — o fluxo registrado é opcional, para não burocratizar correção pontual.
 - Limite honesto: a CLI impõe artefatos, escopo, gates e evidência registrada; quem executa cada etapa é o agente no seu harness seguindo as skills.
 
@@ -170,7 +181,7 @@ flowchart TB
 2. **Mecanismo 2 — Revisão Independente contra a Base de Conhecimento:**
    - Todo artefato relevante (`requirements.md`, `design.md`, `ui-spec.md`, `tasks.md`, código/diff, `release-report.md`) passa por revisão do **Reviewer & Security** contra os pilares da KB.
    - Se reprovado, retorna ao autor com descobertas estruturadas (arquivo, pilar violado, evidência e correção esperada).
-   - O contador de ciclos é persistido em `.specman/specs/<id>/review-cycles.json` com limite padrão `max_review_cycles = 2` (em demandas `lite`, a revisão é otimizada para **1 rodada consolidada** no PR/diff).
+   - O contador de ciclos é persistido em `.specman/features/<id>/review-cycles.json` com limite padrão `max_review_cycles = 2` (em demandas `lite`, a revisão é otimizada para **1 rodada consolidada** no PR/diff).
 
 3. **Mecanismo 3 — Escalonamento & Aprovação Humana:**
    - **Limite de tentativas atingido:** ao bater `max_review_cycles`, o item é marcado como `ESCALATED_TO_HUMAN` e pausa até decisão humana.
@@ -192,9 +203,9 @@ Todos os agentes possuem cabeçalho padronizado (**Fase**, **Base de Conheciment
 | **Business Analyst** | `specman-business-analyst` | Fase 1 | Entrevista de negócio, `requirements.md` (`AC-xx.y` em `GIVEN/WHEN/THEN`) |
 | **Architect** | `specman-architect` | Fases 1 e 2 | Discovery, `design.md` (`Contracts`, *Threat Model*), ADRs e guardrails |
 | **Product Designer** | `specman-product-designer` | Fase 2 (UI) | Entrevista UX/UI (`ui/<Hxx>-brief.md` + gate `design_brief`), tokens e protótipo (`design`) |
-| **Delivery Planner** | `specman-planner` | Fase 3 | `tasks.md` (`[P]`, *Session Loop*), `backlog.json`, `files_scope` e `locked_tests` |
-| **Backend Engineer** | `specman-backend-engineer` | Fase 4 (Back) | APIs, domínio, migrations reversíveis, RCA e *Session Loop* |
-| **Frontend Engineer** | `specman-frontend-engineer` | Fase 4 (Front) | UI, estado, 4 estados, WCAG AA, `/beautify` e *Session Loop* |
+| **Delivery Planner** | `specman-planner` | Fase 3 | `tasks.md` (`[P]`, *Task Loop*), `backlog.json`, `files_scope` e `locked_tests` |
+| **Backend Engineer** | `specman-backend-engineer` | Fase 4 (Back) | APIs, domínio, migrations reversíveis, RCA e *Task Loop* |
+| **Frontend Engineer** | `specman-frontend-engineer` | Fase 4 (Front) | UI, estados, WCAG AA, `/beautify` e *Task Loop* |
 | **QA Engineer** | `specman-qa-engineer` | Fase 5 | Fresh Verifier, CI real, `locked_tests`, evals e `verify.md` |
 | **Security Reviewer** | `specman-security-reviewer` | Todas + Fase 5 | Revisão KB + OWASP/LGPD + `FLAGGED` em `review.md` |
 | **Release & Ops Engineer** | `specman-release-ops` | Fases 6 e 7 | `release.md`, smoke `/health`, incidentes, rollback (`git revert`) e `compound-note.md` |
@@ -271,16 +282,18 @@ No GitHub Actions, adicione a action oficial do repositório (`action.yml`) para
 | Comando | Descrição |
 | :--- | :--- |
 | `specman install [--full] [--with-superboard] [--yes] [--dry-run]` | Instala SpecMan (e opcionalmente Super-Board) em projeto novo ou existente |
-| `specman autonomy [<0..6>\|status\|list] [--json]` | Consulta ou altera `[autonomy] level` (`0 autocomplete` → `6 dark-factory`) |
+| `specman autonomy [<0..3>\|status\|list] [--json]` | Consulta ou altera `[autonomy] level` (`0 learn`, `1 supervised`, `2 checkpoint`, `3 autopilot`) |
+| `specman new "<ideia>" [--json]` | Inicia projeto novo: Product Discovery em ciclos → plano de produto → spec → 7 fases |
 | `specman update [--yes]` | Atualiza skills e templates preservando customizações |
 | `specman mode [control\|learn]` | Consulta ou alterna entre Modo Control e Modo Learn |
 | `specman start <demanda> [--mode control\|learn] [--track lite\|control] [--learn] [--from <origem>]` | Tria a demanda, cria `intent.md`/`brief.md` e sugere refinamentos |
 | `specman refine suggest\|list\|show\|create\|approve\|request-changes\|reject\|defer\|waive` | Refinamentos de especificação por aspecto (alias legado: `addendum`) |
 | `specman spec workspace` | Workspace visual HTML offline dos refinamentos |
-| `specman flow status\|advance\|next` | Estado/evidência por task (explore→plan→build→verify→test→review→done) |
+| `specman flow status\|advance\|next` | Estado/evidência por task (explore→plan→build→verify→commit→test→review→done); advance exige `--actor <papel>` |
+| `specman review status\|record` | Ciclos de revisão contra a KB e escalonamento no limite `max_review_cycles` |
 | `specman learn [status\|level\|generate\|hint\|checkpoint\|complete\|error\|solution]` | Gerencia sessões, níveis (`beginner`/`guided`/`practice`), dicas e checkpoints do modo Learn |
 | `specman kb status\|init\|propose\|approve\|reject` | Gerencia os 7 pilares e propostas da Base de Conhecimento (aprovação exige TTY humano) |
-| `specman gate list\|approve\|reject\|revoke` | Gerencia aprovações humanas (`requirements`, `design`, `plan`, `policy`, `db_migration`, `risk_approval`, `kb_update`, `pr_merge`, `deploy`, `rollback`) |
+| `specman gate [task\|autopilot]` / `gate approve\|reject\|waive <gate>` | Ritmo de gates e decisões humanas; aprovar/waivar exige confirmação interativa |
 | `specman validate [--phase <fase>] [--diff]` | Valida artefatos, escopo de diff, segredos, migrations e proteção da KB |
 | `specman hooks install [--pre-commit]` | Instala hook determinístico `pre-push` ou `pre-commit` |
 | `specman superboard setup\|push\|pull\|status` | Integração Kanban de tasks/issues com `EricTechPro/super-board` |
@@ -299,6 +312,7 @@ Referência completa de flags em [docs/CLI_REFERENCE.md](docs/CLI_REFERENCE.md).
 | Comando | Ação |
 | :--- | :--- |
 | `/specman` | Iniciar nova demanda ou retomar automaticamente de onde parou |
+| `/specman new <ideia>` | Projeto novo: Discovery com PM/BA/Designer, ciclos e protótipos antes da spec |
 | `/specman gate task` | Padrão: pausa após cada Task (resumo `✅`, diff recolhível e opção `DESFAZER`) |
 | `/specman gate autopilot` | Contínuo: executa ondas, CI, QA e Review até um gate humano obrigatório |
 | `/specman investigate <fluxo>` | Reverse-engineering em modo somente leitura |
@@ -307,7 +321,7 @@ Referência completa de flags em [docs/CLI_REFERENCE.md](docs/CLI_REFERENCE.md).
 | `/specman deploy` / `/specman incident` / `/specman rollback` | Fases 6 e 7: release controlado, triagem de incidente e rollback |
 | `/specman pr-status` | Verifica checks de CI remoto e comentários de review no PR |
 | `/specman sync` | Atualiza Alma e Steering (`product`, `tech`, `structure` e módulos) |
-| `/specman help` | Explica os 12 agentes, os 3 loops aninhados, `autonomy-level 0–6` e os 3 mecanismos |
+| `/specman help` | Explica os 12 agentes, os 3 loops, `autonomy-level 0–3` e os 3 mecanismos |
 | `/speclearn <tema>` | Ativa o Mentor (`specman-mentor`) em modo aprendizado guiado |
 
 ---
@@ -338,7 +352,7 @@ Funciona localmente e sem telemetria em **14 harnesses**:
 │   ├── testing-standards.md
 │   └── proposals/                    # Propostas aguardando aprovação humana (kb approve)
 ├── steering/                         # Contexto do repositório (product, tech, structure, modules/)
-├── specs/<id>/                       # intent.md, brief.md, addenda/ (refinamentos), flow-state.json, requirements, design, tasks,
+├── features/<id>/                    # intent.md, brief.md, addenda/, run.json, requirements, design, tasks, discovery/
 │   │                                 # ci-report, qa-report, pr-review, release-report, gates-log.json,
 │   └── review-cycles.json            # Mecanismo 2/3: contador de ciclos de revisão e escalonamento
 ├── ops/                              # Fase 7: healthchecks, incidentes, rollbacks e feedback loop

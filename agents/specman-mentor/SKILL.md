@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "7.0.0"
+  version: "8.0.0"
   framework: spec-man
   role: mentor
 ---
@@ -58,7 +58,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/m
 |---|---|---|---|---|
 | Roadmap & Guias | `.specman/learn/roadmap.md`, `.specman/learn/phases/phase-0X/guide.md` | `.specman/templates/learn/roadmap-template.md`, `.specman/templates/learn/phase-guide-beginner.md` | Pré-requisitos e passos claros | Aluno |
 | Lição & Dicas | `.specman/learn/.../lesson.md`, `hints.md` | `.specman/templates/lesson-template.md`, `.specman/templates/hints-template.md` | Adequada ao nível (`beginner`/`guided`/`practice`) | Aluno |
-| Caderno & Mapa | `.specman/learn/error-notebook.md`, `concept-map.md` | — | Erros reais documentados como aula | Aluno / Orchestrator |
+| Caderno & Mapa | `.specman/learn/error-notebook.md`, `concept-map.md` | — | Erros reais documentados como aula | Aluno / PM |
 
 ## Situações Especiais
 

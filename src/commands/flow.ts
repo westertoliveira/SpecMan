@@ -1,57 +1,54 @@
-import { existsSync } from 'fs';
-import { join, resolve } from 'path';
+import { resolve } from 'node:path';
 import chalk from 'chalk';
 import { checkExistingInstallation } from '../installer/validator.js';
-import { readJsonSafe, writeJsonAtomic } from '../utils/json-safe.js';
-import { resolveDemandDir } from '../utils/demand-paths.js';
+import { TASK_STAGES, nextTaskStage } from '../workflow/definitions.js';
+import { advanceTask, validateRunTasks } from '../workflow/engine.js';
+import { ensureRunState, readRunOrLegacy } from '../workflow/run.js';
+import type {
+  FlowHistoryEntry,
+  FlowTaskState,
+  PhaseId,
+  TaskStage,
+  WorkflowId,
+  WorkflowRun,
+} from '../workflow/types.js';
 
 /**
- * Estado/evidência do fluxo por task.
- *
- * Quem coordena é o Orchestrator (skill + registry + HANDOFF_PACKET); esta CLI
- * não é um runtime de agentes. Ela só registra, de forma determinística, em que
- * etapa cada task está e qual evidência sustentou cada avanço:
- * explore → plan → build → verify → review → test → done.
- * Sem pular etapa; voltar (retrabalho) é permitido com evidência/motivo.
- * Em lite o uso é opcional (1 task no brief.md); o validate só cobra coerência
- * quando flow-state.json existe ou quando uma task do backlog está "done".
+ * Fluxo canônico por task. O estado é persistido no run.json da demanda.
+ * A ordem é: explore → plan → build → verify → commit → test → review → done.
+ * Review e test pertencem a papéis diferentes do implementador; o motor
+ * valida o papel declarado em cada transição.
  */
-export const FLOW_STAGES = ['explore', 'plan', 'build', 'verify', 'review', 'test', 'done'] as const;
-export type FlowStage = (typeof FLOW_STAGES)[number];
+export const FLOW_STAGES = TASK_STAGES;
+export type FlowStage = TaskStage;
+export type { FlowHistoryEntry, FlowTaskState };
 
-export interface FlowHistoryEntry {
-  stage: FlowStage;
-  at: string;
-  actor: string;
-  evidence: string;
-}
-export interface FlowTaskState {
-  stage: FlowStage;
-  updated_at: string;
-  history: FlowHistoryEntry[];
-}
 export interface FlowState {
   demand_id: string;
+  workflow?: WorkflowId;
+  phase?: PhaseId;
+  status?: WorkflowRun['status'];
   tasks: Record<string, FlowTaskState>;
 }
 
-export function flowStatePath(projectRoot: string, outputFolder: string, demandId: string): string {
-  return join(resolveDemandDir(projectRoot, outputFolder, demandId), 'flow-state.json');
+export function nextFlowStage(stage: TaskStage): TaskStage | null {
+  return nextTaskStage(stage);
+}
+
+function toFlowState(run: WorkflowRun): FlowState {
+  return {
+    demand_id: run.demand_id,
+    workflow: run.workflow,
+    phase: run.phase,
+    status: run.status,
+    tasks: run.tasks,
+  };
 }
 
 export function readFlowState(projectRoot: string, outputFolder: string, demandId: string): FlowState {
-  const path = flowStatePath(projectRoot, outputFolder, demandId);
-  if (!existsSync(path)) return { demand_id: demandId, tasks: {} };
-  const raw = readJsonSafe<FlowState>(path);
-  if (!raw || typeof raw !== 'object' || typeof raw.tasks !== 'object' || raw.tasks === null) {
-    throw new Error(`flow-state.json inválido em ${path}. Corrija ou remova o arquivo.`);
-  }
-  return { demand_id: demandId, tasks: raw.tasks };
-}
-
-export function nextFlowStage(stage: FlowStage): FlowStage | null {
-  const idx = FLOW_STAGES.indexOf(stage);
-  return idx >= 0 && idx < FLOW_STAGES.length - 1 ? FLOW_STAGES[idx + 1] : null;
+  const run = readRunOrLegacy(projectRoot, outputFolder, demandId);
+  if (!run) return { demand_id: demandId, tasks: {} };
+  return toFlowState(run);
 }
 
 export function advanceFlowTask(
@@ -61,103 +58,36 @@ export function advanceFlowTask(
   taskId: string,
   targetStage: string,
   { evidence, actor = 'agent' }: { evidence: string; actor?: string }
-): { task_id: string; from: FlowStage | null; to: FlowStage; state: FlowState } {
-  if (!(FLOW_STAGES as readonly string[]).includes(targetStage)) {
-    throw new Error(`Etapa inválida "${targetStage}". Use: ${FLOW_STAGES.join(' | ')}.`);
-  }
-  const to = targetStage as FlowStage;
-  const cleanEvidence = String(evidence || '').trim();
-  if (!cleanEvidence) {
-    throw new Error('Evidência obrigatória: passe --evidence "<comando/artefato/resultado>" (ex.: "npm test: 64 pass").');
-  }
-  const state = readFlowState(projectRoot, outputFolder, demandId);
-  const current = state.tasks[taskId];
-  const from = current?.stage ?? null;
-  if (!current && to !== 'explore') {
-    throw new Error(`Task ${taskId} ainda não entrou no fluxo. Comece por "explore" (somente leitura).`);
-  }
-  if (current) {
-    const fromIdx = FLOW_STAGES.indexOf(current.stage);
-    const toIdx = FLOW_STAGES.indexOf(to);
-    if (toIdx > fromIdx + 1) {
-      throw new Error(
-        `Não pule etapas: ${taskId} está em "${current.stage}"; próxima etapa é "${nextFlowStage(current.stage)}", não "${to}".`
-      );
-    }
-    if (toIdx === fromIdx) {
-      throw new Error(`Task ${taskId} já está em "${to}". Avance para "${nextFlowStage(to) ?? '—'}" ou volte com evidência de retrabalho.`);
-    }
-  }
-  const now = new Date().toISOString();
-  const entry: FlowHistoryEntry = { stage: to, at: now, actor, evidence: cleanEvidence };
-  state.tasks[taskId] = {
-    stage: to,
-    updated_at: now,
-    history: [...(current?.history ?? []), entry],
+): { task_id: string; from: TaskStage | null; to: TaskStage; state: FlowState } {
+  const result = advanceTask(projectRoot, outputFolder, demandId, taskId, targetStage, {
+    evidence,
+    actor,
+    strictRole: true,
+  });
+  return {
+    task_id: result.task_id,
+    from: result.from,
+    to: result.to,
+    state: toFlowState(result.state),
   };
-  writeJsonAtomic(flowStatePath(projectRoot, outputFolder, demandId), state);
-  return { task_id: taskId, from, to, state };
 }
 
-/** Erros de coerência entre backlog e flow-state (usado pelo validate). */
+/** Erros de coerência entre o run da demanda e o backlog. */
 export function validateFlowState(
   projectRoot: string,
   outputFolder: string,
   demandId: string,
   backlogTasks: Array<{ id: string; status?: string }>
 ): { errors: string[]; warnings: string[]; present: boolean } {
-  const errors: string[] = [];
-  const warnings: string[] = [];
-  const path = flowStatePath(projectRoot, outputFolder, demandId);
-  const present = existsSync(path);
-  let state: FlowState | null = null;
-  if (present) {
-    try {
-      state = readFlowState(projectRoot, outputFolder, demandId);
-    } catch (err) {
-      errors.push(err instanceof Error ? err.message : String(err));
-      return { errors, warnings, present };
-    }
-    for (const [taskId, task] of Object.entries(state.tasks)) {
-      if (!(FLOW_STAGES as readonly string[]).includes(task.stage)) {
-        errors.push(`flow-state: task ${taskId} com etapa inválida "${String(task.stage)}".`);
-        continue;
-      }
-      let lastIdx = -1;
-      for (const h of task.history ?? []) {
-        const idx = FLOW_STAGES.indexOf(h.stage);
-        if (idx === -1 || !h.evidence?.trim()) {
-          errors.push(`flow-state: task ${taskId} tem histórico sem etapa válida/evidência.`);
-          break;
-        }
-        if (idx > lastIdx + 1 && lastIdx !== -1) {
-          errors.push(`flow-state: task ${taskId} pulou etapa no histórico (${FLOW_STAGES[lastIdx]} → ${h.stage}).`);
-          break;
-        }
-        lastIdx = idx;
-      }
-      if (task.stage === 'done') {
-        const stages = new Set((task.history ?? []).map((h) => h.stage));
-        if (!stages.has('test') || !stages.has('review')) {
-          errors.push(`flow-state: task ${taskId} está done sem evidência de test e review.`);
-        }
-      }
-    }
+  const run = readRunOrLegacy(projectRoot, outputFolder, demandId);
+  if (!run) {
+    const warnings = backlogTasks
+      .filter((task) => ['done', 'completed'].includes(String(task.status || '').toLowerCase()))
+      .map((task) => `Task ${task.id} está done no backlog sem fluxo registrado. Registre as etapas ou trate como legado.`);
+    return { errors: [], warnings, present: false };
   }
-  for (const task of backlogTasks) {
-    const status = String(task.status || '').toLowerCase();
-    if (status === 'done' || status === 'completed') {
-      const flow = state?.tasks[task.id];
-      if (!flow) {
-        warnings.push(
-          `Task ${task.id} está done no backlog sem flow-state (explore→…→review). Registre com "specman flow advance ${task.id} explore --evidence ..." ou trate como legado.`
-        );
-      } else if (flow.stage !== 'done') {
-        errors.push(`Task ${task.id} está done no backlog, mas no fluxo está em "${flow.stage}".`);
-      }
-    }
-  }
-  return { errors, warnings, present };
+  const result = validateRunTasks(run, backlogTasks);
+  return { errors: result.errors, warnings: result.warnings, present: true };
 }
 
 function getFlagValue(args: string[], name: string): string | null {
@@ -182,14 +112,22 @@ export default async function flow(args: string[] = []): Promise<void> {
     if (!demandId) throw new Error('Nenhuma demanda ativa. Passe --demand <id> ou inicie com "specman start".');
 
     if (sub === 'status') {
-      const flowState = readFlowState(cwd, outputFolder, demandId);
+      const run = ensureRunState(cwd, outputFolder, demandId);
       if (jsonMode) {
-        console.log(JSON.stringify({ ok: true, demand_id: demandId, stages: FLOW_STAGES, tasks: flowState.tasks }, null, 2));
+        console.log(JSON.stringify({
+          ok: true,
+          demand_id: demandId,
+          workflow: run.workflow,
+          phase: run.phase,
+          stages: FLOW_STAGES,
+          tasks: run.tasks,
+        }, null, 2));
         return;
       }
       console.log(chalk.cyan.bold(`\n  Fluxo por task — ${demandId}`));
+      console.log(chalk.gray(`  Workflow: ${run.workflow} · Fase: ${run.phase}`));
       console.log(chalk.gray(`  Etapas: ${FLOW_STAGES.join(' → ')}`));
-      const entries = Object.entries(flowState.tasks);
+      const entries = Object.entries(run.tasks);
       if (entries.length === 0) console.log(chalk.gray('  Nenhuma task registrada ainda (em lite, o brief.md basta).\n'));
       for (const [taskId, task] of entries) {
         const last = task.history[task.history.length - 1];
@@ -202,8 +140,8 @@ export default async function flow(args: string[] = []): Promise<void> {
     if (sub === 'next') {
       const taskId = positional[1];
       if (!taskId) throw new Error('Uso: specman flow next <taskId>');
-      const flowState = readFlowState(cwd, outputFolder, demandId);
-      const current = flowState.tasks[taskId]?.stage ?? null;
+      const run = ensureRunState(cwd, outputFolder, demandId);
+      const current = run.tasks[taskId]?.stage ?? null;
       const next = current ? nextFlowStage(current) : 'explore';
       if (jsonMode) console.log(JSON.stringify({ ok: true, task_id: taskId, current, next }, null, 2));
       else console.log(`\n  ${taskId}: ${current ?? '(fora do fluxo)'} → próxima etapa: ${next ?? 'concluída'}\n`);
@@ -213,16 +151,29 @@ export default async function flow(args: string[] = []): Promise<void> {
     if (sub === 'advance') {
       const taskId = positional[1];
       const stage = positional[2];
-      if (!taskId || !stage) throw new Error('Uso: specman flow advance <taskId> <explore|plan|build|verify|review|test|done> --evidence "<evidência>"');
+      const actor = getFlagValue(args, '--actor');
+      if (!taskId || !stage) {
+        throw new Error(`Uso: specman flow advance <taskId> <${FLOW_STAGES.join('|')}> --actor <papel> --evidence "<evidência>"`);
+      }
+      if (!actor) {
+        throw new Error('Informe --actor com o ID do papel autorizado da etapa (ex.: specman-backend-engineer, specman-qa-engineer, specman-security-reviewer ou specman-product-manager).');
+      }
       const result = advanceFlowTask(cwd, outputFolder, demandId, taskId, stage, {
         evidence: getFlagValue(args, '--evidence') || '',
-        actor: getFlagValue(args, '--actor') || 'agent',
+        actor,
       });
       if (jsonMode) {
-        console.log(JSON.stringify({ ok: true, demand_id: demandId, task_id: result.task_id, from: result.from, to: result.to }, null, 2));
+        console.log(JSON.stringify({
+          ok: true,
+          demand_id: demandId,
+          task_id: result.task_id,
+          from: result.from,
+          to: result.to,
+          phase: result.state.phase,
+        }, null, 2));
         return;
       }
-      console.log(chalk.green(`\n  ✓ ${result.task_id}: ${result.from ?? '(início)'} → ${result.to}\n`));
+      console.log(chalk.green(`\n  ✓ ${result.task_id}: ${result.from ?? '(início)'} → ${result.to} · fase ${result.state.phase ?? '?'}\n`));
       return;
     }
 

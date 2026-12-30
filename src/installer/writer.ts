@@ -281,6 +281,9 @@ export class Writer {
     const tools = (meta.allowedTools || ['Read', 'Glob', 'Grep']).join(', ');
     const nextList = (meta.nextAgents || []).map((id) => `\`${id}\``).join(', ') || '—';
     const pillars = (meta.knowledgePillars || []).map((p) => `\`.specman/knowledge/${p}.md\``).join(', ') || '—';
+    const delegationRule = meta.id === 'specman-product-manager'
+      ? `4. **Único despachante:** você é o único papel que pode invocar subagentes nomeados. Use a tool nativa do harness para chamar o próximo papel oficial, escolhendo entre: ${nextList}. Nunca use agente genérico.`
+      : `4. **Sem delegação direta:** não invoque outros subagentes. Devolva artefatos + \`HANDOFF_PACKET\` ao \`specman-product-manager\`, indicando o próximo papel sugerido: ${nextList}. O PM é o único que delega.`;
     const content = [
       '---',
       `name: ${meta.id}`,
@@ -288,12 +291,12 @@ export class Writer {
       `tools: ${tools}`,
       '---',
       '',
-      `Você é **${meta.name}** (\`${meta.id}\`) no fluxo **Spec-Man v6**.`,
+      `Você é **${meta.name}** (\`${meta.id}\`) no fluxo **Spec-Man**.`,
       '',
       `1. Leia e siga integralmente \`${normalized}/${meta.id}/SKILL.md\`.`,
       `2. Carregue somente os pilares da KB do seu papel: ${pillars}.`,
       `3. Limite de escrita: ${(meta.writeScope || []).join('; ')}.`,
-      `4. **Nunca** invoque um agente genérico. Ao concluir ou trocar de papel, invoque diretamente o próximo subagente nominal via tool nativa do harness (\`Task\`, \`invoke_subagent\` ou \`@specman-<role>\`) escolhendo entre: ${nextList}. Use \`HANDOFF_PACKET\` inline somente se o harness não suportar subagentes nativos.`,
+      delegationRule,
       '',
     ].join('\n');
 

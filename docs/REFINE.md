@@ -10,7 +10,7 @@ Os **Refinamentos de Especificação (`specman refine`)** permitem polir aspecto
 
 1. **Detecção por gatilho:** o Orchestrator (ou `specman refine suggest`) analisa o texto da demanda e identifica aspectos relevantes.
 2. **Aprovação de abertura:** você escolhe quais refinamentos abrir (ou dispensa com justificativa).
-3. **Rascunho detalhado:** o agente responsável gera `.specman/specs/<id>/addenda/001-<slug>.md` a partir de `templates/artifacts/addendum-template.md`.
+3. **Rascunho detalhado:** o agente responsável gera `.specman/features/<id>/addenda/001-<slug>.md` a partir de `templates/artifacts/addendum-template.md`.
 4. **Separação explícita:** todo refinamento separa:
    - fatos confirmados;
    - proposta detalhada do agente;
@@ -29,7 +29,7 @@ Os **Refinamentos de Especificação (`specman refine`)** permitem polir aspecto
 ## Estrutura de artefatos
 
 ```text
-.specman/specs/<demand-id>/
+.specman/features/<demand-id>/
   intent.md
   requirements.md
   design.md

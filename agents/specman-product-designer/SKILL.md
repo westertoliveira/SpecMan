@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "7.0.0"
+  version: "8.0.0"
   framework: spec-man
   role: product-designer
 ---
@@ -73,7 +73,7 @@ Leia `references/art-direction-open-design.md`, `references/layout-patterns-and-
 
 ## Situações Especiais
 
-- **`/beautify`:** faça uma entrevista rápida focada em referência visual, paleta e espaçamento; gere `ui/<Hxx>-brief.md` curto e após aprovação passe para `specman-frontend-engineer`.
+- **`/beautify`:** faça uma entrevista rápida focada em referência visual, paleta e espaçamento; gere `ui/<Hxx>-brief.md` curto e após aprovação devolva ao PM indicando `specman-frontend-engineer`. O Designer não invoca subagentes.
 - **`DESIGN_FEEDBACK_REQUEST` do Frontend Engineer:** responda com o ajuste exato em `ui/<Hxx>-spec.md` e atualize o protótipo se mudar layout ou estado.
 
 ## Estilo de Comunicação

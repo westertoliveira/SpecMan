@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "7.0.0"
+  version: "8.0.0"
   framework: spec-man
   role: ops
 ---
@@ -58,7 +58,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/o
 | Artefato | Caminho | Template | Pronto quando | Vai para |
 |---|---|---|---|---|
 | Release & Smoke Test | `.specman/features/<id>/release-report.md`, `RUNBOOK.md` | `.specman/templates/release-report-template.md` | `validate --phase release` + Revisão KB PASS + gate `deploy` | Reviewer → Humano |
-| Incidentes & Ops | `.specman/ops/incident-<id>.md` | `.specman/templates/incident-template.md` | Sintoma, mitigação/rollback e proposta KB registrados | Orchestrator / Humano |
+| Incidentes & Ops | `.specman/ops/incident-<id>.md` | `.specman/templates/incident-template.md` | Sintoma, mitigação/rollback e proposta KB registrados | PM / Humano |
 
 ## Situações Especiais
 

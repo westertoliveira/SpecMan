@@ -19,6 +19,7 @@
         "design_brief",
         "requirements",
         "design",
+        "spec",
         "refine",
         "addendum",
         "plan",
@@ -32,12 +33,27 @@
         "kb_update",
         "pr_merge",
         "deploy",
-        "rollback"
+        "rollback",
+        "discovery_brief",
+        "discovery_review",
+        "product_plan"
       ]
     },
     "decision": {
       "type": "string",
       "enum": ["approved", "rejected", "waived"]
+    },
+    "cycle": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["continue", "pivot", "stop"]
+    },
+    "gate_policy_version": {
+      "type": "integer",
+      "minimum": 1
     },
     "approved_by": {
       "type": "string"

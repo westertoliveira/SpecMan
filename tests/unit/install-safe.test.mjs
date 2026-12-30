@@ -150,7 +150,7 @@ test('installSkill cria e atualiza subagente nativo mesmo se pasta da skill já 
     await writer.installSkill('specman-product-manager', '.agents/skills');
     const subagentPath = join(dir, '.agents', 'agents', 'specman-product-manager.md');
     assert.equal(existsSync(subagentPath), true);
-    assert.match(readFileSync(subagentPath, 'utf8'), /Spec-Man v6/);
+    assert.match(readFileSync(subagentPath, 'utf8'), /no fluxo \*\*Spec-Man\*\*/);
 
     // Simula instalação parcial onde a skill existe mas o subagente nativo foi removido
     rmSync(subagentPath, { force: true });
@@ -162,7 +162,7 @@ test('installSkill cria e atualiza subagente nativo mesmo se pasta da skill já 
     // Simula subagente antigo (v5) e verifica forceSubagent
     writeFileSync(subagentPath, '---\nname: specman-product-manager\n---\nSpec-Man v5\n', 'utf8');
     await writer.installSkill('specman-product-manager', '.agents/skills', { forceSubagent: true });
-    assert.match(readFileSync(subagentPath, 'utf8'), /Spec-Man v6/);
+    assert.match(readFileSync(subagentPath, 'utf8'), /no fluxo \*\*Spec-Man\*\*/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

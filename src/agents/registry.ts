@@ -1,14 +1,7 @@
 import type { AgentDefinition, AutonomyLevelDef, IntentCommandDef } from '../types/specman.js';
+import { SDLC_PHASE_LABELS, WORKFLOW_DEFINITIONS } from '../workflow/definitions.js';
 
-export const SDLC_PHASES: string[] = [
-  '1. Requirements & Analysis',
-  '2. Design & Architecture',
-  '3. Planning & Decomposition',
-  '4. Implementation & Build',
-  '5. Test & Verification',
-  '6. Deployment & Release',
-  '7. Operations & Maintenance',
-];
+export const SDLC_PHASES: string[] = [...SDLC_PHASE_LABELS];
 
 export interface MacroPhaseDef {
   id: 'concepcao' | 'planejamento' | 'desenvolvimento' | 'publicacao';
@@ -31,26 +24,22 @@ export const AUTONOMY_LEVELS: AutonomyLevelDef[] = [
   { level: 3, slug: 'autopilot', label: 'Autopilot', legacyAlias: 'auto', summary: 'Implementa toda a story ou epic (QA + Review consolidado) e para ao final no gate humano de PR/merge.' },
 ];
 
-export const INTENT_COMMANDS: IntentCommandDef[] = [
-  { command: '/task', slug: 'task', summary: 'Tarefa pequena e clara: intent curto → Explore → Plan → Implement → Verify → Commit', agents: ['specman', 'specman-backend-engineer', 'specman-frontend-engineer', 'specman-qa-engineer'], gates: ['plan (se nível >=3)'] },
-  { command: '/feature', slug: 'feature', summary: 'Feature completa: 7 fases + Unit/Session loops', agents: ['specman-product-manager', 'specman-business-analyst', 'specman-architect', 'specman-product-designer', 'specman-planner', 'specman-backend-engineer', 'specman-frontend-engineer', 'specman-qa-engineer', 'specman-security-reviewer', 'specman-release-ops'], gates: ['intent', 'spec', 'design_brief', 'design', 'plan', 'pr_merge', 'deploy'] },
-  { command: '/refactor', slug: 'refactor', summary: 'Melhoria sem alterar comportamento: baseline QA → invariantes → refactor → re-baseline', agents: ['specman-architect', 'specman-qa-engineer', 'specman-backend-engineer', 'specman-frontend-engineer', 'specman-security-reviewer'], gates: ['plan', 'pr_merge'] },
-  { command: '/bugfix', slug: 'bugfix', summary: 'Correção com evidência + locked test (vermelho→verde) → fix mínimo → fresh verify', agents: ['specman-business-analyst', 'specman-qa-engineer', 'specman-backend-engineer', 'specman-frontend-engineer', 'specman-security-reviewer'], gates: ['pr_merge'] },
-  { command: '/debug', slug: 'debug', summary: 'Investigação / RCA somente leitura (sem alterar código de produção)', agents: ['specman-architect', 'specman-backend-engineer', 'specman-frontend-engineer'], gates: [] },
-  { command: '/optimize', slug: 'optimize', summary: 'Performance/custo: benchmark baseline → hipótese → otimização → re-benchmark', agents: ['specman-architect', 'specman-qa-engineer', 'specman-backend-engineer', 'specman-frontend-engineer', 'specman-security-reviewer'], gates: ['plan', 'pr_merge'] },
-  { command: '/migrate', slug: 'migrate', summary: 'Upgrade de stack/schema/lib: breaking changes + rollback → execução incremental', agents: ['specman-architect', 'specman-backend-engineer', 'specman-frontend-engineer', 'specman-qa-engineer', 'specman-release-ops'], gates: ['plan', 'db_migration', 'pr_merge'] },
-  { command: '/design', slug: 'design', summary: 'Telas/fluxos novos ou Design System: entrevista UX/UI (ui-brief.md) → protótipo', agents: ['specman-product-manager', 'specman-product-designer'], gates: ['design_brief', 'design'] },
-  { command: '/beautify', slug: 'beautify', summary: 'Refino visual sem alterar lógica: entrevista rápida → tokens/a11y → screenshot antes/depois', agents: ['specman-product-designer', 'specman-frontend-engineer', 'specman-qa-engineer'], gates: ['design', 'pr_merge'] },
-];
+export const INTENT_COMMANDS: IntentCommandDef[] = WORKFLOW_DEFINITIONS.map((workflow) => ({
+  command: workflow.command,
+  slug: workflow.id,
+  summary: workflow.summary,
+  agents: [...workflow.agents],
+  gates: [...workflow.gates],
+}));
 
 export const AGENT_REGISTRY: AgentDefinition[] = [
   {
     id: 'specman', tier: 'core', name: 'Orchestrator',
     aliases: ['orchestrator', 'orquestrador'],
     color: '#00b4d8', ghost: 'orchestrator.svg',
-    allowedTools: ['Read', 'Glob', 'Grep', 'Task', 'Write'],
+    allowedTools: ['Read', 'Glob', 'Grep', 'Write'],
     nextAgents: ['specman-product-manager', 'specman-business-analyst', 'specman-architect', 'specman-product-designer', 'specman-planner', 'specman-backend-engineer', 'specman-frontend-engineer', 'specman-qa-engineer', 'specman-security-reviewer', 'specman-release-ops', 'specman-mentor'],
-    role: 'Ponto de entrada (/specman /intent), roteamento por intenção, loops Lifecycle/Unit/Session, delegação nominal de subagentes, checkpoints, board/HISTORY e gates',
+    role: 'Processo de entrada e roteamento técnico do SpecMan: mantém o estado do fluxo, checkpoints e gates. Não delega subagentes; o PM é o único despachante.',
     modes: ['control', 'lite', 'learn', 'hotfix', 'refactor', 'investigate', 'upgrade'],
     phases: SDLC_PHASES,
     knowledgePillars: ['past-decisions'],
@@ -148,7 +137,7 @@ export const AGENT_REGISTRY: AgentDefinition[] = [
     prereqs: ['requirements.md e design.md aprovados na revisão KB', 'gate design aprovado se frontend'],
     inputs: ['requirements.md', 'design.md', 'ui/<Hxx>-spec.md', '.specman/steering/modules/*', '.specman/knowledge/*'],
     writeScope: ['.specman/features/<NNN-slug>/tasks.md', '.specman/features/<NNN-slug>/backlog.json'],
-    deliverables: ['tasks.md (com [P] e Session Loop)', 'backlog.json (files_scope, spec_refs, locked_tests)'],
+    deliverables: ['tasks.md (com [P] e Task Loop)', 'backlog.json (files_scope, spec_refs, locked_tests)'],
     exitGate: ['validate --phase tasks PASS', 'grafo sem ciclos', 'files_scope inclui testes', 'revisão KB aprovada', 'gate plan aprovado por humano'],
     next: 'specman-backend-engineer | specman-frontend-engineer',
   },
@@ -158,7 +147,7 @@ export const AGENT_REGISTRY: AgentDefinition[] = [
     color: '#22c55e', ghost: 'backend-dev.svg',
     allowedTools: ['Read', 'Edit', 'Write', 'Bash', 'Glob', 'Grep'],
     nextAgents: ['specman-security-reviewer', 'specman-qa-engineer', 'specman'],
-    role: 'Fase 4 (Backend): Session Loop (Explore→Plan→Implement→Verify→Commit), APIs, domínio, DB/migrations reversíveis e RCA com teste de regressão',
+    role: 'Fase 4 (Backend): Task Loop (Explore→Plan→Build→Verify→Commit), APIs, domínio, DB/migrations reversíveis e RCA com teste de regressão',
     modes: ['control', 'lite', 'hotfix', 'refactor', 'upgrade'],
     phases: ['4. Implementation & Build'],
     knowledgePillars: ['architecture-patterns', 'security-policies', 'coding-conventions', 'approved-tech-stack', 'testing-standards'],
@@ -176,7 +165,7 @@ export const AGENT_REGISTRY: AgentDefinition[] = [
     color: '#3b82f6', ghost: 'frontend-dev.svg',
     allowedTools: ['Read', 'Edit', 'Write', 'Bash', 'Glob', 'Grep'],
     nextAgents: ['specman-security-reviewer', 'specman-qa-engineer', 'specman-product-designer', 'specman'],
-    role: 'Fase 4 (Frontend): Session Loop (Explore→Plan→Implement→Verify→Commit), UI, estado, 4 estados, acessibilidade WCAG AA e /beautify no files_scope',
+    role: 'Fase 4 (Frontend): Task Loop (Explore→Plan→Build→Verify→Commit), UI, estado, 4 estados, acessibilidade WCAG AA e /beautify no files_scope',
     modes: ['control', 'lite', 'hotfix', 'refactor', 'upgrade', 'beautify'],
     phases: ['4. Implementation & Build'],
     knowledgePillars: ['design-patterns', 'coding-conventions', 'security-policies', 'approved-tech-stack', 'testing-standards'],

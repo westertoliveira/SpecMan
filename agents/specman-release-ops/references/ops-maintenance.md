@@ -2,7 +2,7 @@
 
 ## 1. Monitoramento Pós-Deploy
 - Confirme `/health`, logs de erro, latência e fluxo principal logo após o release.
-- Se tudo estiver verde, registre o desfecho no `.specman/HISTORY.md` via Orchestrator.
+- Se tudo estiver verde, devolva ao PM para registrar o desfecho no `.specman/HISTORY.md`.
 
 ## 2. Incidentes e Rollback Seguro
 - Ao detectar erro crítico ou degradação, crie `.specman/ops/incident-<YYYYMMDD>-<slug>.md` usando `.specman/templates/incident-template.md`.

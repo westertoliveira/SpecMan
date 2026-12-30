@@ -12,6 +12,10 @@ import { deriveSourceName, inspectSourceProject, type InspectSourceResult } from
 import { impliesAutopilotGate, normalizeMode, normalizeTrack, type SpecManMode, type SpecManTrack } from './mode.js';
 import { suggestAddendaForDemand } from '../addenda/store.js';
 import { CANONICAL_DEMANDS_DIR, getDemandsRoot } from '../utils/demand-paths.js';
+import { WORKFLOW_BY_ID, workflowIdForDemandType } from '../workflow/definitions.js';
+import { createRunForWorkflow } from '../workflow/run.js';
+import type { WorkflowId } from '../workflow/types.js';
+import { autonomyLevelForModeSwitch, getCurrentAutonomy, setAutonomyLevel } from '../workflow/autonomy.js';
 
 export interface DemandRiskAnalysis {
   demandType: 'feature' | 'bugfix' | 'hotfix' | 'ui_tweak' | 'refactor' | 'upgrade';
@@ -34,6 +38,7 @@ export interface StartDemandOptions {
   stack?: string | null;
   level?: string | null;
   from?: string | null;
+  workflow?: WorkflowId | null;
 }
 
 function slugify(text: string): string {
@@ -216,6 +221,10 @@ export function startDemand(projectRoot: string, rawText: string, options: Start
       : String(rawText || '').trim();
 
   const analysis = analyzeDemandRisk(effectiveRawText);
+  const workflow: WorkflowId =
+    options.workflow && options.workflow in WORKFLOW_BY_ID
+      ? options.workflow
+      : workflowIdForDemandType(analysis.demandType);
   const outputFolder = String(existing.state.output_folder || '.specman');
   const statePath = join(projectRoot, '.specman', 'state.json');
   const currentState = readJsonSafe<Record<string, unknown>>(statePath) || existing.state;
@@ -235,7 +244,15 @@ export function startDemand(projectRoot: string, rawText: string, options: Start
   const track: SpecManTrack =
     normalizeTrack(options.track) ??
     (normalizeTrack(requestedModeRaw) === 'lite' ? 'lite' : analysis.recommendedTrack);
-  const gateMode = options.gateMode === 'autopilot' || impliesAutopilotGate(requestedModeRaw) ? 'autopilot' : 'task';
+  const currentAutonomy = getCurrentAutonomy(projectRoot).level;
+  let desiredLevel: number;
+  if (mode === 'learn' || options.learn) desiredLevel = 0;
+  else if (options.gateMode === 'autopilot' || impliesAutopilotGate(requestedModeRaw)) desiredLevel = 3;
+  else if (options.gateMode === 'task') desiredLevel = 2;
+  else if (requestedModeRaw) desiredLevel = autonomyLevelForModeSwitch(projectRoot, requestedModeRaw);
+  else desiredLevel = currentAutonomy;
+  mode = desiredLevel === 0 ? 'learn' : 'control';
+  const gateMode = desiredLevel === 3 ? 'autopilot' : 'task';
   const learnMode = mode === 'learn';
   const stack = options.stack || String(currentState.stack || '');
   const rawLevel = options.level ? String(options.level).trim().toLowerCase() : null;
@@ -275,35 +292,40 @@ export function startDemand(projectRoot: string, rawText: string, options: Start
   const createdFiles: string[] = [];
   const intentPath = join(demandDir, 'intent.md');
   const briefPath = join(demandDir, 'brief.md');
-  writeFileSync(intentPath, [
-    `# Intent — ${demandId}`, '',
-    '## Demanda (fato, nas palavras do humano)', effectiveRawText || '(sem descrição)', '',
-    '## Triagem do SpecMan',
-    `- Modo: \`${mode}\` (learn combinável: ${learnMode ? 'sim, ativo' : 'não'})`,
-    `- Trilha: \`${track}\` (${track === 'lite' ? '1 task, 1 critério de pronto, 1 files_scope, 1 PR reversível' : 'fatiamento com Planner quando houver 2+ fatias ou risco'})`,
-    `- Tipo: \`${analysis.demandType}\` · Fatias: \`${analysis.sliceScope}\``,
-    `- Riscos detectados: ${analysis.riskFlags.length ? analysis.riskFlags.join(', ') : 'nenhum crítico'}`,
-    `- Motivo: ${analysis.reason}`,
-    `- Branch sugerida: \`${gitFlow.branch}\` (base: \`${gitFlow.baseBranch}\`)`, '',
-    '## Decisões pendentes',
-    '- Confirmar escopo, critério de pronto e files_scope antes de codar.',
-    '- Abrir apenas os refinamentos (`specman refine`) que reduzirem ambiguidade real; em `lite`, nenhum por padrão (no máximo 1 curto sob risco).', '',
-  ].join('\n'), 'utf8');
-  writeFileSync(briefPath, [
-    `# Brief — ${demandId}`, '',
-    '## 1. Problema / Objetivo', effectiveRawText || '(sem descrição)', '',
-    '## 2. Critério de pronto (testável)', '- [ ] Definir com o humano antes da implementação.', '',
-    '## 3. Fora de escopo', '- Definir explicitamente; nada entra sem decisão registrada.', '',
-    '## 4. Checklist interno (subtasks da task única em lite)', '- [ ] Explore (somente leitura)', '- [ ] Plan', '- [ ] Build', '- [ ] Verify', '- [ ] Test (evidência real)', '- [ ] Review', '',
-    '## 5. `files_scope`', '- `(definir antes de editar — arquivos exatos ou globs mínimos, incluindo testes)`', '',
-    '## 6. Refinamentos', '- Rode `specman refine suggest` e abra só o que o humano aprovar.', '',
-  ].join('\n'), 'utf8');
-  createdFiles.push(
-    `${outputFolder}/${CANONICAL_DEMANDS_DIR}/${demandId}/intent.md`,
-    `${outputFolder}/${CANONICAL_DEMANDS_DIR}/${demandId}/brief.md`
-  );
+  const discoveryWorkflow = workflow === 'new';
+  if (!discoveryWorkflow) {
+    writeFileSync(intentPath, [
+      `# Intent — ${demandId}`, '',
+      '## Demanda (fato, nas palavras do humano)', effectiveRawText || '(sem descrição)', '',
+      '## Triagem do SpecMan',
+      `- Modo: \`${mode}\` (learn combinável: ${learnMode ? 'sim, ativo' : 'não'})`,
+      `- Trilha: \`${track}\` (${track === 'lite' ? '1 task, 1 critério de pronto, 1 files_scope, 1 PR reversível' : 'fatiamento com Planner quando houver 2+ fatias ou risco'})`,
+      `- Tipo: \`${analysis.demandType}\` · Fatias: \`${analysis.sliceScope}\``,
+      `- Riscos detectados: ${analysis.riskFlags.length ? analysis.riskFlags.join(', ') : 'nenhum crítico'}`,
+      `- Motivo: ${analysis.reason}`,
+      `- Branch sugerida: \`${gitFlow.branch}\` (base: \`${gitFlow.baseBranch}\`)`, '',
+      '## Decisões pendentes',
+      '- Confirmar escopo, critério de pronto e files_scope antes de codar.',
+      '- Abrir apenas os refinamentos (`specman refine`) que reduzirem ambiguidade real; em `lite`, nenhum por padrão (no máximo 1 curto sob risco).', '',
+    ].join('\n'), 'utf8');
+    writeFileSync(briefPath, [
+      `# Brief — ${demandId}`, '',
+      '## 1. Problema / Objetivo', effectiveRawText || '(sem descrição)', '',
+      '## 2. Critério de pronto (testável)', '- [ ] Definir com o humano antes da implementação.', '',
+      '## 3. Fora de escopo', '- Definir explicitamente; nada entra sem decisão registrada.', '',
+      '## 4. Checklist interno (subtasks da task única em lite)', '- [ ] Explore (somente leitura)', '- [ ] Plan', '- [ ] Build', '- [ ] Verify', '- [ ] Test (evidência real)', '- [ ] Review', '',
+      '## 5. `files_scope`', '- `(definir antes de editar — arquivos exatos ou globs mínimos, incluindo testes)`', '',
+      '## 6. Refinamentos', '- Rode `specman refine suggest` e abra só o que o humano aprovar.', '',
+    ].join('\n'), 'utf8');
+    createdFiles.push(
+      `${outputFolder}/${CANONICAL_DEMANDS_DIR}/${demandId}/intent.md`,
+      `${outputFolder}/${CANONICAL_DEMANDS_DIR}/${demandId}/brief.md`
+    );
+  }
   let refineSuggestions: ReturnType<typeof suggestAddendaForDemand> | null = null;
-  try { refineSuggestions = suggestAddendaForDemand(projectRoot, outputFolder, demandId, effectiveRawText); } catch { refineSuggestions = null; }
+  if (!discoveryWorkflow) {
+    try { refineSuggestions = suggestAddendaForDemand(projectRoot, outputFolder, demandId, effectiveRawText); } catch { refineSuggestions = null; }
+  }
   if (sourceAnalysis?.analysis_path) {
     createdFiles.push(sourceAnalysis.analysis_path);
   }
@@ -360,6 +382,8 @@ export function startDemand(projectRoot: string, rawText: string, options: Start
     mode,
     track,
     gate_mode: gateMode,
+    workflow,
+    autonomy_level: desiredLevel,
     learn_mode: learnMode,
     ...(learnLevel ? { learn_level: learnLevel } : {}),
     ...(stack ? { stack } : {}),
@@ -372,12 +396,16 @@ export function startDemand(projectRoot: string, rawText: string, options: Start
     active_demand: demandId,
   };
   writeFileSync(statePath, `${JSON.stringify(nextState, null, 2)}\n`, 'utf8');
+  createRunForWorkflow(projectRoot, outputFolder, demandId, workflow);
+  setAutonomyLevel(projectRoot, desiredLevel);
+  createdFiles.push(`${outputFolder}/${CANONICAL_DEMANDS_DIR}/${demandId}/run.json`);
 
   return {
     ok: true as const,
     seq,
     seq_label: `#${seqStr}`,
     demand_id: demandId,
+    output_folder: outputFolder,
     mode,
     track,
     gate_mode: gateMode,
@@ -388,6 +416,7 @@ export function startDemand(projectRoot: string, rawText: string, options: Start
     source_analysis: sourceAnalysis,
     current_lesson: currentLesson,
     demand_type: analysis.demandType,
+    workflow,
     slice_scope: analysis.sliceScope,
     needs_planner: analysis.needsPlanner,
     needs_architect: analysis.needsArchitect,

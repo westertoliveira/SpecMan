@@ -7,7 +7,7 @@
 Todos os comandos principais suportam **`--json`** (saída estruturada para CI/automação) e **`--no-anim`** (além de desativar animações automaticamente fora de TTY, em `CI` ou com `NO_COLOR`).
 
 ### `start "<demanda>"`
-Roteador inteligente de entrada: classifica o **tipo** (`bugfix`, `hotfix`, `ui_tweak`, `refactor`, `feature`), analisa **2 eixos independentes** (quantidade de fatias para o `Planner` + gatilhos de risco para `Architect`/`Security`), sugere a branch no padrão **GitFlow** (`feature/...`, `bugfix/...` em `develop`; `hotfix/...` em `main`/`master`), cria `.specman/specs/<seq>-<id>/brief.md` (se `lite`) e registra a demanda no histórico cronológico `.specman/HISTORY.md` (`#001`, `#002`...).
+Roteador inteligente de entrada: classifica o **tipo** (`bugfix`, `hotfix`, `ui_tweak`, `refactor`, `feature`), analisa **2 eixos independentes** (quantidade de fatias para o `Planner` + gatilhos de risco para `Architect`/`Security`), sugere a branch no padrão **GitFlow** (`feature/...`, `bugfix/...` em `develop`; `hotfix/...` em `main`/`master`), cria `.specman/features/<seq>-<id>/brief.md` (se `lite`) e registra a demanda no histórico cronológico `.specman/HISTORY.md` (`#001`, `#002`...).
 
 > **Trilhas:** `start` roteia automaticamente entre `lite` (1 task sem risco) e `control` (2+ tasks ou gatilho de risco).
 
@@ -29,8 +29,20 @@ npx @wester.toliveira/spec-man start "criar checkout PIX" --track control
 
 ---
 
+### `new "<ideia>" [--json]`
+
+Inicia um **projeto novo** com o workflow `new`: cria a demanda, o `run.json` (fase `discovery`, ciclo `1`) e o scaffold de Product Discovery em `.specman/features/<id>/discovery/` (`brief.md`, `validation-plan.md`, `cycles/001/plan.md`). Diferente de `start`, não cria `intent.md`/`brief.md` na raiz da demanda — o enquadramento inicial vive em `discovery/brief.md`.
+
+Fluxo: `discovery_brief` → ciclos de descoberta (`research.md`, `tradeoffs.md`, `prototype/` ou `experiment.md`, `results.md`) → `discovery_review` (`continue|pivot|stop`) → `product_plan` → fases técnicas (spec → planner → plan → implementação → QA → review → deploy). O gate `product_plan` exige ao menos um ciclo aprovado com `continue`/`pivot` e a evidência mínima de cada ciclo aprovado; um ciclo encerrado com `stop` bloqueia o plano de produto.
+
+```bash
+npx @wester.toliveira/spec-man new "produto de assinaturas para lojas" --json
+```
+
+---
+
 ### `install`
-Instala o Spec-Man no projeto atual (`.specman/`, `.specman/constitution.md`, `.specman/specs/`, skills `specman-*` nos harnesses escolhidos e blocos delimitados `<!-- spec-man:start/end -->` em `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` etc.). Cria backup automático em `.specman/.backups/` antes de gravar.
+Instala o Spec-Man no projeto atual (`.specman/`, `.specman/constitution.md`, `.specman/features/`, skills `specman-*` nos harnesses escolhidos e blocos delimitados `<!-- spec-man:start/end -->` em `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` etc.). Cria backup automático em `.specman/.backups/` antes de gravar.
 
 ```bash
 npx @wester.toliveira/spec-man install --dry-run
@@ -59,10 +71,10 @@ Consulta ou alterna o modo oficial. `lite` é trilha dentro de `control`; `autop
 - **`learn` (SpecLearn):** ativa o Mentor (`specman-mentor`), gerando em `.specman/learn/` o guia completo passo a passo + código-fonte detalhado da task (explicando decisões, motivos e para que serve), sem alterar o código do projeto.
 
 ### `refine [suggest | list | show | create | approve | request-changes | reject | defer | waive]`
-Gerencia os **refinamentos de especificação** em `.specman/specs/<id>/addenda/` (veja [REFINE.md](REFINE.md); alias legado: `addendum`). `approve` exige TTY (`APROVAR REFINE <ID>`) e grava `approved_sha256`; rejeitar/adiar/dispensar refinamento **bloqueante** também exige TTY. `request-changes` incrementa a versão, volta para `em_revisao` e marca tasks vinculadas com `needs_review: true`.
+Gerencia os **refinamentos de especificação** em `.specman/features/<id>/addenda/` (veja [REFINE.md](REFINE.md); alias legado: `addendum`). `approve` exige TTY (`APROVAR REFINE <ID>`) e grava `approved_sha256`; rejeitar/adiar/dispensar refinamento **bloqueante** também exige TTY. `request-changes` incrementa a versão, volta para `em_revisao` e marca tasks vinculadas com `needs_review: true`.
 
 ### `spec workspace [--demand <id>] [--open] [--check] [--json]`
-Gera o workspace visual HTML/CSS/JS/data 100% offline em `.specman/specs/<id>/workspace/`, adaptando tokens visuais do projeto (`.specman/design-system/tokens.json` ou fallback SpecMan). `--check` detecta workspace desatualizado.
+Gera o workspace visual HTML/CSS/JS/data 100% offline em `.specman/features/<id>/workspace/`, adaptando tokens visuais do projeto (`.specman/design-system/tokens.json` ou fallback SpecMan). `--check` detecta workspace desatualizado.
 
 ### `github [status | bootstrap | pull | sync-task <taskId> <status>]`
 Detecta projetos novos sem remoto GitHub, pergunta antes de criar repo + GitHub Project (v2) com as 7 colunas (`Backlog`, `Todo`, `In Progress`, `Ready for Test`, `In Review`, `Done`, `Blocked`), faz pull de status ao iniciar/retomar (com fallback offline seguro) e atualiza cards ao concluir/transicionar tasks.
@@ -93,13 +105,19 @@ npx @wester.toliveira/spec-man intro [on|off|status] [--control|--learn]
 ---
 
 ### `flow [status | advance | next]`
-Estado/evidência por task: `explore → plan → build → verify → test → review → done`, sem pular etapa.
-`specman flow advance <taskId> <etapa> --evidence "<comando/artefato/resultado>"` registra quem fez e com qual evidência em `flow-state.json`; `validate` cobra coerência com o backlog. Em `lite`, opcional.
+Estado/evidência por task: `explore → plan → build → verify → commit → test → review → done`, sem pular etapa.
+`specman flow advance <taskId> <etapa> --actor <papel> --evidence "<comando/artefato/resultado>"` registra quem fez, com qual papel e evidência em `run.json`; `validate` cobra coerência com o backlog. Em `lite`, opcional.
+
+### `review [status | record]`
+
+`specman review record <artefato> --verdict APPROVED|REJECTED [--finding "..."] [--json]` incrementa o ciclo de revisão do artefato, respeita `max_review_cycles` do config e o marca como `ESCALATED_TO_HUMAN` no limite. O contador fica em `.specman/features/<id>/review-cycles.json`.
 
 ### `gate [task | autopilot]` e `gate approve|reject|waive <gate>`
-Consulta/altera o ritmo humano ou registra aprovação auditável em `.specman/specs/<id>/gates-log.jsonl` (cadeia SHA-256 + `artifact_sha256` + `git_user`). Gates humanos (`requirements`, `design`, `plan`, `policy`, `db_migration`, `risk_approval`, `kb_update`, `pr_merge`, `deploy`) exigem terminal interativo real e confirmação digitada (`APROVAR <GATE>`). Gate `design` vincula protótipo/UI/design-system por SHA-256; gate `plan` vincula `tasks.md` + `backlog.json`; gate `deploy` vincula `release-report.md`; alterações posteriores invalidam o gate automaticamente.
+Consulta/altera o ritmo humano ou registra decisão auditável em `.specman/features/<id>/gates-log.jsonl` (cadeia SHA-256 + `artifact_sha256` + `git_user` + proveniência). Aprovar ou waivar gate humano exige terminal interativo real e confirmação digitada (`APROVAR <GATE>` / `DISPENSAR <GATE>`); agente, script ou CI não aprovam. Gate `design` vincula protótipo/UI/design-system; `plan` vincula `tasks.md` + `backlog.json`; `spec` vincula requisitos + design; `discovery_*` vinculam o ciclo; `deploy` vincula `release-report.md`/`delivery-summary.md`; alterações posteriores invalidam o gate.
 
-Gates suportados: `requirements`, `design`, `plan`, `task`, `db_migration`, `dependency_approval`, `delete_test`, `diff_budget`, `policy`, `risk_approval`, `kb_update`, `pr_merge`, `deploy`, `rollback`.
+Gates suportados: `discovery_brief`, `discovery_review`, `product_plan`, `spec`, `intent`, `requirements`, `design_brief`, `design`, `plan`, `task`, `db_migration`, `dependency_approval`, `delete_test`, `diff_budget`, `policy`, `risk_approval`, `kb_update`, `pr_merge`, `deploy`, `rollback`. Em `discovery_review`, use `--cycle <N> --outcome continue|pivot|stop`.
+
+`product_plan` também exige a evidência mínima de cada ciclo de descoberta aprovado (`research.md`/concorrentes, `tradeoffs.md`, protótipo ou experimento e `results.md`); ciclo com `outcome: stop` bloqueia o plano de produto.
 
 ---
 
@@ -212,10 +230,10 @@ provider = "auto"                   # "auto" | "jira" | "trello" | "github" | "l
 ## Nível de Autonomia (`specman autonomy`)
 
 ```bash
-# Consultar nível atual e listar todos os níveis (0–6)
+# Consultar nível atual e listar todos os níveis (0–3)
 npx @wester.toliveira/spec-man autonomy status [--json]
 npx @wester.toliveira/spec-man autonomy list [--json]
 
-# Alterar nível (atualiza [autonomy] level em .specman/config.toml e sincroniza state.json)
-npx @wester.toliveira/spec-man autonomy 4
+# Alterar nível 0..3 (atualiza [autonomy] level no config e sincroniza state.json/gate_mode)
+npx @wester.toliveira/spec-man autonomy 2
 ```

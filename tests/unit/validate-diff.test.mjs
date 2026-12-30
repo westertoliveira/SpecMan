@@ -138,6 +138,7 @@ test('Java/Spring fixture: bloqueia fora de escopo, migration sem gate, nova dep
       decision: 'approved',
       scope: ['src/main/resources/db/migration/V2__add_total.sql'],
       note: 'Aprovado pelo DBA',
+      interactiveConfirmed: true,
     });
     res = runValidation(dir, { checkDiff: true });
     assert.equal(res.ok, true, res.errors.join('; '));
@@ -158,6 +159,7 @@ test('Java/Spring fixture: bloqueia fora de escopo, migration sem gate, nova dep
       decision: 'approved',
       scope: ['spring-boot-starter-data-redis'],
       note: 'Cache Redis aprovado',
+      interactiveConfirmed: true,
     });
     res = runValidation(dir, { checkDiff: true });
     assert.equal(res.ok, true, res.errors.join('; '));

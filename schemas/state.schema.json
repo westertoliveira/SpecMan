@@ -52,6 +52,31 @@
         "control"
       ]
     },
+    "workflow": {
+      "type": "string",
+      "enum": [
+        "new",
+        "task",
+        "feature",
+        "refactor",
+        "bugfix",
+        "debug",
+        "optimize",
+        "migrate",
+        "design",
+        "beautify"
+      ]
+    },
+    "autonomy_level": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "previous_autonomy_level": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
     "demand_type": {
       "type": "string",
       "enum": [

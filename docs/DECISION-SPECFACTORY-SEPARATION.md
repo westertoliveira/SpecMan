@@ -135,3 +135,22 @@ Dois produtos, sem duplicar o motor para sempre:
 - SpecFactory é para empreender e criar SaaS, com evidência antes do gate `business` e
   Wester participando da decisão de negócio.
 - Produto que nasce na factory desce para o SpecMan quando vira código existente.
+
+## 8. Emenda — Product Discovery no SpecMan (workflow `new`)
+
+Esta emenda atualiza a regra de bolso sem desfazer a separação de repositórios.
+
+- **SpecMan matura o produto novo até a spec:** `specman new "<ideia>"` conduz
+  Product Discovery em ciclos com PM, Business Analyst e Product Designer —
+  pesquisa de concorrentes/alternativas, matriz de tradeoffs, protótipo ou
+  experimento, resultados e **revisão humana** (`discovery_brief`,
+  `discovery_review`, `product_plan`). Só depois do plano de produto aprovado
+  entram Architect, Designer, Security e Planner para a spec técnica.
+- **SpecFactory continua dona do negócio:** empreendimento, modelo comercial,
+  evidência de mercado e construção da fábrica agêntica permanecem fora do
+  SpecMan. O SpecMan não aprova gate de negócio; aprova decisões de produto e
+  de engenharia com evidência registrada.
+- **Regra de bolso revisada:** código existente, feature e correção → SpecMan;
+  produto novo → SpecMan para amadurecer a ideia e gerar a spec, com a
+  SpecFactory responsável pelo negócio e pela evidência comercial. Um produto
+  que nasce na SpecFactory continua descendo para o SpecMan quando vira código.

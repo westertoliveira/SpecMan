@@ -121,3 +121,21 @@ test('Gates humanos interativos incluem plan, requirements, design, db_migration
     assert.equal(HUMAN_INTERACTIVE_GATES.has(gate), true, `${gate} deve exigir confirmação interativa`);
   }
 });
+
+test('Gate humano sem artefato obrigatório e sem confirmação é bloqueado', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'specman-gate-policy-'));
+  try {
+    setupDemand(dir, 'D003-policy');
+    const state = JSON.parse(readFileSync(join(dir, '.specman', 'state.json'), 'utf8'));
+    assert.throws(
+      () => recordGateDecision(dir, state, { gateName: 'intent', decision: 'approved', interactiveConfirmed: true }),
+      /artefato obrigatório/
+    );
+    assert.throws(
+      () => recordGateDecision(dir, state, { gateName: 'pr_merge', decision: 'waived', interactiveConfirmed: false }),
+      /confirmação humana/
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

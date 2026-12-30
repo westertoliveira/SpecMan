@@ -1,9 +1,9 @@
-import { existsSync, readFileSync } from 'fs';
 import { join, resolve } from 'path';
 import type { ChalkInstance } from 'chalk';
 import { checkExistingInstallation } from '../installer/validator.js';
-import { readJsonSafe, writeJsonAtomic, writeFileAtomic } from '../utils/json-safe.js';
-import { loadProjectConfig, updateTomlKey } from '../utils/config-loader.js';
+import { readJsonSafe, writeJsonAtomic } from '../utils/json-safe.js';
+import { loadProjectConfig } from '../utils/config-loader.js';
+import { autonomyLevelForModeSwitch, setAutonomyLevel } from '../workflow/autonomy.js';
 import {
   animateModeSwitch,
   animateSquadEntrance,
@@ -74,36 +74,27 @@ export function switchProjectMode(projectRoot: string, rawTargetMode: unknown):
   }
 
   const statePath = join(projectRoot, '.specman', 'state.json');
-  const configPath = join(projectRoot, '.specman', 'config.toml');
   const state = readJsonSafe<Record<string, unknown>>(statePath);
   const previousMode = String(state.mode ?? 'control');
 
-  state.mode = target;
-  if (normalizeTrack(rawTargetMode) === 'lite') state.track = 'lite';
-  else if (!normalizeTrack(state.track)) state.track = 'control';
-  if (impliesAutopilotGate(rawTargetMode)) state.gate_mode = 'autopilot';
-  else if (target === 'learn' || !state.gate_mode) state.gate_mode = state.gate_mode || 'task';
-  if (target === 'learn') {
-    state.learn_mode = true;
-    if (!state.learn_level) state.learn_level = loaded.config.learn?.default_level || 'beginner';
-  } else {
-    state.learn_mode = false;
+  const targetLevel = target === 'learn' ? 0 : autonomyLevelForModeSwitch(projectRoot, rawTargetMode);
+  const changed = setAutonomyLevel(projectRoot, targetLevel);
+  if (!changed.ok) {
+    return { ok: false, error: changed.error };
   }
-  writeJsonAtomic(statePath, state);
 
-  if (existsSync(configPath)) {
-    let nextCfg = updateTomlKey(readFileSync(configPath, 'utf8'), 'mode', 'active', target);
-    nextCfg = updateTomlKey(nextCfg, 'gates', 'execution_level', state.gate_mode);
-    writeFileAtomic(configPath, nextCfg);
-  }
+  const nextState = readJsonSafe<Record<string, unknown>>(statePath);
+  if (normalizeTrack(rawTargetMode) === 'lite') nextState.track = 'lite';
+  else if (!normalizeTrack(nextState.track)) nextState.track = 'control';
+  writeJsonAtomic(statePath, nextState);
 
   return {
     ok: true,
     previous_mode: previousMode,
-    mode: target,
-    learn_mode: Boolean(state.learn_mode),
-    track: String(state.track || 'control'),
-    gate_mode: String(state.gate_mode || 'task'),
+    mode: normalizeMode(nextState.mode) ?? target,
+    learn_mode: Boolean(nextState.learn_mode),
+    track: String(nextState.track || 'control'),
+    gate_mode: String(nextState.gate_mode || 'task'),
     allow_learn_mode: allowLearn,
   };
 }

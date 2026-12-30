@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "7.0.0"
+  version: "8.0.0"
   framework: spec-man
   role: qa
 ---
@@ -63,7 +63,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/q
 ## Situações Especiais
 
 - **Comando de CI indisponível no ambiente:** registre explicitamente a limitação como `WARNING`/`BLOCKED`; nunca marque `PASS` fingindo execução.
-- **Reteste após correção:** reexecute CI + ACs afetados antes de liberar para o Reviewer.
+- **Reteste após correção:** reexecute CI + ACs afetados antes de devolver ao PM para a revisão do Reviewer.
 
 ## Estilo de Comunicação
 

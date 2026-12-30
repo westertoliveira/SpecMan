@@ -1,5 +1,34 @@
 # Changelog
 
+## [8.0.0] — 2026-12-30 (Product Discovery, run.json e PM como único despachante)
+
+### Breaking Changes
+- **Task Loop canônico com `commit` e ordem QA → Review:** `explore → plan → build → verify → commit → test → review → done`. O implementador vai até `commit`; QA faz `test`; Security Reviewer faz `review`; PM fecha `done`. Fluxos legados são normalizados na migração.
+- **`flow advance` exige `--actor`:** a CLI exige o ID do papel autorizado para a etapa e o motor rejeita papel sem propriedade da etapa.
+- **`run.json` como estado canônico por demanda:** substitui `flow-state.json` em `.specman/features/<id>/run.json`; arquivos legados `flow-state.json` e `gates-log.jsonl` são lidos e migrados.
+- **PM é o único despachante:** o Orchestrator (`specman`) não tem a tool `Task` e não delega; somente `specman-product-manager` fala com o usuário e invoca subagentes. Especialistas retornam artefatos + `HANDOFF_PACKET` ao PM.
+- **Gates humanos com proveniência:** aprovação e dispensa exigem confirmação interativa e gravam `interactive_confirmed` + `gate_policy_version: 1`; entradas legadas sem esses campos são aceitas. Aprovar ou waivar continua bloqueado em CI, pipe ou sessão não interativa.
+- **Autonomia única 0–3:** `[autonomy].level` (`0 learn`, `1 supervised`, `2 checkpoint`, `3 autopilot`) é a fonte; `mode`, `gate_mode`, `execution_level` e `state.autonomy_level` são projeções sincronizadas. Níveis legados 4–6 são rejeitados.
+
+### Adicionado
+- **Workflow `new` + `specman new "<ideia>"`:** Product Discovery em ciclos conduzida por PM, Business Analyst e Product Designer — pesquisa de concorrentes/alternativas, tradeoffs, protótipo ou experimento, resultados e revisão humana.
+- **Gates `discovery_brief`, `discovery_review` (`continue|pivot|stop`) e `product_plan`:** `product_plan` só é liberado após ao menos um ciclo aprovado (`continue`/`pivot`) com evidência mínima completa; último ciclo com `stop` bloqueia o plano de produto.
+- **`specman review status|record`:** ciclos de revisão contra a KB, respeito a `max_review_cycles` e escalonamento para `ESCALATED_TO_HUMAN`.
+- **Núcleo de workflow:** manifesto único de fases/gates/papéis, motor de transições, estado canônico, autonomia unificada, contratos de papel e serviço de gates (`src/workflow/`).
+- **Templates de Discovery:** brief, validation plan, ciclo e plano de produto.
+
+### Alterado
+- **CLI:** novos comandos `new` e `review`; `flow advance` exige `--actor`; ajuda atualizada para autonomia 0–3, Task Loop canônico e gates de Discovery.
+- **Gates e artefatos:** gate `spec` vincula `requirements.md` + `design.md` (+ `ui/` e `security/`); gates de Discovery vinculam o ciclo; validação de artefatos, `gates-log`, `run.json` e proveniência humana alinhados.
+- **Validação e estado:** `validate` usa o estado do run; `start` não cria `intent.md`/`brief.md` na raiz no workflow `new` (o enquadramento fica em `discovery/brief.md`); `status`, `metrics`, `mode` e `autonomy` leem o estado sincronizado.
+- **Documentação e skills:** README, `AGENTS.md`, `docs/`, skills e referências dos 12 agentes alinhados ao PM como único despachante, ao Task Loop e aos gates de Discovery; `docs/DECISION-SPECFACTORY-SEPARATION.md` ganhou a emenda de Product Discovery.
+- **`HANDOFF_PACKET` consultivo:** artefatos e `run.json` são a fonte de verdade; o packet sugere o próximo passo, mas não autoriza gate nem substitui artefato.
+- **Action/CI:** template `specman-gate.yml` atualizado para `@v8.0.0`; verificação de skills/invocation, evals e e2e alinhados.
+
+### Corrigido
+- **E2E de gates:** não tenta mais aprovar gate humano fora de TTY; usa `gate reject` para decisão auditável.
+- **Nomenclatura legada:** referências a `Session Loop`, `flow-state.json` em templates e autonomia 0–6 foram removidas de docs, registry, README e templates.
+
 ## [6.1.0] — 2026-12-21 (Refine, workspace visual e fechamento de consistência)
 
 ### Adicionado

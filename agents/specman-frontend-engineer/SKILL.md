@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "7.0.0"
+  version: "8.0.0"
   framework: spec-man
   role: frontend-dev
 ---
@@ -42,7 +42,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/f
 
 ## Atividades por Etapa
 
-1. **E1 — Contexto e Reutilização:** consulte `.specman/design-system/components-catalog.md` e `tokens.json`; reutilize componentes existentes. Se detectar lacuna no protótipo/spec, emita `DESIGN_FEEDBACK_REQUEST` para o `Designer` via Orchestrator.
+1. **E1 — Contexto e Reutilização:** consulte `.specman/design-system/components-catalog.md` e `tokens.json`; reutilize componentes existentes. Se detectar lacuna no protótipo/spec, emita `DESIGN_FEEDBACK_REQUEST` ao PM, que aciona o `Designer`.
 2. **E2 — Build:** siga `references/frontend-a11y.md` para garantir os **4 estados** (`loading`, `empty`, `error`, `success`), **3 viewports** (mobile, tablet, desktop) e acessibilidade WCAG AA. Em `bugfix`/`hotfix` UI, siga `references/debug-rca.md` (teste de regressão vermelho→verde).
 3. **E3 — Fechamento:** rode testes de componente/integração e salve `.specman/features/<id>/tasks/<Txx>-summary.md` (≤25 linhas).
 
@@ -58,12 +58,12 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/f
 | Artefato | Caminho | Template | Pronto quando | Vai para |
 |---|---|---|---|---|
 | Código UI + Testes | `files_scope` da task | — | 4 estados, a11y e testes verdes | QA & CI |
-| Resumo da Task | `.specman/features/<id>/tasks/<Txx>-summary.md` | — | ≤25 linhas com evidências | Orchestrator |
+| Resumo da Task | `.specman/features/<id>/tasks/<Txx>-summary.md` | — | ≤25 linhas com evidências | PM |
 
 ## Situações Especiais
 
 - **Lacuna de UX/UI:** não invente fluxo; registre `DESIGN_FEEDBACK_REQUEST` para o `Designer`.
-- **Demanda `lite`:** preencha `brief.md` antes de editar código; se tocar componente compartilhado do Design System, peça ao Orchestrator escalar para `control`.
+- **Demanda `lite`:** preencha `brief.md` antes de editar código; se tocar componente compartilhado do Design System, solicite ao PM escalar para `control`.
 
 ## Estilo de Comunicação
 

@@ -1,86 +1,8 @@
-import { existsSync, readFileSync } from 'fs';
-import { join, resolve } from 'path';
+import { resolve } from 'node:path';
 import { AUTONOMY_LEVELS } from '../agents/registry.js';
-import type { AutonomyLevelDef } from '../types/specman.js';
-import { checkExistingInstallation } from '../installer/validator.js';
-import { loadProjectConfig, updateTomlKey } from '../utils/config-loader.js';
-import { writeFileAtomic, writeJsonAtomic } from '../utils/json-safe.js';
+import { getCurrentAutonomy, setAutonomyLevel } from '../workflow/autonomy.js';
 
-function resolveTargetLevel(raw: unknown): AutonomyLevelDef | null {
-  const token = String(raw ?? '').trim().toLowerCase();
-  if (/^[0-3]$/.test(token)) {
-    return AUTONOMY_LEVELS.find((a) => a.level === Number(token)) || null;
-  }
-  const bySlug = AUTONOMY_LEVELS.find((a) => a.slug === token);
-  if (bySlug) return bySlug;
-  if (token === 'didatico' || token === 'didático') return AUTONOMY_LEVELS[0];
-  if (token === 'supervisionado') return AUTONOMY_LEVELS[1];
-  if (token === 'auto') return AUTONOMY_LEVELS[3];
-  return null;
-}
-
-export function getCurrentAutonomy(projectRoot: string): AutonomyLevelDef {
-  const existing = checkExistingInstallation(projectRoot);
-  if (existing.installed) {
-    try {
-      const cfg = loadProjectConfig(projectRoot);
-      const level = cfg?.config?.autonomy?.level;
-      if (typeof level === 'number') {
-        return AUTONOMY_LEVELS.find((a) => a.level === level) || AUTONOMY_LEVELS[2];
-      }
-    } catch { /* ignore */ }
-    if (existing.state?.mode === 'learn') return AUTONOMY_LEVELS[0];
-    if (existing.state?.gate_mode === 'autopilot') return AUTONOMY_LEVELS[3];
-    if (existing.state?.gate_mode === 'supervised') return AUTONOMY_LEVELS[1];
-  }
-  return AUTONOMY_LEVELS[2];
-}
-
-export function setAutonomyLevel(projectRoot: string, rawLevel: unknown):
-  | { ok: true; level: number; slug: string; label: string; summary: string; mode: string }
-  | { ok: false; error: string } {
-  const target = resolveTargetLevel(rawLevel);
-  if (!target) {
-    return {
-      ok: false,
-      error: `Nível inválido: "${String(rawLevel)}". Use: 0 (learn), 1 (supervised), 2 (checkpoint) ou 3 (autopilot).`,
-    };
-  }
-  const existing = checkExistingInstallation(projectRoot);
-  if (!existing.installed || !existing.state) {
-    return { ok: false, error: 'O spec-man não está instalado neste projeto.' };
-  }
-
-  const modeVal = target.level === 0 ? 'learn' : 'control';
-  const gateVal = target.level === 3 ? 'autopilot' : target.level === 1 ? 'task' : 'task';
-
-  const cfgPath = join(projectRoot, '.specman', 'config.toml');
-  if (existsSync(cfgPath)) {
-    let rawCfg = readFileSync(cfgPath, 'utf8');
-    if (/^\[autonomy\]/m.test(rawCfg)) {
-      rawCfg = updateTomlKey(rawCfg, 'autonomy', 'level', target.level);
-    } else {
-      rawCfg = `${rawCfg.trimEnd()}\n\n[autonomy]\nlevel = ${target.level}\n`;
-    }
-    rawCfg = updateTomlKey(rawCfg, 'mode', 'active', modeVal);
-    rawCfg = updateTomlKey(rawCfg, 'gates', 'execution_level', gateVal);
-    writeFileAtomic(cfgPath, rawCfg);
-  }
-
-  const statePath = join(projectRoot, '.specman', 'state.json');
-  if (existsSync(statePath)) {
-    const nextState = {
-      ...existing.state,
-      mode: modeVal,
-      learn_mode: modeVal === 'learn',
-      gate_mode: gateVal,
-      autonomy_level: target.level,
-    };
-    writeJsonAtomic(statePath, nextState);
-  }
-
-  return { ok: true, level: target.level, slug: target.slug, label: target.label, summary: target.summary, mode: modeVal };
-}
+export { getCurrentAutonomy, setAutonomyLevel, resolveAutonomyTarget } from '../workflow/autonomy.js';
 
 export default async function autonomyCommand(args: string[] = []): Promise<void> {
   const jsonOutput = args.includes('--json');
@@ -95,7 +17,7 @@ export default async function autonomyCommand(args: string[] = []): Promise<void
     const current = getCurrentAutonomy(projectRoot);
     result = { ok: true, ...current };
   } else {
-    result = setAutonomyLevel(projectRoot, arg);
+    result = setAutonomyLevel(projectRoot, arg) as unknown as Record<string, unknown>;
   }
 
   if (!result.ok) process.exitCode = 1;

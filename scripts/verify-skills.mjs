@@ -3,6 +3,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { AGENT_REGISTRY } from '../dist/agents/registry.js';
+import { GATE_DEFINITIONS } from '../dist/workflow/definitions.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
@@ -219,29 +220,24 @@ for (const file of mdFiles) {
   }
 }
 
-// Varredura de consistência: todo "gate approve <nome>" citado em AGENTS.md/agents deve existir em gate.ts.
-const gateTsPath = join(ROOT, 'src', 'commands', 'gate.ts');
-if (existsSync(gateTsPath)) {
-  const gateSrc = normalize(readFileSync(gateTsPath, 'utf8'));
-  const blockMatch = gateSrc.match(/const APPROVABLE_GATES\s*=\s*\[([\s\S]*?)\];/);
-  const approvable = new Set(
-    blockMatch ? [...blockMatch[1].matchAll(/'([a-z0-9_]+)'/g)].map((m) => m[1]) : []
-  );
-  if (approvable.size > 0) {
-    let invalidGateRefs = 0;
-    for (const file of [...collectMdFiles(AGENTS_DIR), join(ROOT, 'AGENTS.md')].filter((p) => existsSync(p))) {
-      const text = normalize(readFileSync(file, 'utf8'));
-      for (const m of text.matchAll(/gate approve\s+([a-z0-9_]+)/g)) {
-        const g = m[1];
-        if (!approvable.has(g)) {
-          fail(`${file.replace(`${ROOT}/`, '')}: gate inexistente em APPROVABLE_GATES: "${g}"`);
-          invalidGateRefs++;
-        }
+// Varredura de consistência: todo "gate approve <nome>" citado em AGENTS.md/agents deve existir no manifesto.
+const approvable = new Set(
+  GATE_DEFINITIONS.filter((gate) => !gate.internal).map((gate) => gate.name)
+);
+if (approvable.size > 0) {
+  let invalidGateRefs = 0;
+  for (const file of [...collectMdFiles(AGENTS_DIR), join(ROOT, 'AGENTS.md')].filter((p) => existsSync(p))) {
+    const text = normalize(readFileSync(file, 'utf8'));
+    for (const m of text.matchAll(/gate approve\s+([a-z0-9_]+)/g)) {
+      const g = m[1];
+      if (!approvable.has(g)) {
+        fail(`${file.replace(`${ROOT}/`, '')}: gate inexistente no manifesto de gates: "${g}"`);
+        invalidGateRefs++;
       }
     }
-    if (invalidGateRefs === 0) {
-      pass(`Todos os comandos "gate approve <gate>" em agents/ e AGENTS.md existem em APPROVABLE_GATES (${approvable.size})`);
-    }
+  }
+  if (invalidGateRefs === 0) {
+    pass(`Todos os comandos "gate approve <gate>" em agents/ e AGENTS.md existem no manifesto (${approvable.size})`);
   }
 }
 

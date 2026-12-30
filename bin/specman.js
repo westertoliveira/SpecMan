@@ -24,6 +24,7 @@ const [, , command, ...args] = process.argv;
 
 const commands = {
   start:        () => import('../dist/commands/start.js'),
+  new:          () => import('../dist/commands/new.js'),
   install:      () => import('../dist/commands/install.js'),
   update:       () => import('../dist/commands/update.js'),
   status:       () => import('../dist/commands/status.js'),
@@ -33,6 +34,7 @@ const commands = {
   refine:       () => import('../dist/commands/refine.js'),
   addendum:     () => import('../dist/commands/refine.js'), // alias legado
   flow:         () => import('../dist/commands/flow.js'),
+  review:       () => import('../dist/commands/review.js'),
   spec:         () => import('../dist/commands/spec.js'),
   kb:           () => import('../dist/commands/kb.js'),
   resume:       () => import('../dist/commands/resume.js'),
@@ -98,12 +100,14 @@ if (!command || command === '--help' || command === '-h') {
     npx speclearn "<tema|projeto>"   (ou "specman --learn \"<tema|projeto>\"")
 
   Comandos:
+    new "<ideia>"                 Inicia um projeto novo: Discovery de produto (PM/BA/Designer) → plano de produto → spec → 7 fases SDLC
     start "<demanda>"             Triagem automática, intent/brief, GitFlow e sugestões de refine (control|learn, trilha lite|control)
                                   Opções: --mode control|learn | --track lite|control | --learn | --stack <s1> | --from <pasta|repo> | --yes | --json
     kb [status|init|propose|approve|reject]  Base de Conhecimento viva (.specman/knowledge/) com aprovação humana
     refine [suggest|list|show|create|approve|request-changes|reject|defer|waive]  Refinamentos de especificação por demanda (alias legado: addendum)
     spec workspace [--open] [--check] [--json]  Gera workspace visual HTML offline dos refinamentos da demanda
-    flow [status|advance|next]    Estado/evidência por task: explore→plan→build→verify→test→review→done
+    flow [status|advance|next]    Estado/evidência por task: explore→plan→build→verify→commit→test→review→done
+    review [status|record]        Registra ciclos de revisão contra a KB e escalona no limite
     github [status|bootstrap|pull|sync-task]  Repo novo + GitHub Project (7 colunas) com pull/sync bidirecional
     --learn "<assunto>"           Atalho direto para o Modo SpecLearn: passe projeto, tema, tecnologia ou demanda
     learn [assunto|phase|status|level|generate|error|hint|checkpoint|complete|review|solution]  Modo SpecLearn progressivo por fases
@@ -120,7 +124,7 @@ if (!command || command === '--help' || command === '-h') {
     status [agente] [--json]      Mostra progresso (tasks/subtasks), retomada ou report de um agente
     <agente> status               Atalho: report direto do agente (ex: specman arquiteto status)
     gate [modo] [--json]          Altera gate (task|autopilot) ou registra aprovação (gate approve <gate>)
-    autonomy [<0..6>|status|list] Consulta ou altera autonomy-level (0 autocomplete → 6 dark-factory)
+    autonomy [<0..3>|status|list] Consulta ou altera autonomy-level (0 learn, 1 supervised, 2 checkpoint, 3 autopilot)
     validate [opções]             Valida schemas, fases (requirements|design|tasks|release) e --diff
     doctor [--json]               Verifica saúde da instalação, schemas, modo, módulos, harnesses, Git e conectores
     mcp [list|add]                Conecta MCPs (Jira, Trello, Figma, Stitch, IntelliJ, Playwright...)
@@ -133,11 +137,13 @@ if (!command || command === '--help' || command === '-h') {
 
   Comandos principais no chat da IA (após instalar):
     /specman                        Modo 1 (SpecMan): retoma demanda ou inicia desenvolvimento guiado por specs
+    /specman new <ideia>            Inicia projeto novo: Discovery (PM/BA/Designer) → plano → spec → 7 fases
     /speclearn <assunto>            Modo 2 (SpecLearn / /specman --learn): aprendizado guiado progressivo por fases
     /specman mode control|learn     Alterna entre os 2 modos a qualquer momento
     /specman connect <provider>     Conecta Jira/Trello/Linear/GitHub ao fechar o plano
     /specman status [agente]        Mostra em que pé está, o que foi feito e o que falta
     /specman gate task|autopilot    Alterna ritmo dos gates humanos
+    /specman review record <artefato> --verdict APPROVED|REJECTED  Registra ciclo de revisão e escalonamento
     /specman investigate <fluxo>    Analisa fluxo em modo somente leitura (gera mapa e invariantes)
     /specman refactor <alvo>        Melhora código mantendo comportamento (baseline + CI + QA)
     /specman pr-status              Verifica checks do CI remoto e comentários de review no PR

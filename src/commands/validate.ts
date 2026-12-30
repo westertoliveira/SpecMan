@@ -19,6 +19,7 @@ import { resolveDemandDir } from '../utils/demand-paths.js';
 import type { GateLogEntry } from '../types/specman.js';
 import { normalizeMode } from './mode.js';
 import { validateFlowState } from './flow.js';
+import { readRunOrLegacy } from '../workflow/run.js';
 
 interface BacklogTask extends TaskWithConfigs {
   description?: string;
@@ -373,15 +374,13 @@ export function runValidation(projectRoot: string, options: ValidationOptions = 
     errors.push(...flowCheck.errors);
     warnings.push(...flowCheck.warnings);
     if (requireFlow && allTasks.length > 0) {
-      const flowPath = join(demandDir, 'flow-state.json');
-      if (!existsSync(flowPath)) {
-        errors.push(`--require-flow ativo: flow-state.json ausente para a demanda "${demandId}". Registre cada etapa com "specman flow".`);
+      const run = readRunOrLegacy(projectRoot, outputFolder, demandId);
+      if (!run) {
+        errors.push(`--require-flow ativo: run.json ausente para a demanda "${demandId}". Registre cada etapa com "specman flow".`);
       } else {
-        const flowJson = readJsonSafe<{ tasks?: Record<string, { stage?: string }> }>(flowPath);
-        const flowTasks = flowJson?.tasks ?? {};
         for (const t of allTasks) {
-          if (t.status === 'done' && flowTasks[t.id]?.stage !== 'done') {
-            errors.push(`--require-flow ativo: task ${t.id} está "done" no backlog.json, mas em "${flowTasks[t.id]?.stage ?? 'ausente'}" no flow-state.json.`);
+          if (t.status === 'done' && run.tasks[t.id]?.stage !== 'done') {
+            errors.push(`--require-flow ativo: task ${t.id} está "done" no backlog.json, mas em "${run.tasks[t.id]?.stage ?? 'ausente'}" no fluxo.`);
           }
         }
       }

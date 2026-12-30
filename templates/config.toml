@@ -12,7 +12,7 @@ allow_learn_mode = true           # Permite ativar o modo learn (guia detalhado 
 [autonomy]
 level = 2                         # 0 learn | 1 supervised | 2 checkpoint (padrão) | 3 autopilot
 default_intent = "feature"        # task | feature | refactor | bugfix | optimize | migrate | design | beautify | debug
-explore_before_implement = true   # Exige etapa Explore (somente leitura) no Session Loop antes de planejar/editar
+explore_before_implement = true   # Exige etapa Explore (somente leitura) no Task Loop antes de planejar/editar
 
 [knowledge]
 enabled = true                    # Base de Conhecimento viva em .specman/knowledge/ (7 pilares)

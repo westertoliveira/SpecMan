@@ -10,6 +10,7 @@ export type AutonomySlug =
   | 'autopilot';
 
 export type IntentSlug =
+  | 'new'
   | 'task'
   | 'feature'
   | 'refactor'
@@ -64,10 +65,17 @@ export interface GateLogEntry {
   timestamp: string;
   gate: string;
   decision: GateDecision;
+  demand_id?: string;
+  cycle?: number;
+  outcome?: string;
+  gate_policy_version?: number;
   approved_by?: string;
+  git_user?: string;
   note?: string;
   scope?: string[];
+  artifact_path?: string;
   artifact_sha256?: string;
+  interactive_confirmed?: boolean;
   prev_hash?: string;
   entry_hash?: string;
 }
@@ -100,11 +108,13 @@ export interface SpecManState {
   output_folder: string;
   mode: 'control' | 'learn';
   track?: 'lite' | 'control';
-  autonomy_level?: AutonomyLevelNumber;
   gate_mode: 'task' | 'autopilot';
   git_strategy: 'story' | 'epic' | 'current';
   active_demand?: string | null;
   paused_demands?: string[];
+  workflow?: string;
+  autonomy_level?: AutonomyLevelNumber;
+  previous_autonomy_level?: AutonomyLevelNumber;
   engines: string[];
   agents: string[];
 }

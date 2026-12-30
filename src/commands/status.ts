@@ -9,9 +9,8 @@ import { AGENT_GHOSTS, renderGhost } from '../utils/banner.js';
 import { scanMappedModules } from './modules.js';
 import { getKnowledgeStatus } from './kb.js';
 import { readGatesLog } from '../validator/diff-checks.js';
-import { loadProjectConfig } from '../utils/config-loader.js';
-import { AUTONOMY_LEVELS } from '../agents/registry.js';
 import type { AutonomyLevelDef, GateLogEntry } from '../types/specman.js';
+import { getCurrentAutonomy } from '../workflow/autonomy.js';
 
 interface SubtaskLike {
   id?: string;
@@ -87,18 +86,8 @@ function computeFlowSignals(projectRoot: string, outputFolder: string, demandId:
   };
 }
 
-function resolveAutonomyLevel(projectRoot: string, state: Record<string, unknown>): AutonomyLevelDef {
-  try {
-    const cfg = loadProjectConfig(projectRoot);
-    const lvl = cfg?.config?.autonomy?.level;
-    if (typeof lvl === 'number') {
-      return AUTONOMY_LEVELS.find((a) => a.level === lvl) || AUTONOMY_LEVELS[2];
-    }
-  } catch { /* ignore */ }
-  if (state?.mode === 'learn') return AUTONOMY_LEVELS[0];
-  if (state?.gate_mode === 'autopilot') return AUTONOMY_LEVELS[3];
-  if (state?.gate_mode === 'supervised') return AUTONOMY_LEVELS[1];
-  return AUTONOMY_LEVELS[2];
+function resolveAutonomyLevel(projectRoot: string, _state: Record<string, unknown>): AutonomyLevelDef {
+  return getCurrentAutonomy(projectRoot);
 }
 
 const AGENT_ALIASES: Record<string, string> = {

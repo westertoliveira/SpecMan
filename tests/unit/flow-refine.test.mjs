@@ -21,7 +21,7 @@ function initProject() {
   return dir;
 }
 
-test('flow: sem pular etapa, evidência obrigatória, done exige test+review', () => {
+test('flow: sem pular etapa, papel autorizado, evidência obrigatória, done exige commit+test+review', () => {
   const dir = initProject();
   try {
     const start = spawnSync(process.execPath, [BIN, 'start', 'adicionar endpoint de pedidos com pagamento', '--json'], { cwd: dir, encoding: 'utf8' });
@@ -30,12 +30,25 @@ test('flow: sem pular etapa, evidência obrigatória, done exige test+review', (
     assert.ok(started.created_files.some((f) => f.endsWith('intent.md')));
     assert.ok(started.created_files.some((f) => f.endsWith('brief.md')));
     const demandId = started.demand_id;
-    assert.throws(() => advanceFlowTask(dir, '.specman', demandId, 'T01', 'build', { evidence: 'x' }), /explore/);
-    advanceFlowTask(dir, '.specman', demandId, 'T01', 'explore', { evidence: 'leitura de src/' });
-    assert.throws(() => advanceFlowTask(dir, '.specman', demandId, 'T01', 'build', { evidence: 'x' }), /Não pule/);
-    assert.throws(() => advanceFlowTask(dir, '.specman', demandId, 'T01', 'plan', { evidence: '' }), /Evidência obrigatória/);
-    for (const stage of ['plan', 'build', 'verify', 'review', 'test', 'done']) {
-      advanceFlowTask(dir, '.specman', demandId, 'T01', stage, { evidence: `${stage}: evidência real` });
+    const dev = 'specman-backend-engineer';
+    assert.throws(() => advanceFlowTask(dir, '.specman', demandId, 'T01', 'build', { evidence: 'x', actor: dev }), /explore/);
+    advanceFlowTask(dir, '.specman', demandId, 'T01', 'explore', { evidence: 'leitura de src/', actor: dev });
+    assert.throws(() => advanceFlowTask(dir, '.specman', demandId, 'T01', 'build', { evidence: 'x', actor: dev }), /Não pule/);
+    assert.throws(() => advanceFlowTask(dir, '.specman', demandId, 'T01', 'plan', { evidence: '', actor: dev }), /Evidência obrigatória/);
+    assert.throws(
+      () => advanceFlowTask(dir, '.specman', demandId, 'T01', 'plan', { evidence: 'quer pular papel', actor: 'specman-qa-engineer' }),
+      /não pode avançar/
+    );
+    for (const [stage, actor] of [
+      ['plan', dev],
+      ['build', dev],
+      ['verify', dev],
+      ['commit', dev],
+      ['test', 'specman-qa-engineer'],
+      ['review', 'specman-security-reviewer'],
+      ['done', 'specman-product-manager'],
+    ]) {
+      advanceFlowTask(dir, '.specman', demandId, 'T01', stage, { evidence: `${stage}: evidência real`, actor });
     }
     assert.equal(readFlowState(dir, '.specman', demandId).tasks.T01.stage, 'done');
     assert.deepEqual(validateFlowState(dir, '.specman', demandId, [{ id: 'T01', status: 'done' }]).errors, []);
@@ -62,5 +75,32 @@ test('refine: alias addendum funciona e waive/reject/defer bloqueante sem TTY fa
     const alias = spawnSync(process.execPath, [BIN, 'addendum', 'list', '--json'], { cwd: dir, encoding: 'utf8' });
     assert.equal(alias.status, 0, alias.stdout + alias.stderr);
     assert.match(alias.stdout, new RegExp(id));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('new: cria demanda de produto com Discovery, run.json e fase discovery', () => {
+  const dir = initProject();
+  try {
+    const result = spawnSync(process.execPath, [BIN, 'new', 'produto de assinaturas para lojas', '--json'], {
+      cwd: dir,
+      encoding: 'utf8',
+    });
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    const started = JSON.parse(result.stdout.slice(result.stdout.indexOf('{')));
+    assert.equal(started.ok, true);
+    assert.equal(started.workflow, 'new');
+    assert.equal(started.workflow_phase, 'discovery');
+    const demandDir = join(dir, '.specman', 'features', started.demand_id);
+    assert.equal(existsSync(join(demandDir, 'discovery', 'brief.md')), true);
+    assert.equal(existsSync(join(demandDir, 'discovery', 'validation-plan.md')), true);
+    assert.equal(existsSync(join(demandDir, 'discovery', 'cycles', '001', 'plan.md')), true);
+    assert.equal(existsSync(join(demandDir, 'intent.md')), false);
+    assert.equal(existsSync(join(demandDir, 'brief.md')), false);
+    const run = JSON.parse(readFileSync(join(demandDir, 'run.json'), 'utf8'));
+    assert.equal(run.workflow, 'new');
+    assert.equal(run.phase, 'discovery');
+    assert.equal(run.cycle, 1);
+    const state = JSON.parse(readFileSync(join(dir, '.specman', 'state.json'), 'utf8'));
+    assert.equal(state.workflow, 'new');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

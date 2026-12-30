@@ -70,8 +70,13 @@ test('buildTraceabilityMatrix cruza REQ -> AC -> Task -> Commit -> Gate e grava 
       }, null, 2),
       'utf8'
     );
+    writeFileSync(
+      join(specDir, 'tasks.md'),
+      '# Tasks\n- [x] T01 Criar serviço de pedidos (REQ-01, AC-01.1, AC-01.2)\n',
+      'utf8'
+    );
 
-    recordGateDecision(dir, state, { gateName: 'plan', decision: 'approved', note: 'Plano aprovado' });
+    recordGateDecision(dir, state, { gateName: 'plan', decision: 'approved', note: 'Plano aprovado', interactiveConfirmed: true });
     writeFileSync(join(dir, 'order.js'), 'export const createOrder = () => true;\n', 'utf8');
     execFileSync('git', ['add', '.'], { cwd: dir, stdio: 'ignore' });
     execFileSync('git', ['commit', '-m', 'feat(orders): T01 implementar criacao de pedido REQ-01'], { cwd: dir, stdio: 'ignore' });

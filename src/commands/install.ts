@@ -9,6 +9,7 @@ import { buildManifest, saveManifest, loadManifest } from '../installer/manifest
 import { createBackup, finalizeBackup, listBackups, restoreBackup } from '../installer/backup.js';
 import { normalizeMode } from './mode.js';
 import { setupSuperboard } from './superboard.js';
+import { setAutonomyLevel } from '../workflow/autonomy.js';
 import { readJsonSafe, writeJsonAtomic, writeFileAtomic } from '../utils/json-safe.js';
 import { migrateState } from '../utils/schema-validator.js';
 import { updateTomlKey } from '../utils/config-loader.js';
@@ -287,6 +288,11 @@ export default async function install(args: string[] = []): Promise<void> {
         const nextCfg = updateTomlKey(readFileSync(configPath, 'utf8'), 'agents', 'installed', answers.agents);
         writeFileAtomic(configPath, nextCfg);
       }
+    }
+
+    if (!flags.dryRun) {
+      const installedMode = answers.mode === 'learn' ? 0 : answers.gate_mode === 'autopilot' ? 3 : 2;
+      setAutonomyLevel(projectRoot, installedMode);
     }
 
     writer.updateGitignore(answers.output_folder, answers.git_artifacts === 'gitignore');

@@ -311,7 +311,7 @@ function renderMetricsMarkdown(report: DemandMetricsReport): string {
       ? report.agents.map(
           (a) => `| \`${a.actor}\` | ${a.transitions} | ${a.tasks_touched} | ${a.tasks_done} | ${a.rework_transitions} | ${a.first_pass_pct !== null ? `${a.first_pass_pct}%` : 'n/a'} |`
         )
-      : ['| *(Sem registros em flow-state.json ainda)* | — | — | — | — | — |']),
+      : ['| *(Sem registros em run.json ainda)* | — | — | — | — | — |']),
     '',
   ];
   return lines.join('\n');

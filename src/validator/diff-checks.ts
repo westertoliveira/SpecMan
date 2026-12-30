@@ -7,6 +7,8 @@ import { currentArtifactShaForGate } from './gate-artifacts.js';
 import { checkArchitectureBoundaries } from './architecture-checks.js';
 import type { GateLogEntry, TaskItem } from '../types/specman.js';
 import type { EnforcementConfig } from '../utils/config-loader.js';
+import { GATE_BY_NAME, GATE_DEFINITIONS } from '../workflow/definitions.js';
+import type { GateName } from '../workflow/types.js';
 
 export interface ChangedFileItem {
   file: string;
@@ -137,24 +139,45 @@ export function verifyGatesLogIntegrity(
         errors.push(`gates-log.jsonl:${i + 1}: entry_hash inválido no gate "${entry.gate}" (possível adulteração manual).`);
       }
     }
+    const definition = entry.gate in GATE_BY_NAME ? GATE_BY_NAME[entry.gate as GateName] : undefined;
+    if (
+      definition?.human &&
+      entry.gate_policy_version != null &&
+      entry.gate_policy_version >= 1 &&
+      (entry.decision === 'approved' || entry.decision === 'waived') &&
+      entry.interactive_confirmed !== true
+    ) {
+      errors.push(
+        `gates-log.jsonl:${i + 1}: gate humano "${entry.gate}" sem confirmação humana registrada (interactive_confirmed).`
+      );
+    }
   }
 
   if (demandId) {
-    for (const gateName of ['design', 'requirements', 'plan']) {
-      let latest: GateLogEntry | null = null;
-      for (let i = gatesLog.length - 1; i >= 0; i--) {
-        if (gatesLog[i].gate === gateName && gatesLog[i].decision === 'approved') {
-          latest = gatesLog[i];
-          break;
-        }
-      }
-      if (!latest || !latest.artifact_sha256) continue;
-
-      const currentSha = currentArtifactShaForGate(projectRoot, outputFolder, demandId, gateName);
+    const artifactGates = GATE_DEFINITIONS
+      .filter((gate) => gate.artifact !== null && gate.name !== 'policy')
+      .map((gate) => gate.name);
+    const latestByContext = new Map<string, GateLogEntry>();
+    for (const entry of gatesLog) {
+      if (!artifactGates.includes(entry.gate as GateName)) continue;
+      if (entry.decision !== 'approved' && entry.decision !== 'waived') continue;
+      if (!entry.artifact_sha256) continue;
+      const key = `${entry.gate}:${entry.cycle ?? ''}`;
+      latestByContext.set(key, entry);
+    }
+    for (const latest of latestByContext.values()) {
+      const currentSha = currentArtifactShaForGate(
+        projectRoot,
+        outputFolder,
+        demandId,
+        latest.gate,
+        { cycle: latest.cycle }
+      );
       if (!currentSha || currentSha !== latest.artifact_sha256) {
-        invalidatedGates.push(gateName);
+        if (!invalidatedGates.includes(latest.gate)) invalidatedGates.push(latest.gate);
+        const cycleLabel = latest.cycle != null ? ` (ciclo ${latest.cycle})` : '';
         errors.push(
-          `Gate "${gateName}" invalidado: o artefato foi modificado após a aprovação humana (SHA-256 divergente). Aprove novamente com "npx @wester.toliveira/spec-man gate approve ${gateName}".`
+          `Gate "${latest.gate}"${cycleLabel} invalidado: o artefato foi modificado após a aprovação humana (SHA-256 divergente). Aprove novamente com "npx @wester.toliveira/spec-man gate approve ${latest.gate}".`
         );
       }
     }

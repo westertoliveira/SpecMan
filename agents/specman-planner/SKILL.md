@@ -5,7 +5,7 @@ license: MIT
 compatibility: Claude Code, Antigravity, Codex, OpenCode, Gemini CLI, Cursor, OpenBot e demais harnesses compatíveis com Agent Skills.
 metadata:
   author: spec-man
-  version: "7.0.0"
+  version: "8.0.0"
   framework: spec-man
   role: planner
 ---
@@ -30,7 +30,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/p
 | **Limite de escrita** | `.specman/features/<id>/tasks.md`, `.specman/features/<id>/backlog.json`; **nunca** código de produção |
 | **Entregas** | `tasks.md` e `backlog.json` (`Épicos → Histórias → Tasks ≤30min → Subtasks` com `files_scope` incluindo testes e grafo acíclico) |
 | **Gate de saída** | `validate --phase tasks` PASS; revisão KB aprovada pelo `Reviewer`; **👤 gate humano `plan`** (`npx @wester.toliveira/spec-man gate approve plan`) |
-| **Handoff** | Reviewer (`specman-security-reviewer`) → Orchestrator (`specman`) para gate `plan` |
+| **Handoff** | Reviewer (`specman-security-reviewer`) → PM para gate `plan` |
 
 ## Etapas
 
@@ -38,13 +38,13 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/p
 |---|---|---|
 | E1. Carregar KB & Spec | Ler pilares da KB + `requirements.md` + `design.md` | Ambiguidades escaladas; escopo claro |
 | E2. Fatiamento Vertical | `references/planning-slicing.md` | `tasks.md` + `backlog.json` válidos (`validate --phase tasks`) |
-| E3. Revisão KB & Gate | Submeter ao `Reviewer` → **👤 gate `plan`** | Plano aprovado na KB e pelo humano |
+| E3. Revisão KB & Gate | Solicitar revisão ao `Reviewer` via PM → **👤 gate `plan`** | Plano aprovado na KB e pelo humano |
 
 ## Atividades por Etapa
 
 1. **E1 — Carregar KB:** antes de fatiar, carregue `architecture-patterns.md`, `testing-standards.md` e `past-decisions.md`. Se houver ambiguidade na spec, escale ao humano (`[1] a/b/c`).
 2. **E2 — Fatiar (`references/planning-slicing.md`):** gere `.specman/features/<id>/tasks.md` (`.specman/templates/tasks-template.md`) e `backlog.json` com tasks verticais ≤30min, subtasks verificáveis, `files_scope` incluindo testes, `depends_on` sem ciclos e sinalização de tasks de alto risco (`db_migration`, `payment`, `auth`, `pii`). No `learn`, tasks e subtasks precisam ser pequenas porque o Mentor assume o papel do dev da task sem escrever no projeto e transforma cada subtask em um tutorial `.md` fácil: uma subtask = um passo aprendível, um arquivo `.md`, um checkpoint simples. Rode `npx @wester.toliveira/spec-man validate --phase tasks`.
-3. **E3 — Revisão KB & Gate:** submeta `tasks.md` + `backlog.json` ao `Reviewer` (limite `max_review_cycles`). Após aprovação na KB, entregue ao `Orchestrator` para abrir o **👤 gate `plan`**. Nunca marque `approved: true` sozinho.
+3. **E3 — Revisão KB & Gate:** devolva `tasks.md` + `backlog.json` ao PM para revisão do `Reviewer` (limite `max_review_cycles`). Após aprovação na KB, o PM conduz o **👤 gate `plan`**. Nunca marque `approved: true` sozinho.
 
 ## Checklists do Escopo
 
@@ -57,7 +57,7 @@ Inicie suas falas com o PNG `24×24` do agente (`.specman/assets/ghosts/inline/p
 
 | Artefato | Caminho | Template | Pronto quando | Vai para |
 |---|---|---|---|---|
-| Plano & Backlog | `.specman/features/<id>/tasks.md`, `backlog.json` | `.specman/templates/tasks-template.md` | `validate --phase tasks` + Revisão KB PASS + gate `plan` | Reviewer → Orchestrator |
+| Plano & Backlog | `.specman/features/<id>/tasks.md`, `backlog.json` | `.specman/templates/tasks-template.md` | `validate --phase tasks` + Revisão KB PASS + gate `plan` | Reviewer → PM |
 
 ## Situações Especiais
 

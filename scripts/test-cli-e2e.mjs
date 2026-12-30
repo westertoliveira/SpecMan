@@ -243,10 +243,23 @@ try {
   const valJson = JSON.parse(runCli(tmpDemand, ['validate', '--diff', '--json']));
   check(valJson.ok === true && valJson.demand === 'D001-produtos', 'validate --diff --json retornou resultado estruturado');
 
-  const gateApproveJson = JSON.parse(
-    runCli(tmpDemand, ['gate', 'approve', 'dependency_approval', '--scope', 'redis', '--note', 'OK', '--json'])
+  let blockedDependencyGate = false;
+  try {
+    runCli(tmpDemand, ['gate', 'approve', 'dependency_approval', '--scope', 'redis', '--note', 'OK', '--json']);
+  } catch (err) {
+    blockedDependencyGate = err.status === 1 && String(err.stdout).includes('terminal interativo');
+  }
+  check(blockedDependencyGate, 'gate humano dependency_approval bloqueia aprovação fora de terminal interativo');
+
+  const gateRejectJson = JSON.parse(
+    runCli(tmpDemand, ['gate', 'reject', 'risk_approval', '--note', 'avaliacao de teste', '--json'])
   );
-  check(gateApproveJson.ok === true && gateApproveJson.entry.gate === 'dependency_approval', 'gate approve gravou gates-log.jsonl válido');
+  check(
+    gateRejectJson.ok === true &&
+      gateRejectJson.entry.gate === 'risk_approval' &&
+      gateRejectJson.entry.decision === 'rejected',
+    'gate reject registra decisão auditável sem confirmação de aprovação'
+  );
 
   let blockedDbGate = false;
   try {
